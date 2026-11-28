@@ -225,6 +225,42 @@ export function CommandCenter({ app }: { app: AppState }) {
           )}
         </Card>
 
+        {/* Weekly Ops */}
+        <Card className="ca-col-8">
+          <SectionTitle extra={app.weekly ? <span className="ca-mono ca-faint">{t('home.weekly.ends', { when: formatRelative(app.weekly.endsAt, lang) })}</span> : undefined}>
+            {t('home.weekly')}
+          </SectionTitle>
+          {app.weekly ? (
+            <div className="ca-stack">
+              {app.weekly.objectives.map((o) => (
+                <div key={o.id} className="ca-weekly-row" data-done={o.done}>
+                  <span className={o.done ? 'ca-accent' : 'ca-faint'} aria-hidden>
+                    {o.done ? '✓' : '○'}
+                  </span>
+                  <span className="ca-grow">
+                    {t(`weekly.obj.${o.id}`, { n: o.target })}
+                    {o.done ? <span className="ca-sr-only"> — {t('home.weekly.done')}</span> : null}
+                  </span>
+                  <span className="ca-mono ca-muted ca-weekly-row__count">
+                    {o.progress}/{o.target}
+                  </span>
+                  <span className="ca-weekly-row__bar">
+                    <ProgressBar value={o.progress} max={o.target} label={`${t(`weekly.obj.${o.id}`, { n: o.target })} ${o.progress}/${o.target}`} />
+                  </span>
+                  <Tag tone={o.earned ? 'accent' : undefined} icon={o.earned ? 'check' : undefined}>
+                    +{o.xp} XP
+                  </Tag>
+                </div>
+              ))}
+              <p className="ca-muted" style={{ margin: 0, fontSize: 'var(--ca-fs-sm)' }}>
+                {app.weekly.bonusEarned ? t('home.weekly.allDone') : `${t('home.weekly.bonus', { xp: app.weekly.bonusXp })} · ${t('home.weekly.note')}`}
+              </p>
+            </div>
+          ) : (
+            <p className="ca-muted">{t('home.weekly.none')}</p>
+          )}
+        </Card>
+
         {/* Memory sync */}
         <Card className="ca-col-4">
           <SectionTitle>{t('home.review')}</SectionTitle>
@@ -297,6 +333,22 @@ export function CommandCenter({ app }: { app: AppState }) {
           </div>
         </Card>
 
+        {/* Technologies */}
+        <Card className="ca-col-4">
+          <SectionTitle>{t('home.tech')}</SectionTitle>
+          {app.technologies.map((tech) => (
+            <div key={tech.language} className="ca-stack" style={{ gap: 6 }}>
+              <div className="ca-spread">
+                <strong>{tech.title}</strong>
+                <span className="ca-mono ca-muted" style={{ fontSize: 'var(--ca-fs-xs)' }}>
+                  {t('home.tech.desc', { n: tech.independent, total: tech.total })}
+                </span>
+              </div>
+              <ProgressBar value={tech.independent} max={tech.total} variant="purple" label={`${tech.title} ${tech.independent}/${tech.total}`} />
+            </div>
+          ))}
+        </Card>
+
         {/* Stats */}
         <Card className="ca-col-8">
           <SectionTitle>{t('home.stats')}</SectionTitle>
@@ -312,20 +364,24 @@ export function CommandCenter({ app }: { app: AppState }) {
           </div>
         </Card>
 
-        {/* Technologies */}
-        <Card className="ca-col-4">
-          <SectionTitle>{t('home.tech')}</SectionTitle>
-          {app.technologies.map((tech) => (
-            <div key={tech.language} className="ca-stack" style={{ gap: 6 }}>
-              <div className="ca-spread">
-                <strong>{tech.title}</strong>
-                <span className="ca-mono ca-muted" style={{ fontSize: 'var(--ca-fs-xs)' }}>
-                  {t('home.tech.desc', { n: tech.independent, total: tech.total })}
-                </span>
+        {/* Modes */}
+        <Card className="ca-col-4" onClick={() => navigate('modes')} label={t('home.modes.open')}>
+          <SectionTitle>{t('home.modes')}</SectionTitle>
+          <div className="ca-stack">
+            {app.activeTrial ? (
+              <div className="ca-row">
+                <Icon name={app.activeTrial.mode === 'speedrun' ? 'bolt' : 'skull'} className="ca-accent-2" />
+                <strong>{t('home.modes.running', { title: app.activeTrial.title })}</strong>
               </div>
-              <ProgressBar value={tech.independent} max={tech.total} variant="purple" label={`${tech.title} ${tech.independent}/${tech.total}`} />
+            ) : (
+              <div className="ca-muted" style={{ fontSize: 'var(--ca-fs-sm)' }}>
+                {t('home.modes.ready', { n: app.modes.find((m) => m.id === 'speedrun')?.entries.length ?? 0 })}
+              </div>
+            )}
+            <div className="ca-muted" style={{ fontSize: 'var(--ca-fs-sm)' }}>
+              {t('home.modes.desc')}
             </div>
-          ))}
+          </div>
         </Card>
 
         <Card className="ca-col-6">

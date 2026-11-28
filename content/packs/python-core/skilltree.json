@@ -20,5 +20,10 @@
     { "id": "py.project.neon-market", "kind": "project", "title": "Project: Neon Market", "description": "Capstone: build a working shop and checkout terminal.", "icon": "blueprint", "position": { "x": 3, "y": 7 }, "requires": ["py.classes"] },
     { "id": "py.code-reading", "title": "Code Reading", "description": "Review code you did not write and trace bugs back to their cause.", "icon": "eye", "position": { "x": 0, "y": 6 }, "requires": ["py.exceptions"] },
     { "id": "py.testing", "title": "Testing", "description": "Write tests that accept correct code and catch broken code.", "icon": "flask", "position": { "x": 4, "y": 5 }, "requires": ["py.comprehensions"] }
+  ],
+  "specializations": [
+    {"id": "bug-hunter", "title": "Bug Hunter", "description": "Read tracebacks, review code, write tests that catch regressions.", "icon": "bug", "nodes": ["core.debugging", "py.exceptions", "py.code-reading", "py.testing"]},
+    {"id": "data-wrangler", "title": "Data Wrangler", "description": "Shape, filter and count data fast with lists, dictionaries and comprehensions.", "icon": "dict", "nodes": ["py.lists", "py.dicts", "py.comprehensions", "core.algorithms"]},
+    {"id": "architect", "title": "Architect", "description": "Small functions, clean code and your own types — up to a real project.", "icon": "blueprint", "nodes": ["py.functions", "core.clean-code", "py.classes", "py.project.neon-market"]}
   ]
 }

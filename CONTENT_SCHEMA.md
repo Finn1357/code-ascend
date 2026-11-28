@@ -56,6 +56,14 @@ IDs are lowercase kebab-case. Lesson and challenge IDs are **qualified by pack**
   ]
 }
 ```
+Optional since 0.5.0 — focus areas the learner can choose in the tree view (each needs at least two existing nodes):
+
+```jsonc
+"specializations": [
+  { "id": "bug-hunter", "title": "Bug Hunter", "description": "…", "icon": "bug", "nodes": ["core.debugging", "py.exceptions", "py.code-reading", "py.testing"] }
+]
+```
+
 Node membership is implicit: a lesson or challenge belongs to the node of its **first** skill (`skills[0]`). Boss/project nodes belong to the challenge whose `skills[0]` equals the node id.
 
 ## 4. `module.json`

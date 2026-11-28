@@ -48,6 +48,10 @@ export async function createPreviewBridge(): Promise<Bridge> {
   const pushState = () => emit({ type: 'state', state: buildAppState({ registry, data: game.snapshot, now: new Date(), runtimes, trusted: true, version: 'preview' }) });
   const reward = (tx: { reward: RewardSummary }) => {
     if (tx.reward.xpGained > 0 || tx.reward.achievements.length) emit({ type: 'reward', reward: tx.reward });
+    if (game.profileReady) {
+      const weekly = game.settleWeekly();
+      if (weekly.reward.xpGained > 0) emit({ type: 'reward', reward: weekly.reward });
+    }
   };
 
   const params = new URLSearchParams(location.search);
@@ -80,6 +84,7 @@ export async function createPreviewBridge(): Promise<Bridge> {
       game.snapshot.challenges[c.id] = { runs: 1, failedRunsBeforeSolve: 0, hintsUsed: 0, revealed: false, solvedAt: new Date().toISOString(), solo: true, bestPassed: 0, totalTests: 0, stagesCleared: [], bonuses: [], answerAttempts: 0 };
     }
   }
+  if (game.profileReady) game.settleWeekly();
   if (params.get('theme')) game.snapshot.preferences.theme = params.get('theme')!;
 
   const handle = (msg: ClientMessage) => {
@@ -193,6 +198,9 @@ export async function createPreviewBridge(): Promise<Bridge> {
           handle({ type: 'challenge.get', challengeId: msg.challengeId });
           break;
         }
+        case 'specialization.select':
+          game.chooseSpecialization(msg.packId, msg.specId);
+          break;
         case 'trial.start':
           game.startTrial(msg.mode, msg.challengeId);
           emit({ type: 'navigate', route: `challenge/${msg.challengeId}` });

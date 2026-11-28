@@ -36,10 +36,21 @@ export const SkillNodeSchema = z.object({
 });
 export type SkillNodeDef = z.infer<typeof SkillNodeSchema>;
 
+/** A focus area inside one skill tree (milestone 2.4): a named group of nodes the learner can choose to prioritise. */
+export const SpecializationSchema = z.object({
+  id: kebabId,
+  title: z.string().min(1),
+  description: z.string().min(1),
+  icon: z.string().default('star'),
+  nodes: z.array(skillId).min(2),
+});
+export type SpecializationDef = z.infer<typeof SpecializationSchema>;
+
 export const SkillTreeSchema = z.object({
   id: kebabId,
   title: z.string().min(1),
   nodes: z.array(SkillNodeSchema).min(1),
+  specializations: z.array(SpecializationSchema).default([]),
 });
 export type SkillTreeDef = z.infer<typeof SkillTreeSchema>;
 

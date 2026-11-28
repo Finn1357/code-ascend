@@ -1,8 +1,9 @@
 /** Interactive, zoomable skill tree. Keyboard: arrows move between nodes, +/− zoom, 0 resets. */
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type WheelEvent } from 'react';
 import type { AppState, ItemSummary, SkillNodeView, SkillTreeView } from '../../shared/viewModels';
-import { Card, IconButton, SectionTitle, Tag } from '../design/components';
-import { iconPath } from '../design/icons';
+import { send } from '../bridge';
+import { Button, Card, IconButton, ProgressBar, SectionTitle, Tag } from '../design/components';
+import { Icon, iconPath } from '../design/icons';
 import { formatRelative, useT } from '../i18n';
 import { activeTree, CourseSwitch, ListItem, PageHead } from './common';
 
@@ -125,6 +126,7 @@ function SkillTreeCanvas({ app, tree }: { app: AppState; tree: SkillTreeView | u
     else if (e.key === '0') fit();
   };
 
+  const focusNodes = new Set(tree?.specializations.find((s) => s.chosen)?.nodes ?? []);
   const selectedNode = nodes.find((n) => n.id === selected);
   const allItems: ItemSummary[] = app.packs.flatMap((p) => p.modules.flatMap((m) => m.items));
   const nodeItems = selectedNode ? selectedNode.items.map((id) => allItems.find((i) => i.id === id)).filter((i): i is ItemSummary => !!i) : [];
@@ -192,11 +194,12 @@ function SkillTreeCanvas({ app, tree }: { app: AppState; tree: SkillTreeView | u
                     data-state={n.state}
                     data-kind={n.kind}
                     data-selected={selected === n.id}
+                    data-focus={focusNodes.has(n.id)}
                     transform={`translate(${p.x},${p.y})`}
                     tabIndex={0}
                     role="button"
                     aria-pressed={selected === n.id}
-                    aria-label={`${n.title} — ${t(`status.${n.state}`)} — ${t('tree.competence')}: ${t(`competence.${n.competence}`)}`}
+                    aria-label={`${n.title} — ${t(`status.${n.state}`)} — ${t('tree.competence')}: ${t(`competence.${n.competence}`)}${focusNodes.has(n.id) ? ` — ${t('tree.spec.marker')}` : ''}`}
                     onClick={() => {
                       if (!drag.current?.moved) setSelected(n.id);
                     }}
@@ -216,6 +219,12 @@ function SkillTreeCanvas({ app, tree }: { app: AppState; tree: SkillTreeView | u
                     <g className="ca-node__icon" transform="translate(-12,-12)" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round">
                       {iconPath(n.icon)}
                     </g>
+                    {focusNodes.has(n.id) ? (
+                      <g className="ca-node__focus" transform={`translate(${ringR - 4},${-ringR + 4})`} aria-hidden>
+                        <circle r={10} />
+                        <text y={4}>★</text>
+                      </g>
+                    ) : null}
                     <text className="ca-node__label" y={ringR + 18}>
                       {n.title}
                     </text>
@@ -291,6 +300,69 @@ function SkillTreeCanvas({ app, tree }: { app: AppState; tree: SkillTreeView | u
           )}
         </Card>
       </div>
+      {tree.specializations.length ? <Specializations tree={tree} /> : null}
     </div>
+  );
+}
+
+function Specializations({ tree }: { tree: SkillTreeView }) {
+  const { t } = useT();
+  return (
+    <section style={{ marginTop: 'var(--ca-s-6)' }}>
+      <SectionTitle>{t('tree.spec.title')}</SectionTitle>
+      <p className="ca-muted" style={{ marginTop: 0, maxWidth: 760, fontSize: 'var(--ca-fs-sm)' }}>
+        {t('tree.spec.help')}
+      </p>
+      <div className="ca-grid">
+        {tree.specializations.map((s) => (
+          <Card key={s.id} as="article" className="ca-col-4" variant={s.chosen ? 'hero' : undefined}>
+            <div className="ca-spread" style={{ alignItems: 'flex-start' }}>
+              <div className="ca-row">
+                <span className="ca-mode-icon" aria-hidden>
+                  <Icon name={s.icon} size={18} />
+                </span>
+                <h3 className="ca-mode-title" style={{ fontSize: 'var(--ca-fs-md)' }}>
+                  {s.title}
+                </h3>
+              </div>
+              {s.complete ? (
+                <Tag tone="accent-2" icon="crown">
+                  {t('tree.spec.complete')}
+                </Tag>
+              ) : s.chosen ? (
+                <Tag tone="accent" icon="star">
+                  {t('tree.spec.active')}
+                </Tag>
+              ) : null}
+            </div>
+            <p className="ca-muted" style={{ fontSize: 'var(--ca-fs-sm)' }}>
+              {s.description}
+            </p>
+            <div className="ca-row-wrap" style={{ marginBottom: 'var(--ca-s-3)' }}>
+              {s.nodes.map((id) => (
+                <span key={id} className="ca-tag">
+                  {tree.nodes.find((n) => n.id === id)?.title ?? id}
+                </span>
+              ))}
+            </div>
+            <div className="ca-spread ca-mono ca-muted" style={{ fontSize: 'var(--ca-fs-xs)', marginBottom: 4 }}>
+              <span>{t('tree.spec.progress', { n: s.independent, total: s.total })}</span>
+            </div>
+            <ProgressBar value={s.independent} max={s.total} variant="purple" label={`${s.title} ${s.independent}/${s.total}`} />
+            <div style={{ marginTop: 'var(--ca-s-3)' }}>
+              {s.chosen ? (
+                <Button size="sm" variant="ghost" icon="x" onClick={() => send({ type: 'specialization.select', packId: tree.packId, specId: null })}>
+                  {t('tree.spec.clear')}
+                </Button>
+              ) : (
+                <Button size="sm" icon="star" onClick={() => send({ type: 'specialization.select', packId: tree.packId, specId: s.id })}>
+                  {t('tree.spec.focus')}
+                </Button>
+              )}
+            </div>
+          </Card>
+        ))}
+      </div>
+    </section>
   );
 }

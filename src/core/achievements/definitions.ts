@@ -242,6 +242,22 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     check: ({ data, registry }) => registry.allChallenges().some((c) => c.type === 'test-writing' && !!data.challenges[c.id]?.solvedAt),
   },
   {
+    id: 'specialist',
+    title: 'Specialist',
+    description: 'Reach Independent in every skill of one specialisation.',
+    icon: 'crown',
+    available: (r) => r.packs.some((p) => p.skillTree.specializations.length > 0),
+    check: ({ data, registry }) =>
+      registry.packs.some((p) => p.skillTree.specializations.some((s) => s.nodes.every((n) => (data.competence[n]?.level ?? 0) >= COMPETENCE.independent))),
+  },
+  {
+    id: 'weekly-operator',
+    title: 'Weekly Operator',
+    description: 'Finish every Weekly Ops objective of one week.',
+    icon: 'target',
+    check: ({ data }) => data.ledger.some((e) => /^weekly:[^:]+:all$/.test(e.key)),
+  },
+  {
     id: 'second-opinion',
     title: 'Second Opinion',
     description: 'Complete a code review: every issue flagged, nothing invented.',

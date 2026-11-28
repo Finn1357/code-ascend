@@ -11,9 +11,11 @@ import { REVIEW_CATEGORIES, isCodeChallenge, isReviewChallenge, type Challenge, 
 import { COMPETENCE, competenceSummary } from '../learning/competence';
 import { isComebackActive, nextPathItem, recommend } from '../learning/recommendations';
 import { dueSkills, nextDueAt } from '../learning/spacedRepetition';
+import { weeklyStatus } from '../learning/weekly';
 import { MODE_IDS, MODE_KIND, collectionChallenges, isTrialCandidate, trialBlocker } from '../modes/modes';
 import { baseXpFor, hasGrant, levelInfo, nightmareXpFor, rankFor, skillPoints, totalXp, XP } from '../progression/progression';
 import { computeNodeStates, isItemDone, isItemSkipped, itemStatus, moduleKey, type NodeStatus } from '../skilltree/engine';
+import { specializationProgress } from '../skilltree/specializations';
 import type { SaveData } from '../storage/saveData';
 import { THEMES, isThemeUnlocked } from '../themes/themes';
 import { addDays, dateKey, daysBetween } from '../util/time';
@@ -266,6 +268,17 @@ export function buildAppState({ registry, data, now, runtimes, trusted, version 
         ...(c?.nextReviewAt ? { nextReviewAt: c.nextReviewAt } : {}),
       };
     }),
+    specializations: specializationProgress(pack, data).map((s) => ({
+      id: s.def.id,
+      title: s.def.title,
+      description: s.def.description,
+      icon: s.def.icon,
+      nodes: s.def.nodes,
+      independent: s.independent,
+      total: s.total,
+      complete: s.complete,
+      chosen: data.specializations[pack.manifest.id] === s.def.id,
+    })),
   }));
 
   const achievements = availableAchievements(registry).map((def) => achievementView(def, data.achievements[def.id]));
@@ -372,6 +385,7 @@ export function buildAppState({ registry, data, now, runtimes, trusted, version 
     contentIssues: registry.issues.map((i) => `${i.packId}/${i.path}: ${i.message}`),
     modes: buildModes(registry, data, nodes),
     activeTrial: buildActiveTrial(registry, data),
+    weekly: data.profile ? weeklyStatus(registry, data, now) : null,
     path: {
       packId: pathPack?.manifest.id ?? '',
       language: pathLanguage,

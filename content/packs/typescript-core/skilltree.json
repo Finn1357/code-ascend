@@ -10,5 +10,9 @@
     { "id": "ts.null-safety", "title": "Null Safety", "description": "Handle undefined and null before they crash at runtime.", "icon": "shield", "position": { "x": 3, "y": 3 }, "requires": ["ts.narrowing"] },
     { "id": "ts.boss.type-warden", "kind": "boss", "title": "The Type Warden", "description": "Boss battle: validate untrusted data and restore a broken access gate.", "icon": "skull", "position": { "x": 2, "y": 4 }, "requires": ["ts.generics", "ts.null-safety"] },
     { "id": "ts.code-reading", "title": "Code Reading", "description": "Spot where types promise more than the code guarantees.", "icon": "eye", "position": { "x": 4, "y": 4 }, "requires": ["ts.null-safety"] }
+  ],
+  "specializations": [
+    {"id": "type-guardian", "title": "Type Guardian", "description": "Narrow, guard and null-check — make invalid states impossible.", "icon": "shield", "nodes": ["ts.narrowing", "ts.null-safety", "ts.code-reading"]},
+    {"id": "type-architect", "title": "Type Architect", "description": "Model data with interfaces, unions and generics.", "icon": "cube", "nodes": ["ts.objects", "ts.unions", "ts.generics"]}
   ]
 }

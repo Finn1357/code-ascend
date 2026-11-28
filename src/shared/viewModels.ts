@@ -65,11 +65,25 @@ export interface SkillNodeView {
   nextReviewAt?: string;
 }
 
+export interface SpecializationView {
+  id: string;
+  title: string;
+  description: string;
+  icon: string;
+  nodes: string[];
+  /** nodes at competence "independent" or higher */
+  independent: number;
+  total: number;
+  complete: boolean;
+  chosen: boolean;
+}
+
 export interface SkillTreeView {
   id: string;
   packId: string;
   title: string;
   nodes: SkillNodeView[];
+  specializations: SpecializationView[];
 }
 
 export interface AchievementView {
@@ -101,6 +115,7 @@ export type RecommendationKind =
   | 'stretch'
   | 'recap'
   | 'placement'
+  | 'focus'
   | 'complete';
 
 export interface RecommendationView {
@@ -195,6 +210,16 @@ export interface ModeView {
   xp?: number;
 }
 
+export interface WeeklyView {
+  week: string;
+  /** start of next week (ISO) */
+  endsAt: string;
+  objectives: { id: string; target: number; progress: number; done: boolean; xp: number; earned: boolean }[];
+  allDone: boolean;
+  bonusXp: number;
+  bonusEarned: boolean;
+}
+
 export interface ActiveTrialView {
   mode: TrialMode;
   challengeId: string;
@@ -243,6 +268,8 @@ export interface AppState {
   contentIssues: string[];
   modes: ModeView[];
   activeTrial: ActiveTrialView | null;
+  /** optional weekly objectives (no streaks, nothing is lost when skipped) */
+  weekly: WeeklyView | null;
   path: {
     packId: string;
     language: LanguageId;

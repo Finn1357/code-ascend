@@ -6,6 +6,7 @@ import type { ContentRegistry } from '../content/registry';
 import type { Challenge, ContentItem } from '../content/schema';
 import { isCodeChallenge } from '../content/schema';
 import { computeNodeStates, isItemDone, isItemSkipped, type NodeStatus } from '../skilltree/engine';
+import { chosenSpecialization, nextFocusItem } from '../skilltree/specializations';
 import type { SaveData } from '../storage/saveData';
 import { dateKey, daysBetween, hashString } from '../util/time';
 import { COMPETENCE } from './competence';
@@ -89,6 +90,14 @@ export function recommend(
     const view = toView(next, kind, reason, { module: registry.moduleOf(next)?.title ?? '' });
     if (!primary) primary = view;
     else alternatives.push(view);
+  }
+
+  // 3b. Specialisation focus: a mission that trains the chosen focus area, if the path's next item does not.
+  const pack = registry.packs.find((p) => p.manifest.id === packId);
+  const spec = chosenSpecialization(pack, data);
+  if (pack && spec) {
+    const focus = nextFocusItem(registry, pack, spec, data, nodes);
+    if (focus && focus.id !== next?.id && focus.id !== resume?.id) alternatives.unshift(toView(focus, 'focus', 'rec.focus', { spec: spec.title }));
   }
 
   // 4. Spaced review (optional).

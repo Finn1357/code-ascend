@@ -193,6 +193,29 @@ describe('CODE//ASCEND extension', function () {
     await api.controller.runTests(id);
     assert.strictEqual(api.controller.snapshot.activeTrial, undefined, 'trial finished');
     assert.ok((api.controller.snapshot.trials[id]?.speedrun?.bestMs ?? -1) >= 0, 'a best time was recorded');
+    // Weekly Ops start once a profile exists and are settled by the host after every saved action.
+    assert.strictEqual(api.controller.snapshot.weekly, undefined, 'no Weekly Ops before onboarding');
+    const dispatch = (api.controller as unknown as { dispatch(msg: unknown, from: unknown): Promise<void> }).dispatch.bind(api.controller);
+    await dispatch(
+      {
+        type: 'onboarding.complete',
+        input: {
+          callsign: 'Tester',
+          experience: 'beginner',
+          primaryLanguage: 'javascript',
+          goals: [],
+          intensity: 'focused',
+          interests: [],
+          uiLanguage: 'en',
+          storyMode: false,
+          nexusPersonality: 'minimal',
+          skipModules: [],
+        },
+      },
+      api.controller.panel,
+    );
+    const after = api.controller.snapshot as { weekly?: { week: string } };
+    assert.match(after.weekly?.week ?? '', /^\d{4}-W\d{2}$/, 'this week has a persisted Weekly Ops pick');
   });
 
   it('can still find the embedded VS Code Node runtime without a PATH entry', async () => {

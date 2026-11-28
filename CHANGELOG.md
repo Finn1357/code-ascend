@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0 — Phase 2, milestone 2.4 "Weekly & specialisation" (2026-11-29)
+
+- **Weekly Ops** in the Command Center: three optional objectives per calendar week (e.g. solve 3 missions, solve one solo, finish a Memory Sync, solve a Field Ops mission, finish a trial). Only objectives you can actually do are picked; progress comes from what you did anyway. 25 XP per objective and 50 XP for all of them, once per week — and no weekly streak: skipping a week costs nothing.
+- **Specialisations** in the skill tree: choose a focus per course (Python: Bug Hunter, Data Wrangler, Architect · JavaScript: Bug Hunter, Data Wrangler · TypeScript: Type Guardian, Type Architect). Its skills get a ★ marker and your recommendations suggest a matching mission. Nothing is locked or unlocked by it; change it any time.
+- New achievements *Specialist* (every skill of one area at Independent) and *Weekly Operator*; a Modes card in the Command Center.
+- Fixes: the Daily Challenge no longer claims "all short missions cleared" when there is simply no alternative to the next objective; the Weekly Ops card only says "bonus earned" once the XP is really in the ledger.
+
 ## 0.4.0 — Phase 2, milestone 2.3 "Modes" (2026-11-28)
 
 - **Modes page** (new tab *Modes*): every optional way to practise in one place. Everything there is voluntary; regular missions still never run against a clock.

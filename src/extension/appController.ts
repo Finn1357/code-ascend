@@ -203,10 +203,16 @@ export class AppController implements vscode.Disposable {
   }
 
   private async commit<T>(tx: Transaction<T>, options: { reward?: boolean } = {}): Promise<T> {
+    // Weekly Ops are settled after every action, as a separate, attributable reward.
+    const weekly = this.game.profileReady ? this.game.settleWeekly() : undefined;
     await this.store.save(this.game.snapshot);
     if (options.reward !== false && this.isMeaningful(tx.reward)) {
       this.broadcast({ type: 'reward', reward: tx.reward });
       if (tx.reward.levelAfter > tx.reward.levelBefore) this.nexus('levelUp');
+    }
+    if (weekly && weekly.reward.xpGained > 0) {
+      this.broadcast({ type: 'reward', reward: weekly.reward });
+      if (weekly.reward.levelAfter > weekly.reward.levelBefore) this.nexus('levelUp');
     }
     this.pushState();
     return tx.result;
@@ -398,6 +404,9 @@ export class AppController implements vscode.Disposable {
         this.pushState();
         return;
       }
+      case 'specialization.select':
+        await this.commit(this.game.chooseSpecialization(msg.packId, msg.specId), { reward: false });
+        return;
       case 'prefs.update':
         await this.commit(this.game.updatePreferences(msg.patch), { reward: false });
         return;

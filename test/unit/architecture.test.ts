@@ -70,8 +70,9 @@ describe('i18n', () => {
       ['type.', ['lesson', 'write-code', 'complete-code', 'fix-bug', 'refactor', 'algorithm', 'optimize', 'predict-output', 'quiz', 'boss', 'project', 'code-review', 'debug-detective', 'test-writing']],
       ['cr.cat.', ['bug', 'security', 'performance', 'readability', 'error-handling']],
       ['modes.kind.', ['trial', 'collection', 'planned']],
+      ['weekly.obj.', ['missions', 'lessons', 'solo', 'memory-sync', 'field-ops', 'trial']],
       ['competence.', ['0', '1', '2', '3', '4', '5']],
-      ['rec.kind.', ['resume', 'next', 'boss', 'project', 'review', 'comeback', 'stretch', 'recap', 'placement', 'complete']],
+      ['rec.kind.', ['resume', 'next', 'boss', 'project', 'review', 'comeback', 'stretch', 'recap', 'placement', 'focus', 'complete']],
       ['test.', ['passed', 'failed', 'error', 'timeout', 'not-run', 'locked']],
       ['ch.status.', ['passed', 'failed', 'syntax-error', 'timeout', 'error', 'unavailable']],
     ] as const;

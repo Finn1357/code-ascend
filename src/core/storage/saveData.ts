@@ -89,6 +89,8 @@ export const TrialRecordSchema = z.object({
       runs: z.number().int().nonnegative(),
       improvements: z.number().int().nonnegative().default(0),
       bestAt: z.string(),
+      /** last finished run (for Weekly Ops) */
+      lastAt: z.string().optional(),
     })
     .optional(),
   nightmare: z
@@ -97,6 +99,7 @@ export const TrialRecordSchema = z.object({
       clears: z.number().int().nonnegative(),
       /** fewest test runs needed for a clear */
       bestRuns: z.number().int().nonnegative(),
+      lastAt: z.string().optional(),
     })
     .optional(),
 });
@@ -194,6 +197,10 @@ export const SaveDataSchema = z.object({
   trials: z.record(z.string(), TrialRecordSchema).default({}),
   /** the trial currently running (at most one) */
   activeTrial: ActiveTrialSchema.optional(),
+  /** this week's Weekly Ops pick, persisted so it stays stable for the whole week */
+  weekly: z.object({ week: z.string(), objectives: z.array(z.string()) }).optional(),
+  /** chosen specialisation per course (pack id → specialisation id) */
+  specializations: z.record(z.string(), z.string()).default({}),
 });
 export type SaveData = z.infer<typeof SaveDataSchema>;
 

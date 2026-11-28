@@ -281,6 +281,14 @@ function crossValidate(pack: ResolvedPack, issue: (path: string, message: string
       if (!skillIds.has(req)) issue(pack.manifest.skillTree, `node "${node.id}" requires unknown node "${req}"`);
     }
   }
+  const specIds = new Set<string>();
+  for (const spec of pack.skillTree.specializations) {
+    if (specIds.has(spec.id)) issue(pack.manifest.skillTree, `duplicate specialization "${spec.id}"`);
+    specIds.add(spec.id);
+    for (const n of spec.nodes) {
+      if (!skillIds.has(n)) issue(pack.manifest.skillTree, `specialization "${spec.id}" names unknown node "${n}"`);
+    }
+  }
   const items = [...pack.lessons, ...pack.challenges];
   const localIds = new Set(pack.challenges.map((c) => c.localId));
   for (const item of items) {

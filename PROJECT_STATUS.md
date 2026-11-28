@@ -4,7 +4,7 @@
 >
 > **Regel:** Nach jeder Änderung am Projekt wird diese Datei aktualisiert (Kurzstatus, offene Punkte abhaken/ergänzen, Eintrag im Änderungsprotokoll). Der öffentliche Phasenplan steht in [ROADMAP.md](ROADMAP.md) — beide müssen zueinander passen.
 
-**Stand:** 2026-11-28 · Version 0.4.0 · Phase 1 abgeschlossen · **Phase 2 läuft — Meilensteine 2.1 „Polyglot“, 2.2 „TypeScript“ und 2.3 „Modi“ fertig, als Nächstes 2.4 „Weekly & Spezialisierung“**
+**Stand:** 2026-11-29 · Version 0.5.0 · Phase 1 abgeschlossen · **Phase 2 läuft — Meilensteine 2.1–2.4 fertig, als Nächstes 2.5 „Übung & Statistik“**
 
 ---
 
@@ -14,11 +14,11 @@
 |---|---|
 | Build | ✅ `npm run build` (esbuild + Vite 8) |
 | Typecheck | ✅ `npm run typecheck` sauber (Host/Core/Tests + Webview) |
-| Tests | ✅ 365 Vitest-Tests (16 Dateien, davon 207 Inhaltsprüfungen mit echter Ausführung für Python, JavaScript **und** TypeScript — inkl. Beweis-Tests jeder Review-Mission, echter Detective-Evidence und echter Mutanten) · ✅ 8 VS-Code-Integrationstests (inkl. JS-, TS- und Test-Writing-Mission plus Speed Run mit Datei-Reset) — zuletzt grün am 2026-11-28 |
-| Paket | ✅ `code-ascend-0.4.0.vsix` (1,88 MB, 336 Dateien; Version vor dem Paketieren erhöht). Ältere VSIX liegen daneben; ⚠️ `code-ascend-0.2.0.vsix` enthält versehentlich den 0.3.0-Stand — nicht verwenden |
-| Git | ✅ Eigenes Repo, Branch `main`, Initial-Commit = Stand 0.3.0 · Remote `origin` = **privates** GitHub-Repo `code-ascend`. ⚠️ **Meilenstein 2.3 (0.4.0) ist noch nicht committet** (Commit nur auf Wunsch des Nutzers). Neu: `.gitattributes` (LF überall) — beim nächsten Commit `git add --renormalize .` verwenden, 21 Dateien ändern dabei nur ihre Zeilenenden. Build-Artefakte (`dist/`, `*.vsix`, `node_modules/`, `.vscode-test/`) sind per `.gitignore` ausgeschlossen |
+| Tests | ✅ 376 Vitest-Tests (18 Dateien, davon 207 Inhaltsprüfungen mit echter Ausführung für Python, JavaScript **und** TypeScript — inkl. Beweis-Tests jeder Review-Mission, echter Detective-Evidence und echter Mutanten) · ✅ 8 VS-Code-Integrationstests (inkl. JS-, TS- und Test-Writing-Mission, Speed Run mit Datei-Reset, Wochen-Ops nach echtem Onboarding) — zuletzt grün am 2026-11-29 |
+| Paket | ✅ `code-ascend-0.5.0.vsix` (1,88 MB, 336 Dateien; Version vor dem Paketieren erhöht). Ältere VSIX liegen daneben; ⚠️ `code-ascend-0.2.0.vsix` enthält versehentlich den 0.3.0-Stand — nicht verwenden |
+| Git | ✅ Eigenes Repo, Branch `main`, Initial-Commit = Stand 0.3.0 · Remote `origin` = **privates** GitHub-Repo `code-ascend`. Commit `0cd259c` = Meilenstein 2.3 (0.4.0), gepusht. ⚠️ **Meilenstein 2.4 (0.5.0) ist noch nicht committet** (Commit nur auf Wunsch). `.gitattributes` erzwingt LF. Build-Artefakte (`dist/`, `*.vsix`, `node_modules/`, `.vscode-test/`) sind per `.gitignore` ausgeschlossen |
 | Lizenz | ⚠️ `UNLICENSED` — Entscheidung des Nutzers offen |
-| Sichtprüfung | ✅ Browser-Vorschau (headless Edge, keine Konsolenfehler): Modi-Seite (EN/DE), laufender Speed Run mit Stoppuhr (1280 px und 640 px), Prüfungs-Karte, Code-Review mit Markieren/Feedback per Maus **und** Tastatur, Detective-Fall bis zur Belohnung, Onboarding-Sprachschritt mit drei Sprachen. Noch nicht gesehen: Nightmare-Ergebnisansicht und Test-Writing-Ergebnisse im Panel (nur per Unit-/Integrationstest geprüft) |
+| Sichtprüfung | ✅ Browser-Vorschau (headless Edge, keine Konsolenfehler): Kommandozentrale mit Wochen-Ops- und Modi-Karte, Skill Tree mit Spezialisierungen und ★-Fokusmarkierung (0.5.0); Modi-Seite (EN/DE), laufender Speed Run mit Stoppuhr (1280 px und 640 px), Prüfungs-Karte, Code-Review mit Markieren/Feedback per Maus **und** Tastatur, Detective-Fall bis zur Belohnung, Onboarding-Sprachschritt mit drei Sprachen. Noch nicht gesehen: Nightmare-Ergebnisansicht und Test-Writing-Ergebnisse im Panel (nur per Unit-/Integrationstest geprüft) |
 
 ## 2. Schnellstart für eine neue Session
 
@@ -36,7 +36,7 @@
 ## 3. Was existiert — Karte
 
 ### Funktionen
-Boot-Intro · Onboarding (Sprachwahl Python/JavaScript/TypeScript, Modul-Skip) · TypeScript mit striktem Typcheck als Pflichtprüfung · Command Center · Lernpfad mit **Kurswechsel** · Lektionen mit echter Codeausführung + Wissenschecks · Missionen (13 Typen, neu: Code Review, Debugging Detective, Test Writing) · **Modi-Seite** mit Speed Run und Nightmare (Wiederholung gelöster Missionen), Sammlungen und geplantem Broken System · 2 Bosskämpfe · Projekt mit Export (nur Python) · Skill Tree pro Kurs (Zoom/Pan/Tastatur) · XP-Ledger, Level, 8 Ränge, Skill Points · Kompetenzmodell 0–5 · Memory Sync (Leitner) · Daily Challenge (nur aktiver Kurs, nie gleich der Hauptempfehlung) · Comeback-Modus · 28 erreichbare Erfolge (29 definiert; „Git Happens“ ohne Inhalt) · 8 Themes · NEXUS (5 Persönlichkeiten, geskriptet) · EN/DE-Oberfläche · Export/Import/Löschen · Workspace-Trust-Sperre · optionale Docker-Sandbox · Statusleiste · Seitenleiste · Sandbox pro Sprache · Laufzeitstatus pro Sprache.
+Boot-Intro · Onboarding (Sprachwahl Python/JavaScript/TypeScript, Modul-Skip) · TypeScript mit striktem Typcheck als Pflichtprüfung · Command Center · Lernpfad mit **Kurswechsel** · Lektionen mit echter Codeausführung + Wissenschecks · Missionen (13 Typen, neu: Code Review, Debugging Detective, Test Writing) · **Wochen-Ops** (3 freiwillige Wochenziele, keine Serie) · **Spezialisierungen** pro Kurs im Skill Tree (Fokus-Empfehlung) · **Modi-Seite** mit Speed Run und Nightmare (Wiederholung gelöster Missionen), Sammlungen und geplantem Broken System · 2 Bosskämpfe · Projekt mit Export (nur Python) · Skill Tree pro Kurs (Zoom/Pan/Tastatur) · XP-Ledger, Level, 8 Ränge, Skill Points · Kompetenzmodell 0–5 · Memory Sync (Leitner) · Daily Challenge (nur aktiver Kurs, nie gleich der Hauptempfehlung) · Comeback-Modus · 30 erreichbare Erfolge (31 definiert; „Git Happens“ ohne Inhalt) · 8 Themes · NEXUS (5 Persönlichkeiten, geskriptet) · EN/DE-Oberfläche · Export/Import/Löschen · Workspace-Trust-Sperre · optionale Docker-Sandbox · Statusleiste · Seitenleiste · Sandbox pro Sprache · Laufzeitstatus pro Sprache.
 
 ### Code-Karte (wo was liegt)
 
@@ -45,7 +45,8 @@ Boot-Intro · Onboarding (Sprachwahl Python/JavaScript/TypeScript, Modul-Skip) �
 | Sprachen | `src/core/content/languages.ts` | Liste der Sprachen, Dateiendung, Fences, REPL-Prompt (zod-frei, auch für Webview) |
 | Spielregeln (zentral) | `src/core/game/gameService.ts` | Alle Ereignisse → Speicherstand + Belohnungen; `selectPath` für Kurswechsel |
 | XP / Level / Ränge | `src/core/progression/progression.ts` | Ledger, Levelkurve, Ränge, XP-Werte |
-| Kompetenz / Wiederholung / Empfehlungen | `src/core/learning/*` | Kompetenz 0–5, Leitner-Boxen, nächstes Ziel, Daily (pro aktivem Kurs) |
+| Kompetenz / Wiederholung / Empfehlungen | `src/core/learning/*` | Kompetenz 0–5, Leitner-Boxen, nächstes Ziel (+ Fokus-Empfehlung), Daily (pro aktivem Kurs), **Wochen-Ops** (`weekly.ts`: ISO-Woche, Auswahl, Fortschritt aus Zeitstempeln, `GameService.settleWeekly()` nach jeder Aktion) |
+| Spezialisierungen | `src/core/skilltree/specializations.ts`, `skilltree.json → specializations` | Fokusbereiche pro Kurs, Fortschritt per Kompetenz, Speicher `specializations[packId]` |
 | Skill-Tree-Zustände | `src/core/skilltree/engine.ts` | locked/available/in-progress/completed/mastered |
 | Erfolge, Themes, NEXUS | `src/core/achievements/definitions.ts`, `src/core/themes/themes.ts`, `src/core/nexus/nexus.ts` | |
 | Inhalte laden | `src/core/content/*` | Zod-Schemas (inkl. `QUALITY_RULES_BY_LANGUAGE`), Lektions-Parser, Pack-Loader (setzt `language` je Item), Registry |
@@ -58,7 +59,7 @@ Boot-Intro · Onboarding (Sprachwahl Python/JavaScript/TypeScript, Modul-Skip) �
 | Harnesses | `runtime/python/ascend_harness.py`, `runtime/node/ascend_harness.cjs` | gleiches Spec-/Ergebnisformat; Modi `tests`, `run`, **`mutation`** (Lernenden-Tests gegen Referenz + Mutanten; Mutanten nur im privaten Laufordner) |
 | Speicherstand | `src/core/storage/*` | `SaveData` v1 (Zod), Migrationen, atomarer FileStore |
 | View-Modelle | `src/core/state/views.ts`, `src/shared/viewModels.ts` | AppState (`runtimes` pro Sprache, `path.packId/language`, `packs[].active`), Lektions-/Missionsansicht (`language`) |
-| Webview-Protokoll | `src/shared/protocol.ts` | Alle Nachrichten (Zod-validiert); neu in 0.4.0: `trial.start`, `trial.abandon`, `challenge.review` |
+| Webview-Protokoll | `src/shared/protocol.ts` | Alle Nachrichten (Zod-validiert); neu in 0.4.0: `trial.start`, `trial.abandon`, `challenge.review`; 0.5.0: `specialization.select` |
 | VS-Code-Anbindung | `src/extension/*` | `appController.ts` (Router), `challengeWorkspace.ts` (Missionsdateien `.py`/`.js`, `jsconfig.json` pro JS-Mission), `runtimeService.ts` (Erkennung pro Sprache), `webviewHost.ts`, `extension.ts` |
 | Oberfläche | `src/webview/*` | `views/common.tsx` (`activePack`, `activeTree`, `CourseSwitch`), `views/Modes.tsx` (Modi-Seite), `views/Trial.tsx` (Stoppuhr, Banner, Prüfungs-Karte), `views/ReviewPanel.tsx` (Zeilen markieren, Evidence, Befunde), `views/*`, `design/*`, `strings.ts` (EN/DE), `store.ts` |
 | Browser-Vorschau | `src/webview/preview/previewHost.ts` | lädt alle drei Packs, echte Core-Engines, keine Codeausführung; `&solved=N` markiert N Missionen als gelöst (nur Vorschau-Fixture, um Prüfungen anzusehen) |
@@ -121,7 +122,7 @@ Summe: 4 Lektionen, 11 Missionen. Neuer Blatt-Knoten `ts.code-reading` (Test Wri
 - [ ] Veraltete `code-ascend-0.2.0.vsix` (überschrieben, siehe §1) löschen — nach Rückfrage beim Nutzer
 - [ ] Screenshot-Skript ins Repo übernehmen (`scripts/screenshots.mjs` + `playwright-core` als devDependency), in TESTING.md dokumentieren
 - [ ] Markdownlint-Warnungen in den Doku-Dateien (MD022/MD031/MD032/MD040) bereinigen — kosmetisch
-- [ ] **Commit von 0.4.0** (wartet auf Nutzer) — mit `git add --renormalize .` wegen der neuen `.gitattributes`
+- [x] ~~**Commit von 0.4.0**~~ → `0cd259c`, gepusht (2026-11-28)
 - [ ] Nightmare-Ergebnisansicht und Test-Writing-Ergebnisse im Panel per Screenshot ansehen (Vorschau kann keine Tests ausführen → in VS Code prüfen)
 - [ ] Achievement-, NEXUS- und Modus-Blockiertexte aus dem Core (Englisch) über i18n lokalisieren (gehört zum Punkt „englische Core-Texte“ oben)
 
@@ -137,7 +138,7 @@ Summe: 4 Lektionen, 11 Missionen. Neuer Blatt-Knoten `ts.code-reading` (Test Wri
 - [x] **2.1 Polyglot** — Mehrsprachigkeit, Node-Harness, JS-Kurs (0.2.0)
 - [x] **2.2 TypeScript** — Typcheck im Host als Pflichtprüfung, Typ-Entfernung + Node-Harness, Kurs „Type Grid“ (0.3.0, ADR 0008)
 - [x] **2.3 Modi** (0.4.0, ADR 0009) — Modi-Seite; Prüfungen **Speed Run** + **Nightmare** auf gelösten Missionen; Missionstypen **Code Review**, **Debugging Detective** (Beweis-Tests, echte Evidence) und **Test Writing** (Mutationstests in beiden Harnesses, Python + JS); **Legacy Code** als Sammlung; Modul „Field Ops“ (7 Missionen) auf neuen Blatt-Knoten; **Broken System** → 2.6
-- [ ] **2.4** Weekly Missions, weitere Skill Trees, Spezialisierungswahl
+- [x] **2.4 Weekly & Spezialisierung** (0.5.0, ADR 0010) — Wochen-Ops (abgeleitet, eigene Abrechnung, keine Serie), Spezialisierungen (2–3 pro Kurs, Fokus-Empfehlung, ★ im Baum, Erfolg „Specialist“). Weitere Skill Trees → Phase 4 (Inhaltsarbeit)
 - [ ] **2.5** Wiederholungen mit Code-Aufgaben, bessere Statistiken
 - [ ] **2.6** Projektstufen, Mehrdatei-Projekte (dann auch ES-Module), JS-Abschlussprojekt, **Broken System**, konfigurierbarer Missionsordner, ESLint
 - [ ] Test Writing für TypeScript (braucht Typcheck über Lernenden-Tests + zu testenden Code; Loader lehnt TS-Test-Writing bis dahin ab)
@@ -154,6 +155,7 @@ KI-Tutor NEXUS (Provider-Interface, SecretStorage) · weitere Sprachen & Content
 - **Zeilenenden:** Python schreibt im Textmodus unter Windows `\r\n`. Patch-Skripte deshalb mit `newline='\n'` schreiben (Hilfsmodul `patchlib.py` im Scratchpad). `grep $'\r'` erkennt CRLF in dieser Shell **nicht** → mit Python im Binärmodus prüfen (`b'\r\n' in data`) oder `git ls-files --eol`. Seit 0.4.0 erzwingt `.gitattributes` LF. Patch-Texte mit Backslashes nie über Shell-Heredocs schicken, sondern als Skriptdatei (Write-Tool).
 - **Heredocs ohne Anführungszeichen** (`<<EOF`) führen Backticks in Kommentaren aus → immer `<<'EOF'` und Variablen per Umgebung übergeben (`SP=… python - <<'EOF'` + `os.environ['SP']`). `cat > datei` ohne Heredoc wartet auf stdin und blockiert.
 - **Vitest-Ausgaben** (`console.log`) erscheinen bei `grep` nicht zuverlässig — für Einmal-Zählungen eine bewusst fehlschlagende Assertion nutzen; Testdateien nur unter `test/unit` oder `test/content` werden gefunden.
+- **Integrationstest + TypeScript-Narrowing:** nach `assert.strictEqual(x.feld, undefined)` gilt das Feld für TS dauerhaft als `undefined` → danach über einen neu typisierten Zugriff lesen. `npm run package` startet vorher den Typcheck und bricht dann ab.
 - **Docker**: CLI vorhanden, Daemon lief nicht → Docker-Runner nur auf Argument-Ebene getestet.
 - **npm 12** blockiert Install-Skripte (`@vscode/vsce-sign`, `esbuild`); Bauen/Paketieren funktioniert trotzdem.
 - **Root-tsconfig hat kein DOM** → Tests dürfen nur DOM-freie Webview-Module importieren (z. B. `strings.ts`, nicht `i18n.ts`).
@@ -162,7 +164,7 @@ KI-Tutor NEXUS (Provider-Interface, SecretStorage) · weitere Sprachen & Content
 
 ## 7. Getroffene Entscheidungen (Kurzform)
 
-Missionen im echten Editor (ADR 0001) · deklarative Tests + vertrauenswürdiger Harness (0002) · idempotentes XP-Ledger, alles andere abgeleitet (0003) · eigenes CSS-Token-Designsystem (0004) · TypeScript 6 / esbuild / Vite 8 / React 19 / Zod 4 / Vitest 5 (0005) · Inhalte zur Laufzeit laden (0006) · **Polyglot: gleiches Spec-Format, ein Harness pro Sprache, JS-Statikanalyse im Host (acorn), VS-Code-eigenes Node als Fallback (0007)** · **TypeScript: strikter Typcheck im Host als Pflichtprüfung, positionstreue Typ-Entfernung, nur „erasable syntax“, Compiler als nachgeladenes Bündel (0008)** · **Modi: Prüfungen wiederholen gelöste Missionen (Datei-Reset, keine Hilfen, XP einmalig, Rekorde ohne XP); Review/Detective mit Beweis-Tests und echter Evidence; Test Writing als Mutationstest im Harness; neue Inhalte nur auf neuen Blatt-Knoten (0009)** · Doku & Kursinhalte Englisch, Oberfläche EN/DE · XP belohnt Aufwand, Kompetenz ist getrennt · keine Dark Patterns · Fortschritt bleibt beim Kurswechsel pro Kurs erhalten, Skill-IDs sind pro Sprache präfixiert (`py.*`, `js.*`).
+Missionen im echten Editor (ADR 0001) · deklarative Tests + vertrauenswürdiger Harness (0002) · idempotentes XP-Ledger, alles andere abgeleitet (0003) · eigenes CSS-Token-Designsystem (0004) · TypeScript 6 / esbuild / Vite 8 / React 19 / Zod 4 / Vitest 5 (0005) · Inhalte zur Laufzeit laden (0006) · **Polyglot: gleiches Spec-Format, ein Harness pro Sprache, JS-Statikanalyse im Host (acorn), VS-Code-eigenes Node als Fallback (0007)** · **TypeScript: strikter Typcheck im Host als Pflichtprüfung, positionstreue Typ-Entfernung, nur „erasable syntax“, Compiler als nachgeladenes Bündel (0008)** · **Modi: Prüfungen wiederholen gelöste Missionen (Datei-Reset, keine Hilfen, XP einmalig, Rekorde ohne XP); Review/Detective mit Beweis-Tests und echter Evidence; Test Writing als Mutationstest im Harness; neue Inhalte nur auf neuen Blatt-Knoten (0009)** · **Wochen-Ops aus echten Zeitstempeln abgeleitet und als eigene Belohnung abgerechnet, keine Wochenserie; Spezialisierungen lenken Empfehlungen, sperren nie Inhalte (0010)** · Doku & Kursinhalte Englisch, Oberfläche EN/DE · XP belohnt Aufwand, Kompetenz ist getrennt · keine Dark Patterns · Fortschritt bleibt beim Kurswechsel pro Kurs erhalten, Skill-IDs sind pro Sprache präfixiert (`py.*`, `js.*`).
 
 ## 8. Änderungsprotokoll
 
@@ -175,3 +177,5 @@ Missionen im echten Editor (ADR 0001) · deklarative Tests + vertrauenswürdiger
 | 2026-11-28 | **Meilenstein 2.2 „TypeScript“ (0.3.0):** Typcheck (TS 6.0, strict) als Pflichtprüfung, ts-blank-space-Ausführung über den Node-Harness, nachgeladenes Compiler-Bündel `dist/ts`, tsconfig + Globals pro Mission, Regel `no-any`, TS-Kurs „Type Grid“ (4 Lektionen, 10 Missionen inkl. Boss), NEXUS sprachneutral, THIRD_PARTY_NOTICES ergänzt (acorn, TypeScript, ts-blank-space), ADR 0008; 329 Vitest + 7 Integrationstests grün, VSIX 0.3.0 (dabei 0.2.0-VSIX versehentlich überschrieben) |
 | 2026-11-28 | **Versionskontrolle:** Branch `master` → `main`, Initial-Commit des kompletten Stands 0.3.0 (vorher Typecheck + 329 Vitest grün, Secret-Scan ohne Fund), privates GitHub-Repo `code-ascend` als `origin` angelegt und gepusht |
 | 2026-11-28 | **Meilenstein 2.3 „Modi“ (0.4.0):** Modi-Seite; Prüfungen Speed Run (Stoppuhr, Bestzeit, 15 XP einmalig) und Nightmare (keine Hilfen/Testdetails, 40 % XP einmalig) auf gelösten Missionen; neue Missionstypen Code Review, Debugging Detective (Beweis-Tests + echte Evidence) und Test Writing (Mutationsmodus in Python- und Node-Harness); Modul „Field Ops“ in allen drei Kursen (7 Missionen, neue Blatt-Knoten); 6 Erfolge; NEXUS-Zeilen; Onboarding-Text zu TypeScript korrigiert; Navigation auf schmalen Panels; `.gitattributes` + LF-Normalisierung; ADR 0009; 365 Vitest + 8 Integrationstests grün, VSIX 0.4.0 (1,88 MB) |
+| 2026-11-28 | Commit `0cd259c` (Meilenstein 2.3 inkl. LF-Normalisierung) erstellt und gepusht |
+| 2026-11-29 | **Meilenstein 2.4 „Weekly & Spezialisierung“ (0.5.0):** Wochen-Ops (3 freiwillige Ziele pro ISO-Woche, Fortschritt aus echten Zeitstempeln, 25 XP je Ziel + 50 XP Bonus, einmal pro Woche, eigene Abrechnung nach jeder Aktion, keine Serie); Spezialisierungen in allen drei Skill Trees (Fokus wählen, ★-Markierung, Fokus-Empfehlung, Erfolg „Specialist“); Erfolg „Weekly Operator“; Modi-Karte in der Kommandozentrale; Daily-Text und Wochenbonus-Anzeige ehrlich gemacht; ADR 0010; 376 Vitest + 8 Integrationstests grün, VSIX 0.5.0 |

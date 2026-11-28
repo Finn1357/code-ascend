@@ -1303,3 +1303,43 @@
   border-left: 3px solid var(--ca-accent);
   background: var(--ca-surface-1);
 }
+
+/* ---------------------------------------------------------------- weekly ops (2.4) */
+
+.ca-weekly-row {
+  display: grid;
+  grid-template-columns: 1.4ch minmax(0, 1fr) auto 90px auto;
+  align-items: center;
+  gap: var(--ca-s-3);
+}
+.ca-weekly-row[data-done='true'] .ca-grow {
+  color: var(--ca-text-muted);
+}
+.ca-weekly-row__count {
+  font-size: var(--ca-fs-xs);
+}
+@media (max-width: 720px) {
+  .ca-weekly-row {
+    grid-template-columns: 1.4ch minmax(0, 1fr) auto auto;
+  }
+  .ca-weekly-row__bar {
+    display: none;
+  }
+}
+
+/* ---------------------------------------------------------------- specialisations (2.4) */
+
+.ca-node__focus circle {
+  fill: var(--ca-accent-2);
+  stroke: var(--ca-bg, #000);
+  stroke-width: 2;
+}
+.ca-node__focus text {
+  fill: var(--ca-bg, #000);
+  font-size: 12px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+.ca-node[data-focus='true'] .ca-node__label {
+  fill: var(--ca-accent-2);
+}

@@ -66,7 +66,9 @@ The host is the **single source of truth**. The webview is a projection of `AppS
 | Execution Engine | `src/core/execution` | Runtime detection, sandboxed process spawning, timeouts, output caps, cancellation, Docker runner |
 | Testing Engine | `runtime/python/ascend_harness.py`, `runtime/node/ascend_harness.cjs`, `src/core/execution/*Executor.ts`, `src/core/analysis/javascript.ts` | Declarative test cases (same format for every language), AST quality checks, structured JSON results |
 | Gamification / Progression Engine | `src/core/progression` | Idempotent XP ledger, level curve, ranks with competence gates, skill points |
-| Recommendation Engine | `src/core/learning/recommendations.ts` | Next objective + reasons, adaptive alternatives, daily challenge |
+| Recommendation Engine | `src/core/learning/recommendations.ts` | Next objective + reasons, adaptive alternatives (incl. specialisation focus), daily challenge |
+| Weekly Ops | `src/core/learning/weekly.ts` | ISO weeks, deterministic objective picks, progress derived from timestamps, settlement via `GameService.settleWeekly()` ([ADR 0010](docs/adr/0010-weekly-ops-and-specializations.md)) |
+| Specialisations | `src/core/skilltree/specializations.ts` | Focus areas per skill tree: progress by competence, next focus item |
 | Achievement Engine | `src/core/achievements` | Declarative rules evaluated after every state change; filters unachievable ones |
 | AI Provider System | *Phase 3* — interface sketched in §8 | Optional providers (Anthropic, OpenAI, Ollama, compatible) |
 | Profile System | `src/core/profile` | Profile + preferences model, personalised path generation |

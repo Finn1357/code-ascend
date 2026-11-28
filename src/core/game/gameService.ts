@@ -11,6 +11,7 @@ import { isCodeChallenge, type Challenge, type CheckBlock } from '../content/sch
 import { COMPETENCE, competenceSummary, emptyCompetence, recordEvidence } from '../learning/competence';
 import { COMEBACK_DAYS, dailyChallenge, recommend } from '../learning/recommendations';
 import { applyReviewOutcome } from '../learning/spacedRepetition';
+import { applyWeekly } from '../learning/weekly';
 import { trialBlocker, trialElapsedMs } from '../modes/modes';
 import { XP, baseXpFor, grant, levelInfo, nightmareXpFor, rankFor, soloBonusFor, totalXp } from '../progression/progression';
 import { computeNodeStates } from '../skilltree/engine';
@@ -66,6 +67,11 @@ export class GameService {
 
   get snapshot(): SaveData {
     return this.data;
+  }
+
+  /** Weekly Ops and similar meta systems only run once a profile exists. */
+  get profileReady(): boolean {
+    return !!this.data.profile;
   }
 
   setRegistry(registry: ContentRegistry): void {
@@ -190,6 +196,17 @@ export class GameService {
     if (!this.registry.packs.some((p) => p.manifest.id === packId)) throw new GameError('Unknown course.');
     return this.transact((draft) => {
       draft.path.packId = packId;
+    });
+  }
+
+  /** Chooses (or clears with `null`) the focus specialisation of a course. Changes recommendations only. */
+  chooseSpecialization(packId: string, specId: string | null): Transaction<void> {
+    const pack = this.registry.packs.find((p) => p.manifest.id === packId);
+    if (!pack) throw new GameError('Unknown course.');
+    if (specId !== null && !pack.skillTree.specializations.some((s) => s.id === specId)) throw new GameError('Unknown specialisation.');
+    return this.transact((draft) => {
+      if (specId === null) delete draft.specializations[packId];
+      else draft.specializations[packId] = specId;
     });
   }
 
@@ -391,6 +408,16 @@ export class GameService {
     }
   }
 
+  // ---------------------------------------------------------------- weekly ops
+
+  /**
+   * Grants Weekly Ops XP for objectives that earlier actions completed. Runs as its own transaction
+   * (called by the host after every saved action) so each reward stays attributable to one cause.
+   */
+  settleWeekly(): Transaction<void> {
+    return this.transact((draft, now) => applyWeekly(draft, this.registry, now));
+  }
+
   // ---------------------------------------------------------------- trials (Speed Run / Nightmare)
 
   /** Starts a replay trial of a solved mission. Replaces any running trial; hints and reveal are switched off. */
@@ -427,10 +454,11 @@ export class GameService {
         ? {
             ...prev,
             lastMs: elapsedMs,
+            lastAt: at,
             runs: prev.runs + 1,
             ...(improved ? { bestMs: elapsedMs, bestAt: at, improvements: prev.improvements + 1 } : {}),
           }
-        : { bestMs: elapsedMs, firstMs: elapsedMs, lastMs: elapsedMs, runs: 1, improvements: 0, bestAt: at };
+        : { bestMs: elapsedMs, firstMs: elapsedMs, lastMs: elapsedMs, runs: 1, improvements: 0, bestAt: at, lastAt: at };
       grant(draft, `speedrun:${challenge.id}`, XP.speedrun, `Speed Run: ${challenge.title}`, at);
       return {
         mode: 'speedrun',
@@ -445,8 +473,8 @@ export class GameService {
     }
     const prev = record.nightmare;
     record.nightmare = prev
-      ? { ...prev, clears: prev.clears + 1, bestRuns: Math.min(prev.bestRuns, active.runs) }
-      : { clearedAt: at, clears: 1, bestRuns: active.runs };
+      ? { ...prev, clears: prev.clears + 1, bestRuns: Math.min(prev.bestRuns, active.runs), lastAt: at }
+      : { clearedAt: at, clears: 1, bestRuns: active.runs, lastAt: at };
     grant(draft, `nightmare:${challenge.id}`, nightmareXpFor(challenge), `Nightmare cleared: ${challenge.title}`, at);
     return { mode: 'nightmare', completed: true, runs: active.runs, newBest: !!prev && active.runs < prev.bestRuns, first: !prev };
   }

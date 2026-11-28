@@ -32,6 +32,8 @@ The UI never presents XP as competence. Ranks are the only place they meet: a ra
 | Code Review / Debugging Detective / Test Writing solved | like a code mission of that difficulty | `solve:<id>` (+ `solo:<id>`) |
 | Speed Run finished (first time per mission) | 15 — new records give **no** XP | `speedrun:<id>` |
 | Nightmare cleared (first time per mission) | 40 % of the mission's base XP | `nightmare:<id>` |
+| Weekly Ops objective (optional, 3 per week) | 25 | `weekly:<YYYY-Www>:<objective>` |
+| All Weekly Ops of a week | +50 | `weekly:<YYYY-Www>:all` |
 
 **What does *not* give XP:** running code, opening things, sandbox mode, re-solving solved challenges, quiz retries, clicking.
 
@@ -121,6 +123,11 @@ Guided projects are staged like bosses but **sequential**: milestone *n+1* is te
 | Comeback Mode | ≥ 7 days away → "Welcome back, Operator. Your progress is right where you left it." + optional refresher |
 | Notifications | None. The extension never interrupts you outside its own UI |
 | Rewards | No loot boxes, no randomised rewards, no scarcity timers, no purchases |
+
+## 8a. Weekly Ops and specialisations (since 0.5.0)
+
+- **Weekly Ops** are suggestions: three objectives per ISO week, picked only from what the learner can do now, progress derived from real activity. There is **no weekly streak** and a skipped week is never mentioned. Weekly XP is settled as its own reward right after the action that completed it ([ADR 0010](docs/adr/0010-weekly-ops-and-specializations.md)).
+- **Specialisations** are a voluntary focus per course. They change what is *recommended*, never what is *allowed*. *Specialist* is earned through competence (all nodes of an area at Independent), not XP.
 
 ## 9. Achievements (Phase 1 set)
 

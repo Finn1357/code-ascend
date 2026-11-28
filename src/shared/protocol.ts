@@ -112,6 +112,7 @@ export const ClientMessageSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('review.finish') }),
   z.object({ type: z.literal('module.skip'), packId: id, moduleId: id, skip: z.boolean() }),
   z.object({ type: z.literal('path.select'), packId: id }),
+  z.object({ type: z.literal('specialization.select'), packId: id, specId: id.nullable() }),
   z.object({ type: z.literal('prefs.update'), patch: PreferencesPatchSchema }),
   z.object({ type: z.literal('profile.update'), patch: ProfilePatchSchema }),
   z.object({ type: z.literal('theme.unlock'), themeId: z.string().max(40) }),
