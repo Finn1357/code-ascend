@@ -1,0 +1,52 @@
+{
+  "id": "unsafe-cast",
+  "type": "code-review",
+  "title": "Unsafe Cast",
+  "difficulty": 3,
+  "minutes": 12,
+  "skills": ["ts.code-reading", "ts.null-safety", "ts.narrowing"],
+  "objective": "Review TypeScript that compiles cleanly but lies to the compiler: `!`, `any` and `as` hide real bugs.",
+  "briefing": "This code passes the strict type check — and still crashes in production. Review it. Intended behaviour:\n\n- `contactLine()` returns the lower-cased email, or `\"no email\"` when a pilot has none\n- `isAdmin()` is `true` when the pilot's `roles` contain `\"admin\"`\n- `parsePilot()` turns a JSON string into a `Pilot` and **rejects** anything that is not one\n\nFlag every line where the types promise more than the code guarantees, and pick the category. One function is fine.",
+  "story": "The registry never threw a type error. It just threw everything else.",
+  "hints": [
+    "Look for the three ways to silence the compiler: the non-null assertion `!`, the type `any` and a type assertion with `as`.",
+    "`email` is optional. The `any` parameter hides a property name that does not exist on `Pilot`. `JSON.parse(...) as Pilot` checks nothing at runtime.",
+    "Line 12 (`email!`), lines 15–16 (`any` hides `role` vs `roles`) and line 20 (`as Pilot` without validation)."
+  ],
+  "explanation": "Every escape hatch moves a check from compile time to \"hopefully never\". `pilot.email!` promises an email that optional data may not have — `undefined.toLowerCase()` throws. The `any` parameter switches type checking off, so the typo `role` (instead of `roles`) compiles and crashes at runtime; typing the parameter as `Pilot` would have flagged it immediately. `JSON.parse(json) as Pilot` only tells the compiler to trust the data — nothing checks it. Parse to `unknown` and narrow with a type guard instead. `displayName` is fine.",
+  "snippet": "profile.ts",
+  "fixed": "fixed.ts",
+  "maxFalsePositives": 1,
+  "findings": [
+    {
+      "id": "non-null",
+      "lines": [12],
+      "category": "bug",
+      "title": "Non-null assertion on an optional field",
+      "explanation": "`email?` may be `undefined`; `!` only silences the compiler. Use `pilot.email?.toLowerCase() ?? 'no email'`."
+    },
+    {
+      "id": "any-typo",
+      "lines": [15, 16],
+      "category": "bug",
+      "title": "`any` hides a property typo",
+      "explanation": "With `pilot: any` the compiler accepts `pilot.role`, which does not exist — at runtime it is `undefined` and `.includes` throws. Typed as `Pilot`, the typo is a compile error."
+    },
+    {
+      "id": "unchecked-cast",
+      "lines": [20],
+      "category": "error-handling",
+      "title": "`as Pilot` trusts unvalidated input",
+      "explanation": "A type assertion performs no runtime check: `parsePilot('{\"name\": 5}')` returns garbage typed as `Pilot`. Parse to `unknown`, validate with a type guard and throw on invalid data."
+    }
+  ],
+  "tests": [
+    { "id": "name", "name": "display name falls back to anonymous", "kind": "call", "function": "displayName", "args": [{ "name": "  ", "roles": [] }], "expected": "anonymous" },
+    { "id": "email", "name": "email is lower-cased", "kind": "call", "function": "contactLine", "args": [{ "name": "Ada", "email": "ADA@GRID.IO", "roles": [] }], "expected": "ada@grid.io" },
+    { "id": "no-email", "name": "pilot without email", "kind": "call", "function": "contactLine", "args": [{ "name": "Ada", "roles": [] }], "expected": "no email" },
+    { "id": "admin", "name": "admin role is detected", "kind": "call", "function": "isAdmin", "args": [{ "name": "Kai", "roles": ["pilot", "admin"] }], "expected": true },
+    { "id": "invalid", "name": "invalid records are rejected", "kind": "raises", "function": "parsePilot", "args": ["{\"name\": 5}"], "exception": "TypeError" },
+    { "id": "valid", "name": "valid records are parsed", "kind": "call", "function": "parsePilot", "args": ["{\"name\": \"Nova\", \"roles\": [\"pilot\"]}"], "expected": { "name": "Nova", "roles": ["pilot"] } }
+  ],
+  "followUp": []
+}

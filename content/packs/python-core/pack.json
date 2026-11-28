@@ -7,6 +7,6 @@
   "language": "python",
   "locale": "en",
   "runtime": { "python": ">=3.9" },
-  "modules": ["01-boot-sequence", "02-control-flow", "03-data-structures", "04-systems", "05-the-core", "06-neon-market"],
+  "modules": ["01-boot-sequence", "02-control-flow", "03-data-structures", "04-systems", "05-the-core", "06-neon-market", "07-field-ops"],
   "skillTree": "skilltree.json"
 }

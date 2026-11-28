@@ -16,8 +16,9 @@ No account. No server. No telemetry. No mandatory AI. Everything runs and stays 
 - **Capstone project — NEON MARKET** — a shop system with a cart class, pricing engine and a real command-line checkout, in four milestones. Export it to your own folder and put it under Git.
 - **New in 0.2.0 — JavaScript: Neon Runtime** — 4 modules, 6 lessons, 13 missions and the boss battle *THE KERNEL DAEMON*, executed with real Node.js. No extra install: if Node is not on your PATH, CODE//ASCEND uses the Node runtime built into VS Code. Switch courses any time; progress is kept per course.
 - **New in 0.3.0 — TypeScript: Type Grid** — 3 modules, 4 lessons, 10 missions and the boss battle *THE TYPE WARDEN*. Missions are graded by the tests **and** a strict type check with the real TypeScript compiler; the editor shows the same type errors live. Nothing to install.
+- **New in 0.4.0 — Modes** — **Speed Run** (race your own best time on solved missions), **Nightmare** (hard missions with almost no help), and three new mission types in every course's *Field Ops* module: **Code Review** (flag the problem lines of a pull request), **Debugging Detective** (find the cause of a bug from its real output) and **Test Writing** (your tests must catch planted bugs — real mutation testing; Python and JavaScript).
 - **Real execution** — an isolated Python process (or an optional locked-down Docker container) runs visible and hidden tests, AST code-quality checks and bonus objectives. Errors are underlined in the editor.
-- **Honest progression** — XP rewards effort exactly once (no farming); a separate competence model (*seen → understood → assisted → independent → transfer*) shows what you can actually do. 8 ranks, skill points, 21 achievements (some hidden), 8 themes.
+- **Honest progression** — XP rewards effort exactly once (no farming); a separate competence model (*seen → understood → assisted → independent → transfer*) shows what you can actually do. 8 ranks, skill points, 28 achievements (some hidden), 8 themes.
 - **NEXUS** — a companion with five personalities (or none at all).
 
 ## Requirements

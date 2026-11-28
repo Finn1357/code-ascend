@@ -10,5 +10,6 @@
 | [0006](0006-runtime-content-loading.md) | Content packs are loaded and validated at runtime (no compile step) | Accepted |
 | [0007](0007-polyglot-runtime.md) | Polyglot runtime: shared spec format, one harness per language, JavaScript static checks in the host, VS Code's built-in Node as fallback | Accepted |
 | [0008](0008-typescript-missions.md) | TypeScript missions: strict type check in the host as a quality result, erased code on the Node harness, lazily loaded compiler bundle | Accepted |
+| [0009](0009-modes-and-new-mission-types.md) | Trials replay solved missions; Code Review / Debugging Detective with proof tests and real evidence; Test Writing as mutation testing in the harnesses; new content only on new leaf nodes | Accepted |
 
 Template: *Context → Decision → Consequences*. New ADRs get the next number and are never rewritten — superseded ones are marked as such.

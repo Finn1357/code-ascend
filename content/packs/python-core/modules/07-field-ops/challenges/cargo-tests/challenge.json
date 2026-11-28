@@ -1,0 +1,31 @@
+{
+  "id": "cargo-tests",
+  "type": "test-writing",
+  "title": "Cargo Limits",
+  "difficulty": 3,
+  "minutes": 15,
+  "skills": ["py.testing", "py.functions", "py.conditionals"],
+  "objective": "Write tests that pass on correct code and fail on broken code — the edge cases are where bugs hide.",
+  "briefing": "`cargo_limits.py` (next to your file) has two functions that work correctly:\n\n- `clamp_load(weight, limit)` — never below `0`, never above `limit`\n- `pack_crates(weights, capacity)` — packs crates in order and **stops** at the first one that would exceed the capacity\n\nYour job is not to change them but to **test** them. Write test functions (`def test_…():` with `assert`). CODE//ASCEND then runs your tests against the correct version **and** against several broken copies (*mutants*):\n\n- every test must **pass** on the correct version\n- every mutant must make **at least one** test fail\n\nThe checklist below names what each mutant breaks. Write at least 4 tests.",
+  "story": "The loading crane follows these two functions blindly. Last month someone 'optimised' them and a crane dropped a crate into the reactor shaft. Nobody had written tests.",
+  "hints": [
+    "Each mutant changes one small thing. Ask: which input would show the difference? A negative weight, a weight above the limit, crates that fill the bay exactly ...",
+    "Exactly-at-the-limit cases are classic: `pack_crates([50, 50], 100)` should pack both crates. And after a crate that does not fit, packing must stop — even if a later, smaller crate would fit.",
+    "Tests that catch everything: `clamp_load(-5, 100) == 0`, `clamp_load(150, 100) == 100`, `pack_crates([50, 50], 100) == [50, 50]`, `pack_crates([60, 50, 10], 100) == [60]`."
+  ],
+  "explanation": "A test suite is only as good as the bugs it can catch. Mutation testing makes that measurable: each mutant is a realistic slip — a missing check, an off-by-one, `>=` instead of `>`, `continue` instead of `break`. Tests on 'normal' inputs pass on all of them; only **boundary** tests (negative, exactly at the limit, just above it, the first item that does not fit) tell correct and broken code apart. That is why good tests cluster around edges.",
+  "starter": "starter.py",
+  "solution": "solution.py",
+  "mutation": {
+    "module": "cargo_limits",
+    "subject": "cargo_limits.py",
+    "minTests": 4,
+    "mutants": [
+      { "id": "negative", "title": "Negative weights slip through", "file": "mutants/negative.py", "hint": "What should clamp_load return for a weight below zero?" },
+      { "id": "cap", "title": "Overweight loads are capped one unit too low", "file": "mutants/cap.py", "hint": "Test a weight above the limit." },
+      { "id": "exact-fit", "title": "A crate that fills the bay exactly is rejected", "file": "mutants/exact_fit.py", "hint": "Pack crates whose total is exactly the capacity." },
+      { "id": "skip", "title": "Packing skips a crate instead of stopping", "file": "mutants/skip.py", "hint": "Put a big crate before a small one that would still fit." }
+    ]
+  },
+  "followUp": []
+}

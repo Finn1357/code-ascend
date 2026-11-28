@@ -563,6 +563,141 @@ def apply_resource_limits(limits: dict[str, Any]) -> None:
     lower("RLIMIT_NPROC", int(limits.get("processes", 256)))
 
 
+# --------------------------------------------------------------------------- mutation testing
+#
+# Test-writing missions: the learner's file contains test functions (`def test_...():` with `assert`).
+# They run once against the correct implementation ("reference") and once against every mutant
+# (a deliberately broken copy). A good suite passes on the reference and fails on every mutant.
+# The module under test is injected into sys.modules under its real name, so the learner's
+# `from cargo_limits import clamp_load` gets whichever version is being checked.
+
+
+def load_subject(path: str, module_name: str) -> Any:
+    sys.modules.pop(module_name, None)
+    spec = importlib.util.spec_from_file_location(module_name, path)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"cannot load {path}")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[module_name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+def collect_test_functions(module: Any) -> list[tuple[str, Any]]:
+    """Functions named test* that are defined in the learner's own file, in definition order."""
+    return [
+        (name, value)
+        for name, value in vars(module).items()
+        if name.startswith("test") and callable(value) and getattr(value, "__module__", None) == MODULE_NAME
+    ]
+
+
+def run_learner_test(name: str, fn: Any, tests_path: str, output_limit: int) -> dict[str, Any]:
+    writer = CappedWriter(output_limit)
+    watchdog = Watchdog(DEFAULT_TEST_TIMEOUT_MS / 1000)
+    started = time.perf_counter()
+    outcome: dict[str, Any] = {"name": name, "status": "passed"}
+    try:
+        watchdog.start()
+        try:
+            with redirected_io("", writer):
+                fn()
+        finally:
+            watchdog.cancel()
+    except KeyboardInterrupt:
+        if not watchdog.fired:
+            raise
+        outcome = {"name": name, "status": "timeout", "message": f"`{name}` did not finish within {DEFAULT_TEST_TIMEOUT_MS / 1000:.1f} s."}
+    except AssertionError as exc:
+        outcome = {"name": name, "status": "failed", "error": describe_exception(exc, tests_path)}
+    except OutputLimitExceeded as exc:
+        outcome = {"name": name, "status": "error", "message": str(exc)}
+    except SystemExit as exc:
+        outcome = {"name": name, "status": "error", "message": f"`{name}` called exit({exc.code!r})."}
+    except Exception as exc:  # noqa: BLE001 - report learner errors
+        outcome = {"name": name, "status": "error", "error": describe_exception(exc, tests_path)}
+    absorb_stray_interrupt(watchdog)
+    outcome["durationMs"] = round((time.perf_counter() - started) * 1000, 2)
+    return outcome
+
+
+def failure_text(outcome: dict[str, Any]) -> str:
+    error = outcome.get("error")
+    if error:
+        detail = error.get("message") or ""
+        return f"{error.get('type')}{': ' + detail if detail else ''}"
+    return str(outcome.get("message") or outcome.get("status"))
+
+
+def run_subject(subject: dict[str, Any], tests_path: str, module_name: str, output_limit: int) -> tuple[dict[str, Any], list[str]]:
+    started = time.perf_counter()
+    entry: dict[str, Any] = {"id": subject.get("id"), "status": "failed"}
+    reference = subject.get("id") == "reference"
+    writer = CappedWriter(output_limit)
+    try:
+        with redirected_io("", writer):
+            load_subject(subject["path"], module_name)
+            module = load_solution(tests_path)
+    except Exception as exc:  # noqa: BLE001 - the learner's file failed while loading
+        entry["status"] = "error"
+        entry["error"] = describe_exception(exc, tests_path)
+        entry["message"] = f"Your test file crashed while loading: {entry['error']['type']}: {entry['error']['message']}"
+        entry["durationMs"] = round((time.perf_counter() - started) * 1000, 2)
+        return entry, []
+    tests = collect_test_functions(module)
+    names = [name for name, _ in tests]
+    outcomes = [run_learner_test(name, fn, tests_path, output_limit) for name, fn in tests]
+    failing = [o for o in outcomes if o["status"] != "passed"]
+    if reference:
+        if not tests:
+            entry["message"] = "No test functions found. Define functions whose names start with `test_`."
+        elif failing:
+            first = failing[0]
+            entry["message"] = f"`{first['name']}` fails on the CORRECT implementation, so the test itself is wrong — {failure_text(first)}"
+            if first.get("error"):
+                entry["error"] = first["error"]
+        else:
+            entry["status"] = "passed"
+            entry["message"] = f"All {len(tests)} test(s) pass on the correct implementation."
+    elif failing:
+        entry["status"] = "passed"
+        entry["message"] = f"Caught by `{failing[0]['name']}`."
+    else:
+        entry["message"] = "Survived — every test still passes on this broken version."
+    entry["durationMs"] = round((time.perf_counter() - started) * 1000, 2)
+    return entry, names
+
+
+def run_mutation_mode(spec: dict[str, Any], result: dict[str, Any], out_path: str) -> None:
+    tests_path = spec["solution"]
+    output_limit = int(spec.get("limits", {}).get("outputChars", 20_000))
+    module_name = str(spec["module"])
+    with open(tests_path, encoding="utf-8") as handle:
+        source = handle.read()
+    tree, syntax = check_syntax(source, tests_path)
+    if syntax is not None:
+        result["status"] = "syntax-error"
+        result["syntax"] = syntax
+        return
+    assert tree is not None
+    source_lines = source.splitlines()
+    result["quality"] = [check_rule(tree, source_lines, rule) for rule in spec.get("quality", [])]
+    result["bonus"] = [
+        {"id": bonus.get("id"), **check_rule(tree, source_lines, bonus.get("rule", {}))} for bonus in spec.get("bonus", [])
+    ]
+    write_result(out_path, result)
+    for subject in spec.get("subjects", []):
+        result["currentTest"] = subject.get("id")
+        write_result(out_path, result)
+        entry, names = run_subject(subject, tests_path, module_name, output_limit)
+        if subject.get("id") == "reference":
+            result["testFunctions"] = names
+        result["tests"].append(entry)
+        result["currentTest"] = None
+        write_result(out_path, result)
+    sys.modules.pop(module_name, None)
+
+
 # --------------------------------------------------------------------------- main
 
 
@@ -701,6 +836,8 @@ def main(argv: list[str]) -> int:
         builtins.__dict__.setdefault("__ascend__", True)
         if spec.get("mode") == "run":
             run_program_mode(spec, result)
+        elif spec.get("mode") == "mutation":
+            run_mutation_mode(spec, result, out_path)
         else:
             run_tests_mode(spec, result, out_path)
     except KeyboardInterrupt:

@@ -2,7 +2,7 @@
  * Versioned save-data model. Levels, ranks and node states are derived, never stored.
  */
 import { z } from 'zod';
-import { EXPERIENCE_LEVELS, GOALS, INTENSITIES, INTERESTS, NEXUS_PERSONALITIES, UI_LANGUAGES } from './constants';
+import { EXPERIENCE_LEVELS, GOALS, INTENSITIES, INTERESTS, NEXUS_PERSONALITIES, TRIAL_MODES, UI_LANGUAGES } from './constants';
 
 export const SAVE_VERSION = 1;
 
@@ -12,8 +12,10 @@ export {
   INTENSITIES,
   INTERESTS,
   NEXUS_PERSONALITIES,
+  TRIAL_MODES,
   UI_LANGUAGES,
   type NexusPersonality,
+  type TrialMode,
   type UiLanguage,
 } from './constants';
 
@@ -77,6 +79,37 @@ export const ChallengeProgressSchema = z.object({
 });
 export type ChallengeProgress = z.infer<typeof ChallengeProgressSchema>;
 
+/** Optional replay trials of an already solved mission (milestone 2.3). */
+export const TrialRecordSchema = z.object({
+  speedrun: z
+    .object({
+      bestMs: z.number().nonnegative(),
+      firstMs: z.number().nonnegative(),
+      lastMs: z.number().nonnegative(),
+      runs: z.number().int().nonnegative(),
+      improvements: z.number().int().nonnegative().default(0),
+      bestAt: z.string(),
+    })
+    .optional(),
+  nightmare: z
+    .object({
+      clearedAt: z.string(),
+      clears: z.number().int().nonnegative(),
+      /** fewest test runs needed for a clear */
+      bestRuns: z.number().int().nonnegative(),
+    })
+    .optional(),
+});
+export type TrialRecord = z.infer<typeof TrialRecordSchema>;
+
+export const ActiveTrialSchema = z.object({
+  mode: z.enum(TRIAL_MODES),
+  challengeId: z.string(),
+  startedAt: z.string(),
+  runs: z.number().int().nonnegative().default(0),
+});
+export type ActiveTrial = z.infer<typeof ActiveTrialSchema>;
+
 export const EvidenceSchema = z.object({ level: z.number().int().min(0).max(5), source: z.string(), at: z.string() });
 
 export const SkillCompetenceSchema = z.object({
@@ -101,6 +134,8 @@ export const StatsSchema = z.object({
   predictFirstTry: z.number().int().nonnegative().default(0),
   bonusesCompleted: z.number().int().nonnegative().default(0),
   refactorsClean: z.number().int().nonnegative().default(0),
+  /** bugs spotted in code-review / debugging-detective missions */
+  bugsFound: z.number().int().nonnegative().default(0),
 });
 export type Stats = z.infer<typeof StatsSchema>;
 
@@ -155,6 +190,10 @@ export const SaveDataSchema = z.object({
   easterEggs: z.array(z.string()).default([]),
   /** today's voluntary daily pick, persisted so it stays stable for the whole day */
   daily: z.object({ date: z.string(), challengeId: z.string() }).optional(),
+  /** personal records of Speed Run / Nightmare trials, per challenge */
+  trials: z.record(z.string(), TrialRecordSchema).default({}),
+  /** the trial currently running (at most one) */
+  activeTrial: ActiveTrialSchema.optional(),
 });
 export type SaveData = z.infer<typeof SaveDataSchema>;
 

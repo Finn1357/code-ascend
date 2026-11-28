@@ -7,7 +7,7 @@ import { promises as fsp } from 'node:fs';
 import { analyzeJavaScript, parseJavaScript } from '../analysis/javascript';
 import type { LanguageId } from '../content/languages';
 import type { ExecutionOutcome, HarnessResult, HarnessSyntax } from './harnessTypes';
-import { HarnessExecutor, type HostCommand, type TestSpecInput } from './harnessExecutor';
+import { HarnessExecutor, mutationSpec, type HostCommand, type TestSpecInput } from './harnessExecutor';
 import type { RuntimeInfo } from './runtimeInfo';
 
 /** Heap cap for learner programs (the overall wall-clock timeout and output cap still apply). */
@@ -37,7 +37,9 @@ export class NodeExecutor extends HarnessExecutor {
       input.bonus.map((b) => ({ id: b.id, rule: b.rule })),
     );
     if (report.syntax) return syntaxOutcome(report.syntax);
-    const outcome = await this.execute(runtime, input.solutionPath, { mode: 'tests', tests: input.tests }, signal);
+    const outcome = input.mutation
+      ? await this.execute(runtime, input.solutionPath, mutationSpec(input, false), signal, input.mutation.subjects)
+      : await this.execute(runtime, input.solutionPath, { mode: 'tests', tests: input.tests }, signal);
     if (outcome.result && outcome.result.status === 'ok') {
       outcome.result.quality = report.quality;
       outcome.result.bonus = report.bonus;

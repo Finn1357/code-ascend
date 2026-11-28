@@ -1,0 +1,59 @@
+{
+  "id": "pull-request-7741",
+  "type": "code-review",
+  "title": "Pull Request 7741",
+  "difficulty": 3,
+  "minutes": 12,
+  "skills": ["py.code-reading", "core.clean-code", "core.debugging"],
+  "objective": "Review code you did not write: find bugs, unsafe calls and leaking resources before they ship.",
+  "briefing": "A teammate opened a pull request for the reactor's sensor report and asks for your review. The intended behaviour:\n\n- `average([])` returns `0.0` — an empty batch must not crash the report\n- `report()` says `\"ALERT: …\"` from **100** degrees, `\"WARNING\"` above **80**, otherwise `\"OK: …\"`\n- `run_command()` executes one of a few *known* maintenance commands by name\n\nFlag every line with a problem and choose what kind of problem it is. Style nitpicks do not count — look for things that would hurt in production.",
+  "story": "Merge freezes at midnight. Whatever passes your review tonight runs the reactor dashboard for the next month.",
+  "hints": [
+    "Feed each function an unusual input in your head: an empty list, a value of 90, a string like `\"__import__('os')\"`.",
+    "One condition can never be true because an earlier one already caught its values. A file is opened but never closed. One call runs arbitrary text as code.",
+    "Lines 5 (empty list), 9 (no `with`), 16/18 (branch order) and 24 (`eval`)."
+  ],
+  "explanation": "Reviews catch the bugs tests forgot. `total / len(readings)` divides by zero for an empty batch. `open()` without `with` leaks the file handle if parsing fails — `with` closes it on every path. In `report()` the `x > 80` branch swallows every high value, so the `WARNING` branch is dead code; ordering conditions from most to least specific fixes it. And `eval(cmd)` runs *any* text as Python — a classic injection hole; a lookup table of allowed commands is safe and still flexible.",
+  "snippet": "sensor_report.py",
+  "fixed": "fixed.py",
+  "maxFalsePositives": 1,
+  "findings": [
+    {
+      "id": "empty-batch",
+      "lines": [5],
+      "category": "bug",
+      "title": "Division by zero for an empty batch",
+      "explanation": "`len([])` is `0`, so `average([])` raises `ZeroDivisionError`. Guard the empty case (`if not readings: return 0.0`)."
+    },
+    {
+      "id": "file-leak",
+      "lines": [9],
+      "category": "error-handling",
+      "title": "File is never closed",
+      "explanation": "If `float(line)` fails, the exception skips any cleanup and the handle stays open. `with open(path) as f:` closes the file on every path."
+    },
+    {
+      "id": "dead-warning",
+      "lines": [16, 18],
+      "category": "bug",
+      "title": "WARNING branch can never run",
+      "explanation": "Every value above 80 already matches the first `if`, so `elif x > 80 and x < 100` is unreachable and 90 degrees raises an ALERT. Test the most specific condition (`>= 100`) first."
+    },
+    {
+      "id": "eval-injection",
+      "lines": [24],
+      "category": "security",
+      "title": "eval() runs arbitrary input as code",
+      "explanation": "`eval(\"__import__('os').remove('core.cfg')\")` would happily run. Never evaluate input; dispatch through a dictionary of allowed commands instead."
+    }
+  ],
+  "tests": [
+    { "id": "empty", "name": "average of an empty batch", "kind": "call", "function": "average", "args": [[]], "expected": 0.0 },
+    { "id": "average", "name": "average of two readings", "kind": "call", "function": "average", "args": [[50, 51]], "expected": 50.5 },
+    { "id": "warning", "name": "90 degrees is a warning", "kind": "call", "function": "report", "args": [[90]], "expected": "WARNING" },
+    { "id": "alert", "name": "120 degrees is an alert", "kind": "call", "function": "report", "args": [[120]], "expected": "ALERT: core temperature 120.0" },
+    { "id": "ok", "name": "normal temperature", "kind": "call", "function": "report", "args": [[50, 51]], "expected": "OK: 50.5" },
+    { "id": "no-eval", "name": "unknown commands are rejected, not executed", "kind": "raises", "function": "run_command", "args": ["1 + 1"], "exception": "ValueError" }
+  ],
+  "followUp": ["scan-count"]
+}

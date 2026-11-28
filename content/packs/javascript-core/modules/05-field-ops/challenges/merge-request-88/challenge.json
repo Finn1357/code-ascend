@@ -1,0 +1,59 @@
+{
+  "id": "merge-request-88",
+  "type": "code-review",
+  "title": "Merge Request 88",
+  "difficulty": 3,
+  "minutes": 12,
+  "skills": ["js.code-reading", "js.errors", "js.arrays"],
+  "objective": "Review JavaScript you did not write: off-by-one reads, loose comparisons, swallowed errors and injection.",
+  "briefing": "Merge request **#88** adds helpers for the cargo inventory UI. The author wants a review before it ships. Intended behaviour:\n\n- `findItem(items, id)` returns the item with exactly that `id`, or `null`\n- `parseManifest(text)` returns the parsed object — broken input must be reported, never silently ignored\n- `renderLabel(item)` builds an HTML label from the item name, which comes from **user input**\n\nFlag every line with a real problem and pick its category. One function is fine as it is.",
+  "story": "The cargo bay UI goes live with the next supply run. If a bug slips through now, it ships to every dock on the station.",
+  "hints": [
+    "Call `findItem` in your head with an id that does not exist, and with `id = ''` when an item has `id: 0`.",
+    "A loop runs one step past the end of the array. One comparison converts types. One `catch` does nothing. One string goes into HTML unescaped.",
+    "Line 2 (`<=`), line 3 (`==`), line 19 (empty `catch`) and line 23 (unescaped HTML)."
+  ],
+  "explanation": "`i <= items.length` visits `items[items.length]`, which is `undefined` — reading `.id` from it throws a `TypeError` whenever the id is not found. `==` converts types, so `0 == ''` is `true` and the wrong item comes back. The empty `catch` turns a broken manifest into a silent `undefined` that fails somewhere far away. And concatenating user input into HTML lets a name like `<img src=x onerror=…>` run script in the page — escape it (or use `textContent`). `totalWeight` was fine.",
+  "snippet": "inventory.js",
+  "fixed": "fixed.js",
+  "maxFalsePositives": 1,
+  "findings": [
+    {
+      "id": "off-by-one",
+      "lines": [2],
+      "category": "bug",
+      "title": "Loop reads one element past the end",
+      "explanation": "With `<=` the last round reads `items[items.length]`, which is `undefined`, and `undefined.id` throws a `TypeError`. Use `i < items.length` — or `items.find(...)`."
+    },
+    {
+      "id": "loose-equality",
+      "lines": [3],
+      "category": "bug",
+      "title": "Loose equality matches the wrong item",
+      "explanation": "`==` converts types before comparing: `0 == ''` and `1 == '1'` are both `true`. Compare ids with `===`."
+    },
+    {
+      "id": "swallowed-error",
+      "lines": [19],
+      "category": "error-handling",
+      "title": "Empty catch hides broken input",
+      "explanation": "The function silently returns `undefined` for invalid JSON. Re-throw with a clear message so the caller learns what went wrong."
+    },
+    {
+      "id": "html-injection",
+      "lines": [23],
+      "category": "security",
+      "title": "User input is inserted into HTML unescaped",
+      "explanation": "An item name like `<img src=x onerror=alert(1)>` would run script in the page (cross-site scripting). Escape `& < > \" '` or set `textContent` instead of building HTML strings."
+    }
+  ],
+  "tests": [
+    { "id": "found", "name": "finds an existing item", "kind": "call", "function": "findItem", "args": [[{ "id": 7, "name": "drone" }], 7], "expected": { "id": 7, "name": "drone" } },
+    { "id": "missing", "name": "returns null for an unknown id", "kind": "call", "function": "findItem", "args": [[{ "id": 1 }], 2], "expected": null },
+    { "id": "strict", "name": "does not match 0 with an empty string", "kind": "call", "function": "findItem", "args": [[{ "id": 0 }], ""], "expected": null },
+    { "id": "weight", "name": "total weight", "kind": "call", "function": "totalWeight", "args": [[{ "weight": 2 }, { "weight": 3.5 }]], "expected": 5.5 },
+    { "id": "manifest", "name": "broken manifest is reported", "kind": "raises", "function": "parseManifest", "args": ["{cargo"], "exception": "Error" },
+    { "id": "escape", "name": "names are escaped", "kind": "call", "function": "renderLabel", "args": [{ "name": "<script>" }], "expected": "<b>&lt;script&gt;</b>" }
+  ],
+  "followUp": ["leaderboard-glitch"]
+}

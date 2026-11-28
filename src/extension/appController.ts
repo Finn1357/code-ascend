@@ -6,11 +6,12 @@ import * as vscode from 'vscode';
 import { promises as fsp } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { evaluate, toRunView } from '../core/challenges/evaluator';
+import { concealForNightmare, evaluate, toRunView } from '../core/challenges/evaluator';
 import { LANGUAGE_INFO, languageForFence, type LanguageId } from '../core/content/languages';
 import { loadPacksFromDirectory } from '../core/content/nodeFs';
 import { ContentRegistry, type ReviewQuestion } from '../core/content/registry';
 import { isCodeChallenge, type CodeChallenge } from '../core/content/schema';
+import { mutationInputFor } from '../core/execution/harnessExecutor';
 import type { ExecutionOutcome } from '../core/execution/harnessTypes';
 import { GameError, GameService, normalizeOutput, type Transaction } from '../core/game/gameService';
 import { isComebackActive } from '../core/learning/recommendations';
@@ -19,7 +20,7 @@ import { nexusLine, type NexusEvent } from '../core/nexus/nexus';
 import { levelInfo, rankFor, totalXp } from '../core/progression/progression';
 import { competenceSummary } from '../core/learning/competence';
 import { activePathPack, buildAppState, buildChallengeView, buildLessonView, toReviewQuestionView } from '../core/state/views';
-import { createEmptySave, migrateSave } from '../core/storage/saveData';
+import { createEmptySave, migrateSave, type TrialMode } from '../core/storage/saveData';
 import { FileStore } from '../core/storage/store';
 import { ClientMessageSchema, isAllowedExternalUrl, type ClientMessage, type HostMessage, type RunTarget } from '../shared/protocol';
 import type { RewardSummary, RunOutputView, TestRunView } from '../shared/viewModels';
@@ -35,6 +36,10 @@ const MOOD: Partial<Record<NexusEvent, 'neutral' | 'success' | 'fail' | 'info'>>
   predictCorrect: 'success',
   lessonComplete: 'success',
   levelUp: 'success',
+  trialClear: 'success',
+  reviewSolved: 'success',
+  reviewMiss: 'info',
+  trialRecord: 'success',
   fail: 'fail',
   syntaxError: 'fail',
   timeout: 'fail',
@@ -336,9 +341,27 @@ export class AppController implements vscode.Disposable {
         this.sendChallenge(msg.challengeId, from);
         return;
       }
+      case 'challenge.review': {
+        const result = await this.commit(this.game.answerReview(msg.challengeId, msg.marks, msg.answer));
+        from.post({ type: 'answer.result', challengeId: msg.challengeId, correct: result.correct, review: result.feedback });
+        this.nexus(result.correct ? 'reviewSolved' : 'reviewMiss', from);
+        this.sendChallenge(msg.challengeId, from);
+        return;
+      }
       case 'project.export':
         await this.exportProject(msg.challengeId, from);
         return;
+      case 'trial.start':
+        await this.startTrial(msg.mode, msg.challengeId);
+        return;
+      case 'trial.abandon': {
+        const id = await this.commit(this.game.abandonTrial(), { reward: false });
+        if (id) {
+          this.lastResults.delete(id);
+          this.sendChallenge(id, from);
+        }
+        return;
+      }
       case 'review.start': {
         const now = new Date();
         const questions = buildReviewSession(this.game.snapshot, this.registry, now, isComebackActive(this.game.snapshot, now));
@@ -436,6 +459,34 @@ export class AppController implements vscode.Disposable {
     this.sendChallenge(challengeId, this.panel);
   }
 
+  /** Starts a Speed Run / Nightmare replay: the mission file goes back to its starter code, the clock starts. */
+  async startTrial(mode: TrialMode, challengeId: string, options: { confirm?: boolean } = {}): Promise<void> {
+    await this.ensureContent();
+    const challenge = this.requireCode(challengeId);
+    if (options.confirm !== false) {
+      const what = mode === 'speedrun' ? 'Speed Run' : 'Nightmare trial';
+      const detail =
+        mode === 'speedrun'
+          ? 'The clock starts now and stops when all tests pass.'
+          : 'Hints, test details and the solution stay hidden until you clear it.';
+      const choice = await vscode.window.showWarningMessage(
+        `Start a ${what} on "${challenge.title}"? The mission file is reset to its starter code (your current code in it is replaced). ${detail}`,
+        { modal: true },
+        'Start',
+      );
+      if (choice !== 'Start') return;
+    }
+    const tx = this.game.startTrial(mode, challengeId);
+    const file = await this.workspace.reset(challenge);
+    this.lastResults.delete(challengeId);
+    await this.commit(tx, { reward: false });
+    await this.workspace.open(file);
+    this.panel.revealBeside();
+    this.panel.post({ type: 'navigate', route: `challenge/${challengeId}` });
+    this.sendChallenge(challengeId, this.panel);
+    this.nexus('trialStart', this.panel);
+  }
+
   async openSandbox(language: LanguageId = this.pathLanguage): Promise<void> {
     await this.ensureContent();
     const file = await this.workspace.ensureSandbox(language);
@@ -491,7 +542,7 @@ export class AppController implements vscode.Disposable {
         challengeId,
         status: 'unavailable',
         passed: 0,
-        total: challenge.tests.length,
+        total: challenge.mutation ? challenge.mutation.mutants.length + 1 : challenge.tests.length,
         durationMs: 0,
         tests: [],
         quality: [],
@@ -508,7 +559,11 @@ export class AppController implements vscode.Disposable {
     const previousBest = this.game.snapshot.challenges[challengeId]?.bestPassed ?? 0;
     const wasFirstRun = this.game.snapshot.stats.successfulRuns === 0;
     const outcome = await this.withRuntime<ExecutionOutcome>(challenge.language, 'Running tests', `challenge:${challengeId}`, ({ runtime, executor }, signal) =>
-      executor.runTests(runtime, { solutionPath: file, tests: challenge.tests, quality: challenge.quality, bonus: challenge.bonus }, signal),
+      executor.runTests(
+        runtime,
+        { solutionPath: file, tests: challenge.tests, quality: challenge.quality, bonus: challenge.bonus, ...(challenge.mutation ? { mutation: mutationInputFor(challenge)! } : {}) },
+        signal,
+      ),
     );
     if (!outcome) return;
     if (outcome.cancelled) {
@@ -516,15 +571,18 @@ export class AppController implements vscode.Disposable {
       return;
     }
     const evaluation = evaluate(challenge, outcome);
-    this.workspace.showDiagnostics(file, evaluation);
+    const nightmare = this.game.snapshot.activeTrial?.challengeId === challengeId && this.game.snapshot.activeTrial.mode === 'nightmare';
+    const shown = nightmare ? concealForNightmare(evaluation) : evaluation;
+    this.workspace.showDiagnostics(file, shown);
     const tx = this.game.recordTestRun(challengeId, evaluation);
-    const view = toRunView(evaluation, tx.result.newlySolved);
+    const view: TestRunView = { ...toRunView(shown, tx.result.newlySolved), ...(tx.result.trial ? { trial: tx.result.trial } : {}) };
     this.lastResults.set(challengeId, view);
     this.broadcast({ type: 'test.result', result: view });
     await this.commit(tx);
     this.sendChallenge(challengeId, this.panel);
     let event: NexusEvent;
     if (evaluation.status === 'syntax-error') event = 'syntaxError';
+    else if (tx.result.trial?.completed) event = tx.result.trial.newBest ? 'trialRecord' : 'trialClear';
     else if (tx.result.newlySolved) event = challenge.type === 'boss' ? 'bossDefeat' : 'solved';
     else if (evaluation.solved) event = 'solved';
     else if (tx.result.stagesCleared.length && challenge.type === 'boss') event = 'bossStage';

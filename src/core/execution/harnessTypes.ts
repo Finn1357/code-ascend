@@ -55,6 +55,8 @@ export interface HarnessResult {
   quality: HarnessRuleResult[];
   bonus: (HarnessRuleResult & { id: string })[];
   currentTest: string | null;
+  /** mutation mode: names of the learner's test functions found when loading against the reference */
+  testFunctions?: string[];
   syntax?: HarnessSyntax;
   run?: HarnessRun;
   harnessError?: string;

@@ -12,8 +12,8 @@ import { typeCheck } from '../../src/core/analysis/typescript';
 import { evaluate } from '../../src/core/challenges/evaluator';
 import { LANGUAGE_INFO, languageForFence, type LanguageId } from '../../src/core/content/languages';
 import { loadPacksFromDirectory } from '../../src/core/content/nodeFs';
-import { isCodeChallenge, type CodeChallenge } from '../../src/core/content/schema';
-import type { CodeExecutor } from '../../src/core/execution/harnessExecutor';
+import { isCodeChallenge, isReviewChallenge, type CodeChallenge, type ReviewChallenge } from '../../src/core/content/schema';
+import { mutationInputFor, type CodeExecutor } from '../../src/core/execution/harnessExecutor';
 import type { RuntimeInfo } from '../../src/core/execution/runtimeInfo';
 import { normalizeOutput } from '../../src/core/game/gameService';
 import { findNode, nodeExecutor, typescriptExecutor } from '../helpers/node';
@@ -52,6 +52,7 @@ async function runChallenge(challenge: CodeChallenge, code: string, tag: string)
     tests: challenge.tests,
     quality: challenge.quality,
     bonus: challenge.bonus,
+    ...(challenge.mutation ? { mutation: mutationInputFor(challenge)! } : {}),
   });
   return evaluate(challenge, outcome);
 }
@@ -74,6 +75,41 @@ describe('starters do not pass', () => {
     const evaluation = await runChallenge(challenge, challenge.starterCode, 'starter');
     expect(evaluation.solved).toBe(false);
     expect(evaluation.status).not.toBe('syntax-error');
+  });
+});
+
+/** Review missions reuse the test pipeline: the snippet plays the starter, the fixed version the solution. */
+function proofTarget(c: ReviewChallenge): CodeChallenge {
+  return { ...c, type: 'fix-bug', quality: [], bonus: [], stages: [], sequential: false, examples: [], bugCount: 0, starterMustFail: true, starterFile: c.snippetFile, starterCode: c.snippetCode, solutionCode: c.fixedCode } as unknown as CodeChallenge;
+}
+
+const reviews = registry.allChallenges().filter(isReviewChallenge).filter((c) => available(c.language));
+
+describe('review findings are proven by real execution', () => {
+  it.each(reviews.map((c) => [c.id, c] as const))('%s: the fixed version passes every proof test', async (_id, c) => {
+    const evaluation = await runChallenge(proofTarget(c), c.fixedCode, 'fixed');
+    const failing = evaluation.tests.filter((t) => t.status !== 'passed').map((t) => `${t.id}: ${t.status} ${t.message ?? ''} ${t.error?.traceback ?? ''}`);
+    const quality = evaluation.quality.filter((q) => !q.passed).map((q) => q.message);
+    expect({ status: evaluation.status, failing, quality }).toEqual({ status: 'passed', failing: [], quality: [] });
+  });
+  it.each(reviews.map((c) => [c.id, c] as const))('%s: the reviewed snippet fails a proof test (and compiles)', async (_id, c) => {
+    const evaluation = await runChallenge(proofTarget(c), c.snippetCode, 'snippet');
+    expect(evaluation.status).not.toBe('syntax-error');
+    // the failure must come from behaviour, not from a type error or a quality rule
+    expect(evaluation.quality.filter((q) => !q.passed).map((q) => q.message)).toEqual([]);
+    expect(evaluation.tests.some((t) => t.status !== 'passed')).toBe(true);
+  });
+});
+
+describe('detective evidence is the real output of the snippet', () => {
+  const cases = reviews.filter((c) => c.type === 'debug-detective');
+  it.each(cases.map((c) => [c.id, c] as const))('%s', async (_id, c) => {
+    const file = await writeFile(`${c.packId}-${c.localId}-evidence`, c.snippetCode, c.language);
+    const outcome = await executorFor(c.language).runProgram(runtimes[c.language]!, file, c.evidence?.stdin);
+    expect(outcome.result?.syntax ?? null).toBeNull();
+    const run = outcome.result?.run;
+    expect(normalizeOutput(run?.stdout ?? '')).toBe(normalizeOutput(c.evidence?.stdout ?? ''));
+    expect(run?.error ? `${run.error.type}: ${run.error.message}` : undefined).toBe(c.evidence?.error);
   });
 });
 

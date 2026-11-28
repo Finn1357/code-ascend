@@ -60,7 +60,8 @@ The host is the **single source of truth**. The webview is a projection of `AppS
 | Webview UI | `src/webview` | All rendering, animation, keyboard navigation, i18n of UI chrome |
 | Content Engine | `src/core/content` | Pack discovery, schema validation, lesson Markdown parsing, `ContentRegistry` lookups |
 | Learning Engine | `src/core/learning` | Competence model, spaced repetition (Leitner), comeback detection |
-| Mission / Challenge Engine | `src/core/challenges` | Turns raw harness output into an `Evaluation` (pass/fail, stages, boss HP, bonus objectives) |
+| Mission / Challenge Engine | `src/core/challenges` | Turns raw harness output into an `Evaluation` (pass/fail, stages, boss HP, bonus objectives, mutation checks); grades code reviews (`review.ts`) |
+| Modes | `src/core/modes/modes.ts` | Trial eligibility (Speed Run / Nightmare), mode collections, planned modes ([ADR 0009](docs/adr/0009-modes-and-new-mission-types.md)) |
 | Skill Tree Engine | `src/core/skilltree` | Derives `Locked/Available/InProgress/Completed/Mastered` from content + save data |
 | Execution Engine | `src/core/execution` | Runtime detection, sandboxed process spawning, timeouts, output caps, cancellation, Docker runner |
 | Testing Engine | `runtime/python/ascend_harness.py`, `runtime/node/ascend_harness.cjs`, `src/core/execution/*Executor.ts`, `src/core/analysis/javascript.ts` | Declarative test cases (same format for every language), AST quality checks, structured JSON results |
@@ -100,6 +101,9 @@ webview ──challenge.runTests──▶ AppController
 
 ### 3.4 Predict-the-output / quiz
 Answers are checked by the host against content. For predict-the-output the host additionally **executes the snippet for real** and shows the actual output; content tests guarantee the stored expected output equals real execution.
+
+### 3.4a Code review, detective, test writing, trials (0.4.0)
+Reviews are graded in the host against content findings; their proof tests and detective evidence are verified by `test:content` with real execution. Test-writing missions run the harness in `mutation` mode: the learner's tests against the reference and every mutant (mutant sources live only in the private run folder). Trials (`activeTrial` in the save) reset the mission file, switch hints/reveal off and — for Nightmare — run the evaluation through `concealForNightmare` before anything reaches the webview or the editor diagnostics.
 
 ### 3.5 Rewards are idempotent
 Every XP grant has a unique key (`solve:python-core:signal-lost`, `solo:…`, `bonus:…:no-loops`, `lesson:…`, `review:2026-11-28`, `daily:2026-11-28`). Granting an existing key is a no-op. This makes XP non-farmable by construction and lets us audit every point.

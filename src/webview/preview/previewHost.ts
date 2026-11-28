@@ -7,6 +7,7 @@
 import type { ClientMessage, HostMessage } from '../../shared/protocol';
 import { loadPack, type FsLike } from '../../core/content/packLoader';
 import { ContentRegistry, type ReviewQuestion } from '../../core/content/registry';
+import { isCodeChallenge } from '../../core/content/schema';
 import { GameService } from '../../core/game/gameService';
 import { buildReviewSession } from '../../core/learning/spacedRepetition';
 import { buildAppState, buildChallengeView, buildLessonView, toReviewQuestionView } from '../../core/state/views';
@@ -69,6 +70,15 @@ export async function createPreviewBridge(): Promise<Bridge> {
       game.completeLesson(lesson.id);
     }
     game.ensureDaily();
+  }
+  // Visual-QA fixture only: `&solved=N` marks the first N code missions of the active course as solved
+  // so trial modes can be previewed. Never used by the extension itself.
+  if (params.get('solved')) {
+    const n = Number(params.get('solved')) || 4;
+    const picks = registry.allChallenges().filter((c) => c.packId === game.snapshot.path.packId && isCodeChallenge(c));
+    for (const c of picks.slice(0, n)) {
+      game.snapshot.challenges[c.id] = { runs: 1, failedRunsBeforeSolve: 0, hintsUsed: 0, revealed: false, solvedAt: new Date().toISOString(), solo: true, bestPassed: 0, totalTests: 0, stagesCleared: [], bonuses: [], answerAttempts: 0 };
+    }
   }
   if (params.get('theme')) game.snapshot.preferences.theme = params.get('theme')!;
 
@@ -176,6 +186,23 @@ export async function createPreviewBridge(): Promise<Bridge> {
         case 'easterEgg':
           reward(game.recordEasterEgg(msg.eggId));
           break;
+        case 'challenge.review': {
+          const tx = game.answerReview(msg.challengeId, msg.marks, msg.answer);
+          reward(tx);
+          emit({ type: 'answer.result', challengeId: msg.challengeId, correct: tx.result.correct, review: tx.result.feedback });
+          handle({ type: 'challenge.get', challengeId: msg.challengeId });
+          break;
+        }
+        case 'trial.start':
+          game.startTrial(msg.mode, msg.challengeId);
+          emit({ type: 'navigate', route: `challenge/${msg.challengeId}` });
+          handle({ type: 'challenge.get', challengeId: msg.challengeId });
+          break;
+        case 'trial.abandon': {
+          const id = game.abandonTrial().result;
+          if (id) handle({ type: 'challenge.get', challengeId: id });
+          break;
+        }
         case 'panel.open':
           if (msg.route) emit({ type: 'navigate', route: msg.route });
           return;

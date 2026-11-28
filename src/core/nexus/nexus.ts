@@ -26,7 +26,12 @@ export type NexusEvent =
   | 'predictWrong'
   | 'stop'
   | 'deepThought'
-  | 'review';
+  | 'review'
+  | 'trialStart'
+  | 'trialClear'
+  | 'trialRecord'
+  | 'reviewSolved'
+  | 'reviewMiss';
 
 type Lines = Record<NexusEvent, string[]>;
 
@@ -52,6 +57,11 @@ const operator: Lines = {
   stop: ['Good place to stop. Your progress is saved — the grid will be here tomorrow.'],
   deepThought: ['42. The answer. Now, what was the question?'],
   review: ['Memory sync complete. Recalling is how knowledge sticks.'],
+  trialStart: ['Trial armed. Same mission, no safety net. Show me what stuck.'],
+  trialClear: ['Trial cleared. You rebuilt it from memory — that is the real test.'],
+  trialRecord: ['New record logged. Past you just got outpaced.'],
+  reviewSolved: ['Review accepted. Every flaw found before it shipped.'],
+  reviewMiss: ['Some flags hit, some missed. Read the code once more — slowly, line by line.'],
 };
 
 const mentor: Lines = {
@@ -76,6 +86,11 @@ const mentor: Lines = {
   stop: ['This is a good place to pause. Spacing your practice helps retention.'],
   deepThought: ['42 — a classic reference.'],
   review: ['Review done. Regular recall strengthens memory.'],
+  trialStart: ['Trial started. Solving a known problem again shows what you truly retained.'],
+  trialClear: ['Trial complete. Rebuilding a solution from scratch is strong evidence of skill.'],
+  trialRecord: ['A new personal best. Your fluency is improving.'],
+  reviewSolved: ['Well reviewed. Spotting problems in code you did not write is a core skill.'],
+  reviewMiss: ['Not every issue is flagged yet. Trace the code with a concrete input.'],
 };
 
 const companion: Lines = {
@@ -100,6 +115,11 @@ const companion: Lines = {
   stop: ['Great session. Rest is part of learning too.'],
   deepThought: ['42! Someone has read the classics.'],
   review: ['Memory refreshed. Nice!'],
+  trialStart: ['Here we go! You know this one — trust yourself.'],
+  trialClear: ['You did it again, and without help. That is awesome!'],
+  trialRecord: ['New personal best! Look at you go!'],
+  reviewSolved: ['Great eye! You caught them all.'],
+  reviewMiss: ['Close! Something is still hiding in there.'],
 };
 
 const hacker: Lines = {
@@ -124,6 +144,11 @@ const hacker: Lines = {
   stop: ['Go touch some grass. Your progress is saved and the bugs will wait.'],
   deepThought: ['42. Obviously. Now what was the question?'],
   review: ['Memory synced. Your neurons thank you.'],
+  trialStart: ['Trial mode engaged. No hints, no cheats, no excuses.'],
+  trialClear: ['Trial cleared. Muscle memory compiled successfully.'],
+  trialRecord: ['Record broken. Benchmark updated, ego slightly inflated.'],
+  reviewSolved: ['Code review passed. The PR author owes you a coffee.'],
+  reviewMiss: ['The bug is still in there, laughing quietly. Look again.'],
 };
 
 const minimal: Lines = {
@@ -148,6 +173,11 @@ const minimal: Lines = {
   stop: ['Progress saved.'],
   deepThought: ['42.'],
   review: ['Review complete.'],
+  trialStart: ['Trial started.'],
+  trialClear: ['Trial complete.'],
+  trialRecord: ['New record.'],
+  reviewSolved: ['Review correct.'],
+  reviewMiss: ['Review incomplete.'],
 };
 
 export const NEXUS_LINES: Record<NexusPersonality, Lines> = { operator, mentor, companion, hacker, minimal };

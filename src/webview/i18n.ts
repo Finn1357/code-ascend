@@ -31,6 +31,18 @@ export function formatDate(iso: string, lang: string): string {
   return new Intl.DateTimeFormat(lang, { dateStyle: 'medium' }).format(new Date(iso));
 }
 
+/** Stopwatch format for Speed Runs: "m:ss.t" (or "h:mm:ss"); tenths can be dropped for reduced motion. */
+export function formatClock(ms: number, tenths = true): string {
+  const safe = Math.max(0, ms);
+  const totalSeconds = Math.floor(safe / 1000);
+  const h = Math.floor(totalSeconds / 3600);
+  const m = Math.floor((totalSeconds % 3600) / 60);
+  const s = totalSeconds % 60;
+  const ss = String(s).padStart(2, '0');
+  if (h) return `${h}:${String(m).padStart(2, '0')}:${ss}`;
+  return tenths ? `${m}:${ss}.${Math.floor((safe % 1000) / 100)}` : `${m}:${ss}`;
+}
+
 export function formatDuration(ms: number): string {
   const totalSeconds = Math.round(ms / 1000);
   const h = Math.floor(totalSeconds / 3600);

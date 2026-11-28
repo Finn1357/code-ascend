@@ -3,6 +3,8 @@
  * Plain data only. Hidden-test details and unrevealed solutions never appear here.
  */
 import type { LanguageId } from '../core/content/languages';
+import type { ModeId, ModeKind } from '../core/modes/modes';
+import type { TrialMode } from '../core/storage/constants';
 import type { Preferences, Profile } from '../core/storage/saveData';
 
 export type NodeState = 'locked' | 'available' | 'in-progress' | 'completed' | 'mastered';
@@ -166,6 +168,55 @@ export interface PortfolioView {
   exportedTo?: string;
 }
 
+export interface ModeEntryView {
+  challengeId: string;
+  title: string;
+  type: string;
+  language: LanguageId;
+  difficulty: number;
+  minutes: number;
+  status: ItemStatus;
+  solved: boolean;
+  /** trials: the mission can be started right now */
+  playable?: boolean;
+  bestMs?: number;
+  speedRuns?: number;
+  cleared?: boolean;
+  bestRuns?: number;
+}
+
+export interface ModeView {
+  id: ModeId;
+  kind: ModeKind;
+  entries: ModeEntryView[];
+  /** trials: candidates that unlock once solved */
+  lockedCount: number;
+  /** Speed Run: XP for the first finished run of a mission */
+  xp?: number;
+}
+
+export interface ActiveTrialView {
+  mode: TrialMode;
+  challengeId: string;
+  title: string;
+  startedAt: string;
+  runs: number;
+  bestMs?: number;
+}
+
+export interface TrialResultView {
+  mode: TrialMode;
+  completed: boolean;
+  runs: number;
+  elapsedMs?: number;
+  bestMs?: number;
+  previousBestMs?: number;
+  /** beat an earlier record (time for Speed Run, fewer runs for Nightmare) */
+  newBest: boolean;
+  /** first completion of this trial on this mission */
+  first: boolean;
+}
+
 export interface AppState {
   version: string;
   profile: Profile | null;
@@ -190,6 +241,8 @@ export interface AppState {
   runtimes: RuntimeView[];
   trusted: boolean;
   contentIssues: string[];
+  modes: ModeView[];
+  activeTrial: ActiveTrialView | null;
   path: {
     packId: string;
     language: LanguageId;
@@ -279,6 +332,41 @@ export interface TestRunView {
   solved: boolean;
   newlySolved: boolean;
   message?: string;
+  /** set when this run belonged to a Speed Run / Nightmare trial */
+  trial?: TrialResultView;
+}
+
+export interface ReviewFeedbackView {
+  correct: boolean;
+  /** findings the learner spotted (title revealed) */
+  found: { id: string; title: string; lines: number[] }[];
+  /** flagged lines on a real finding, but with the wrong category */
+  wrongCategoryLines: number[];
+  /** findings not flagged at all (count only — locations stay secret) */
+  missed: number;
+  falsePositives: number;
+  maxFalsePositives: number;
+  questionCorrect?: boolean;
+}
+
+export interface ChallengeReviewView {
+  snippet: string;
+  fileName: string;
+  findingCount: number;
+  /** categories to choose from; empty for debugging detective (every finding is a bug) */
+  categories: string[];
+  maxFalsePositives: number;
+  evidence?: { command: string; stdin?: string; stdout: string; error?: string };
+  question?: { id: string; prompt: string; code?: string; options: string[]; multi: boolean };
+  /** after solving or revealing */
+  findings?: { id: string; title: string; lines: number[]; category: string; explanation: string }[];
+  answer?: number[];
+}
+
+export interface ChallengeTrialsView {
+  active?: { mode: TrialMode; startedAt: string; runs: number };
+  speedrun: { playable: boolean; blocker?: string; bestMs?: number; lastMs?: number; runs: number; xp: number; xpEarned: boolean };
+  nightmare: { playable: boolean; blocker?: string; cleared: boolean; bestRuns?: number; xp: number };
 }
 
 export interface ChallengeView {
@@ -323,6 +411,12 @@ export interface ChallengeView {
   moduleTitle: string;
   bugCount: number;
   isDaily: boolean;
+  /** Speed Run / Nightmare options; absent for missions that cannot be trials */
+  trials?: ChallengeTrialsView;
+  /** code review / debugging detective */
+  review?: ChallengeReviewView;
+  /** test writing: where the code under test lives and how many broken versions must be caught */
+  mutation?: { fileName: string; mutants: number };
 }
 
 export interface ReviewQuestionView {

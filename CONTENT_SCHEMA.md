@@ -115,7 +115,7 @@ Callouts: tip | warning | nexus | info
 | Field | Type | Notes |
 |---|---|---|
 | `id` | string | unique within pack |
-| `type` | enum | `write-code`, `complete-code`, `fix-bug`, `refactor`, `algorithm`, `optimize`, `predict-output`, `quiz`, `boss`, `project` |
+| `type` | enum | `write-code`, `complete-code`, `fix-bug`, `refactor`, `algorithm`, `optimize`, `predict-output`, `quiz`, `boss`, `project`, `test-writing`, `code-review`, `debug-detective` |
 | `title` | string | mission title |
 | `difficulty` | 1–5 | T1–T5 |
 | `minutes` | number | estimated |
@@ -206,6 +206,48 @@ All rules accept an optional `message`. Which rules a pack may use depends on it
 - Missions use erasable syntax only: no `enum`, `namespace` or constructor parameter properties.
 - Test `expr` strings are plain JavaScript (they run against the erased code); use `expr` tests to pass functions, e.g. `firstMatch([1, 2], (n) => n > 1)`.
 - Lesson fences `ts` / `typescript`. Runnable blocks and predict-output snippets must type-check cleanly (enforced by `test:content`); show type errors in non-runnable blocks.
+
+### 6.5a `test-writing` (Python, JavaScript — since 0.4.0)
+
+A code challenge whose **starter/solution are test files**. Instead of `tests` it has a `mutation` block:
+
+```jsonc
+"mutation": {
+  "module": "cargo_limits",          // Python: import name; JavaScript: file name of the code under test (no extension)
+  "subject": "cargo_limits.py",      // the correct implementation, copied next to the learner's file (read-only by convention)
+  "minTests": 4,                     // implicit quality result "min-tests"
+  "mutants": [
+    { "id": "negative", "title": "Negative weights slip through", "file": "mutants/negative.py", "hint": "…", "hidden": false }
+  ]
+}
+```
+
+- Python tests are functions named `test*` using `assert`; they import the module normally (`from cargo_limits import clamp_load`). JavaScript tests register with `test('name', () => { … })` and use `assert` (`node:assert/strict`); the subject's top-level functions are globals.
+- Checks: `reference` (all learner tests pass on `subject`) + one `mutant:<id>` per mutant (at least one test fails). Solved when every check passes and the quality rules (incl. `min-tests`) pass.
+- `test:content` verifies the reference suite (`solution`) catches every mutant and the starter suite does not. Each mutant should change exactly one thing and needs a non-spoiling `hint`; at least three mutants per mission.
+- Not available for TypeScript packs yet (load-time content issue).
+
+### 6.5b `code-review` and `debug-detective` (since 0.4.0)
+
+```jsonc
+{
+  "type": "code-review",               // or "debug-detective"
+  "snippet": "sensor_report.py",       // shown read-only with line numbers
+  "fixed": "fixed.py",                 // corrected version, shown after solving
+  "maxFalsePositives": 1,              // flags on lines without a finding that are tolerated
+  "findings": [
+    { "id": "empty-batch", "lines": [5], "category": "bug", "title": "Division by zero for an empty batch", "explanation": "…" }
+  ],
+  "tests": [ /* proof tests: must fail on the snippet and pass on `fixed` */ ],
+  // debug-detective only:
+  "evidence": { "stdin": "optional", "stdout": "real output of the snippet", "error": "ErrorType: message (optional)" },
+  "question": { "id": "cause", "prompt": "…", "options": ["…"], "answer": [1], "explanation": "…" }
+}
+```
+
+- Categories: `bug`, `security`, `performance`, `readability`, `error-handling` (detective findings are always `bug`; the learner does not pick categories there).
+- A finding counts as spotted when one of its `lines` is flagged with the right category. Lines must exist and may belong to only one finding.
+- `test:content` runs the proof tests against both files (the snippet must fail *behaviourally* — it must still compile / type-check) and compares the detective `evidence` with a real run of the snippet.
 
 ### 6.6 `predict-output`
 

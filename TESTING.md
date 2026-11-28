@@ -25,10 +25,11 @@ npm run build             # production build (extension + webview)
 npm run package           # build + VSIX
 ```
 
-### Current numbers (0.3.0)
+### Current numbers (0.4.0)
 
-- Vitest: **329 tests** in 13 files — unit (progression, parser, game service, engines, storage, protocol, architecture, i18n, JavaScript static analysis), execution (process runner, Python harness, Node harness + Node detection, TypeScript type check / erasure / execution) and content (**191 checks**: Python — 20 reference solutions, 20 starters, 5 predict-output snippets, 45 lesson blocks; JavaScript — 9 / 9 / 3 / 24; TypeScript — 8 / 8 / 1 / 14 plus 15 "shown as correct code has no type errors" checks; 10 schema rules).
-- VS Code integration: **7 tests** (activation, commands, panel, mission file, real Python run with XP idempotency and persistence, real JavaScript run, real TypeScript run with the lazily loaded compiler bundle, VS Code built-in Node runtime). The test profile's CODE//ASCEND storage is wiped before every run (`.vscode-test.mjs`).
+- Vitest: **365 tests** in 16 files (0.3.0: 329). New in 0.4.0: trials (Speed Run / Nightmare rules, records, anti-farming, concealment), review grading, and the harnesses' mutation mode for Python and Node (real runs: mutant caught / survived, test wrong on the reference, no tests, endless test). Content checks add, per review mission, "fixed version passes every proof test" and "snippet fails a proof test while compiling cleanly", per detective case "evidence equals real output", and for test-writing missions "reference test suite catches every mutant" / "starter suite does not".
+- Previous suite (0.3.0): **329 tests** in 13 files — unit (progression, parser, game service, engines, storage, protocol, architecture, i18n, JavaScript static analysis), execution (process runner, Python harness, Node harness + Node detection, TypeScript type check / erasure / execution) and content (**191 checks**: Python — 20 reference solutions, 20 starters, 5 predict-output snippets, 45 lesson blocks; JavaScript — 9 / 9 / 3 / 24; TypeScript — 8 / 8 / 1 / 14 plus 15 "shown as correct code has no type errors" checks; 10 schema rules).
+- VS Code integration: **8 tests** (0.4.0 adds a test-writing mission against real mutants followed by a Speed Run with file reset and a recorded best time; plus activation, commands, panel, mission file, real Python run with XP idempotency and persistence, real JavaScript run, real TypeScript run with the lazily loaded compiler bundle, VS Code built-in Node runtime). The test profile's CODE//ASCEND storage is wiped before every run (`.vscode-test.mjs`).
 
 ## 3. Rules
 

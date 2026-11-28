@@ -1,0 +1,57 @@
+{
+  "id": "leaderboard-glitch",
+  "type": "debug-detective",
+  "title": "The Leaderboard Glitch",
+  "difficulty": 3,
+  "minutes": 10,
+  "skills": ["js.code-reading", "js.arrays", "js.functions"],
+  "objective": "Explain a wrong output from evidence alone: find where the leaderboard data gets corrupted.",
+  "briefing": "**Bug report #3141** — *\"The arcade leaderboard says the top score is 9, but someone clearly scored 100. The podium is nonsense too. And after the board is rendered, the stored score list is in a different order than before — we never write to it!\"*\n\nThe evidence below is the real output of `leaderboard.js`. Flag the lines that **cause** the wrong results and name the root cause.",
+  "story": "Three pilots are arguing over who holds the record. The machine itself seems to be lying.",
+  "hints": [
+    "Both functions call the same array method without any arguments. What does it compare by default?",
+    "`[9, 100, 25, 3].sort()` compares the values as **strings**. And `sort()` / `reverse()` change the array they are called on.",
+    "Lines 4 and 9: default `sort()` orders text (`'100' < '25' < '3' < '9'`) and mutates `scores` in place."
+  ],
+  "explanation": "Without a compare function, `Array.prototype.sort` converts the elements to strings and compares them character by character, so `'100'` sorts before `'9'` and the \"largest\" element is `9`. On top of that, `sort()` and `reverse()` work **in place**: they rearrange the caller's `scores` array, which is why the stored order changes. Fix both: `Math.max(...list)` for the top score, and `[...list].sort((a, b) => b - a)` to sort a copy numerically.",
+  "snippet": "leaderboard.js",
+  "fixed": "fixed.js",
+  "maxFalsePositives": 1,
+  "evidence": {
+    "stdout": "top: 9\npodium: 9, 3, 25\nstored: 9, 3, 25, 100\n"
+  },
+  "question": {
+    "id": "cause",
+    "prompt": "What is the root cause of the wrong top score?",
+    "options": [
+      "`sorted.length - 1` points one element too far",
+      "`sort()` without a compare function compares the numbers as strings",
+      "`console.log` rounds numbers above 99",
+      "`const` arrays cannot be sorted reliably"
+    ],
+    "answer": [1],
+    "explanation": "Default sort compares string forms, so '100' < '25' < '3' < '9'."
+  },
+  "findings": [
+    {
+      "id": "text-sort",
+      "lines": [4],
+      "category": "bug",
+      "title": "Default sort() compares numbers as text",
+      "explanation": "`list.sort()` orders `[9, 100, 25, 3]` as `[100, 25, 3, 9]`, so the last element is 9. Use a numeric compare function — or `Math.max(...list)`."
+    },
+    {
+      "id": "in-place",
+      "lines": [9],
+      "category": "bug",
+      "title": "sort() and reverse() scramble the caller's array",
+      "explanation": "Both methods mutate the array they are called on, so rendering the podium reorders the stored `scores`. Sort a copy: `[...list].sort((a, b) => b - a)`."
+    }
+  ],
+  "tests": [
+    { "id": "top", "name": "top score is the largest number", "kind": "call", "function": "topScore", "args": [[9, 100, 25, 3]], "expected": 100 },
+    { "id": "podium", "name": "podium is sorted numerically", "kind": "call", "function": "podium", "args": [[9, 100, 25, 3]], "expected": [100, 25, 9] },
+    { "id": "no-mutation", "name": "rendering does not reorder the input", "kind": "expr", "setup": "const input = [3, 1, 2]; podium(input);", "expr": "input", "expected": [3, 1, 2] }
+  ],
+  "followUp": []
+}

@@ -70,6 +70,12 @@ describe('built-in content packs', async () => {
   it('every code challenge has at least one visible and one hidden test', () => {
     for (const c of registry.allChallenges()) {
       if (!isCodeChallenge(c)) continue;
+      if (c.mutation) {
+        // test-writing: the checks are the mutants — at least three, each with a non-spoiling hint
+        expect(c.mutation.mutants.length, `${c.id} mutants`).toBeGreaterThanOrEqual(3);
+        for (const m of c.mutation.mutants) expect(m.hint, `${c.id}/${m.id} hint`).toBeTruthy();
+        continue;
+      }
       expect(c.tests.some((t) => !t.hidden), `${c.id} visible`).toBe(true);
       expect(c.tests.some((t) => t.hidden), `${c.id} hidden`).toBe(true);
       for (const t of c.tests.filter((x) => x.hidden)) expect(t.hint, `${c.id}/${t.id} hidden hint`).toBeTruthy();

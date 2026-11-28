@@ -4,18 +4,21 @@
  */
 import { evaluateAchievements, type AchievementDef } from '../achievements/definitions';
 import type { Evaluation } from '../challenges/evaluator';
+import { gradeReview, reviewFeedback, type ReviewMark } from '../challenges/review';
+import { snippetLines } from '../content/packLoader';
 import type { ContentRegistry } from '../content/registry';
 import { isCodeChallenge, type Challenge, type CheckBlock } from '../content/schema';
 import { COMPETENCE, competenceSummary, emptyCompetence, recordEvidence } from '../learning/competence';
 import { COMEBACK_DAYS, dailyChallenge, recommend } from '../learning/recommendations';
 import { applyReviewOutcome } from '../learning/spacedRepetition';
-import { XP, baseXpFor, grant, levelInfo, rankFor, soloBonusFor, totalXp } from '../progression/progression';
+import { trialBlocker, trialElapsedMs } from '../modes/modes';
+import { XP, baseXpFor, grant, levelInfo, nightmareXpFor, rankFor, soloBonusFor, totalXp } from '../progression/progression';
 import { computeNodeStates } from '../skilltree/engine';
-import type { ChallengeProgress, SaveData } from '../storage/saveData';
+import type { ActiveTrial, ChallengeProgress, SaveData, TrialMode } from '../storage/saveData';
 import { isThemeUnlocked, newlyUnlockedMilestoneThemes, themeDef } from '../themes/themes';
 import { dateKey, daysBetween } from '../util/time';
 import type { OnboardingInput, PreferencesPatch } from '../../shared/protocol';
-import type { AchievementView, RewardSummary } from '../../shared/viewModels';
+import type { AchievementView, ReviewFeedbackView, RewardSummary, TrialResultView } from '../../shared/viewModels';
 
 export class GameError extends Error {}
 
@@ -319,8 +322,13 @@ export class GameService {
     });
   }
 
+  private assertNoTrial(challengeId: string, what: string): void {
+    if (this.data.activeTrial?.challengeId === challengeId) throw new GameError(`${what} are switched off during a trial. Abandon the trial to use them.`);
+  }
+
   useHint(challengeId: string): Transaction<{ revealed: string[] }> {
     const challenge = this.requireChallenge(challengeId);
+    this.assertNoTrial(challengeId, 'Hints');
     return this.transact((draft) => {
       const p = this.progress(draft, challengeId);
       if (p.hintsUsed < challenge.hints.length) {
@@ -333,6 +341,7 @@ export class GameService {
 
   revealSolution(challengeId: string): Transaction<void> {
     const challenge = this.requireChallenge(challengeId);
+    this.assertNoTrial(challengeId, 'Solutions');
     return this.transact((draft) => {
       const p = this.progress(draft, challengeId);
       const tried = isCodeChallenge(challenge) ? p.runs > 0 : p.answerAttempts > 0;
@@ -382,7 +391,70 @@ export class GameService {
     }
   }
 
-  recordTestRun(challengeId: string, evaluation: Evaluation): Transaction<{ newlySolved: boolean; stagesCleared: string[]; bonuses: string[] }> {
+  // ---------------------------------------------------------------- trials (Speed Run / Nightmare)
+
+  /** Starts a replay trial of a solved mission. Replaces any running trial; hints and reveal are switched off. */
+  startTrial(mode: TrialMode, challengeId: string): Transaction<void> {
+    const challenge = this.requireChallenge(challengeId);
+    const blocker = trialBlocker(challenge, this.data, mode);
+    if (blocker) throw new GameError(blocker);
+    return this.transact((draft, now) => {
+      const p = this.progress(draft, challengeId);
+      p.hintsUsed = 0;
+      p.revealed = false;
+      draft.activeTrial = { mode, challengeId, startedAt: now.toISOString(), runs: 0 };
+    });
+  }
+
+  /** Ends the running trial without a result. Returns the challenge it belonged to. */
+  abandonTrial(): Transaction<string | null> {
+    return this.transact((draft) => {
+      const id = draft.activeTrial?.challengeId ?? null;
+      delete draft.activeTrial;
+      return id;
+    });
+  }
+
+  private completeTrial(draft: SaveData, challenge: Challenge, active: ActiveTrial, now: Date): TrialResultView {
+    const at = now.toISOString();
+    const record = (draft.trials[challenge.id] ??= {});
+    delete draft.activeTrial;
+    if (active.mode === 'speedrun') {
+      const elapsedMs = trialElapsedMs(active.startedAt, now);
+      const prev = record.speedrun;
+      const improved = !!prev && elapsedMs < prev.bestMs;
+      record.speedrun = prev
+        ? {
+            ...prev,
+            lastMs: elapsedMs,
+            runs: prev.runs + 1,
+            ...(improved ? { bestMs: elapsedMs, bestAt: at, improvements: prev.improvements + 1 } : {}),
+          }
+        : { bestMs: elapsedMs, firstMs: elapsedMs, lastMs: elapsedMs, runs: 1, improvements: 0, bestAt: at };
+      grant(draft, `speedrun:${challenge.id}`, XP.speedrun, `Speed Run: ${challenge.title}`, at);
+      return {
+        mode: 'speedrun',
+        completed: true,
+        runs: active.runs,
+        elapsedMs,
+        bestMs: record.speedrun.bestMs,
+        ...(prev ? { previousBestMs: prev.bestMs } : {}),
+        newBest: improved,
+        first: !prev,
+      };
+    }
+    const prev = record.nightmare;
+    record.nightmare = prev
+      ? { ...prev, clears: prev.clears + 1, bestRuns: Math.min(prev.bestRuns, active.runs) }
+      : { clearedAt: at, clears: 1, bestRuns: active.runs };
+    grant(draft, `nightmare:${challenge.id}`, nightmareXpFor(challenge), `Nightmare cleared: ${challenge.title}`, at);
+    return { mode: 'nightmare', completed: true, runs: active.runs, newBest: !!prev && active.runs < prev.bestRuns, first: !prev };
+  }
+
+  recordTestRun(
+    challengeId: string,
+    evaluation: Evaluation,
+  ): Transaction<{ newlySolved: boolean; stagesCleared: string[]; bonuses: string[]; trial?: TrialResultView }> {
     const challenge = this.requireChallenge(challengeId);
     if (!isCodeChallenge(challenge)) throw new GameError('Not a code challenge.');
     return this.transact((draft, now) => {
@@ -444,7 +516,16 @@ export class GameService {
         draft.stats.bonusesCompleted += 1;
         grant(draft, `bonus:${challengeId}:${bonus.id}`, bonus.xp, `Bonus: ${bonus.title}`, at);
       }
-      return { newlySolved, stagesCleared, bonuses };
+
+      let trial: TrialResultView | undefined;
+      const active = draft.activeTrial;
+      if (active && active.challengeId === challengeId) {
+        active.runs += 1;
+        trial = evaluation.solved
+          ? this.completeTrial(draft, challenge, active, now)
+          : { mode: active.mode, completed: false, runs: active.runs, newBest: false, first: false };
+      }
+      return { newlySolved, stagesCleared, bonuses, ...(trial ? { trial } : {}) };
     });
   }
 
@@ -508,6 +589,28 @@ export class GameService {
         p.failedRunsBeforeSolve += 1;
       }
       return { correct, newlySolved, perQuestion };
+    });
+  }
+
+  /** Code review / debugging detective: flagged lines (+ root-cause answer) are graded against the findings. */
+  answerReview(challengeId: string, marks: ReviewMark[], answer?: number[]): Transaction<{ correct: boolean; newlySolved: boolean; feedback: ReviewFeedbackView }> {
+    const challenge = this.requireChallenge(challengeId);
+    if (challenge.type !== 'code-review' && challenge.type !== 'debug-detective') throw new GameError('Not a review mission.');
+    return this.transact((draft, now) => {
+      const p = this.progress(draft, challengeId);
+      p.answerAttempts += 1;
+      const grade = gradeReview(challenge, marks, answer, snippetLines(challenge.snippetCode).length);
+      let newlySolved = false;
+      if (grade.correct && !p.solvedAt) {
+        newlySolved = true;
+        p.correctFirstTry = p.answerAttempts === 1;
+        const found = challenge.findings.filter((f) => f.category === 'bug').length;
+        draft.stats.bugsFound += found;
+        this.onSolved(draft, challenge, p, now, COMPETENCE.independent);
+      } else if (!grade.correct && !p.solvedAt) {
+        p.failedRunsBeforeSolve += 1;
+      }
+      return { correct: grade.correct, newlySolved, feedback: reviewFeedback(challenge, grade) };
     });
   }
 

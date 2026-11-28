@@ -1,0 +1,56 @@
+{
+  "id": "scan-count",
+  "type": "debug-detective",
+  "title": "The Growing Scan Count",
+  "difficulty": 3,
+  "minutes": 10,
+  "skills": ["py.code-reading", "core.debugging", "py.functions"],
+  "objective": "Trace a wrong output back to the line that causes it — not the line that prints it.",
+  "briefing": "**Bug report #2209** — *\"The daily scan report is wrong. Monday shows 2 scans, which is correct. Tuesday had a single scan but the report says 3, and Wednesday says 6 instead of 3. Nobody touched the counting code.\"*\n\nThe evidence below is the real output of `scan_log.py`. Find the line where the wrong numbers are **caused** and explain why.",
+  "story": "The night shift swears the sensors are fine. The numbers keep climbing anyway — as if yesterday's scans never left.",
+  "hints": [
+    "Monday is right, every later day is too high by exactly the previous days' scans. What survives from one call to the next?",
+    "Look at the function signature of `add_scan`. When is a default value like `[]` created?",
+    "Line 1: the default list is created once, when `def` runs, and every call without `log` shares it."
+  ],
+  "explanation": "Default argument values are evaluated **once**, when the `def` statement runs — not on every call. `log=[]` therefore creates a single list that every call without an explicit `log` appends to, so the count carries over between days. The symptom shows up in line 10, but the cause is line 1. The fix is the `None` sentinel: `def add_scan(reading, log=None)` and `if log is None: log = []` — and passing the day's list explicitly.",
+  "snippet": "scan_log.py",
+  "fixed": "fixed.py",
+  "maxFalsePositives": 1,
+  "evidence": {
+    "stdout": "MON: 2 scans\nTUE: 3 scans\nWED: 6 scans\n"
+  },
+  "question": {
+    "id": "cause",
+    "prompt": "Why does the count keep growing from day to day?",
+    "options": [
+      "`len()` counts the characters of the readings, not the readings",
+      "The default list `log=[]` is created once and shared by every call that does not pass a list",
+      "The `for` loop runs one extra time per day",
+      "f-strings cache the value they printed the first time"
+    ],
+    "answer": [1],
+    "explanation": "Defaults are evaluated once at definition time, so all calls share one list."
+  },
+  "findings": [
+    {
+      "id": "shared-default",
+      "lines": [1],
+      "category": "bug",
+      "title": "Mutable default argument shared between calls",
+      "explanation": "`log=[]` is evaluated once. Every call that relies on the default appends to the same list, so Tuesday still contains Monday's scans. Use `log=None` and create the list inside the function."
+    }
+  ],
+  "tests": [
+    { "id": "single-day", "name": "one day in isolation", "kind": "call", "function": "daily_report", "args": ["MON", [3, 5]], "expected": "MON: 2 scans" },
+    {
+      "id": "second-day",
+      "name": "the second day does not inherit the first",
+      "kind": "expr",
+      "setup": "daily_report('MON', [3, 5])",
+      "expr": "daily_report('TUE', [7])",
+      "expected": "TUE: 1 scans"
+    }
+  ],
+  "followUp": []
+}

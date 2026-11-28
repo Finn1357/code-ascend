@@ -1,0 +1,6 @@
+{
+  "id": "field-ops",
+  "title": "Field Ops",
+  "summary": "Work like a team member: review a merge request, solve a bug case from the evidence and write tests that catch broken code.",
+  "items": ["challenge:merge-request-88", "challenge:leaderboard-glitch", "challenge:frequency-tests"]
+}

@@ -29,6 +29,9 @@ The UI never presents XP as competence. Ranks are the only place they meet: a ra
 | Project completed | 300 | `solve:<id>` |
 | Memory Sync session (spaced review) | 15, max once per day | `review:<YYYY-MM-DD>` |
 | Daily Challenge (voluntary) | +20 on top, once per day | `daily:<YYYY-MM-DD>` |
+| Code Review / Debugging Detective / Test Writing solved | like a code mission of that difficulty | `solve:<id>` (+ `solo:<id>`) |
+| Speed Run finished (first time per mission) | 15 — new records give **no** XP | `speedrun:<id>` |
+| Nightmare cleared (first time per mission) | 40 % of the mission's base XP | `nightmare:<id>` |
 
 **What does *not* give XP:** running code, opening things, sandbox mode, re-solving solved challenges, quiz retries, clicking.
 
@@ -86,7 +89,7 @@ The rank is the highest one whose level **and** gate are met; the UI shows exact
 - Visible tests teach; hidden tests check generalisation and edge cases and come with a non-spoiling hint.
 - Hints have 3 tiers: **Nudge** (where to look) → **Approach** (how to think) → **Blueprint** (near-code). Using hints is never penalised in XP base — it only forgoes the solo bonus.
 - The solution can be revealed after at least one run (confirmation dialog explains the trade-off). Explanation is shown after solving.
-- Timers are never default. (Speed Run / Nightmare are Phase 2 optional modes.)
+- Timers are never default. Speed Run (since 0.4.0) is the only timed mode: optional, on missions already solved, against the learner's own record only. Nightmare has no timer — it removes help instead (no hints, no test details, no solution). See [ADR 0009](docs/adr/0009-modes-and-new-mission-types.md).
 - Multiple correct solutions must pass — tests check behaviour, not text.
 
 ## 6. Boss Battles

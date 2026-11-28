@@ -1,6 +1,6 @@
 # CODE//ASCEND — Roadmap & honest status
 
-Last updated: 2026-11-28 · Version 0.3.0
+Last updated: 2026-11-28 · Version 0.4.0
 
 Legend: ✅ done and verified · 🟡 implemented, partially verified · ⏳ planned · ❌ not started
 
@@ -37,16 +37,23 @@ Legend: ✅ done and verified · 🟡 implemented, partially verified · ⏳ pla
 - **No ESLint** yet; `tsc` strict mode is the static gate.
 - Ranks above *Architect* need a lot of content; *Cyber Overlord* (bosses in two languages) became reachable with the JavaScript boss in 0.2.0.
 
-## Phase 2 — Expansion — 🟡 in progress (milestones 2.1 and 2.2 done)
+## Phase 2 — Expansion — 🟡 in progress (milestones 2.1, 2.2 and 2.3 done)
 
 | Milestone | Scope | Status |
 |---|---|---|
 | **2.1 Polyglot** (v0.2.0) | Language-agnostic execution pipeline, Node.js harness, host-side JS analysis, Node detection with VS Code's built-in runtime as fallback, JavaScript course *Neon Runtime* (4 modules, 6 lessons, 13 missions incl. boss), course switching, per-language sandbox and runtime status | ✅ 269 Vitest tests (144 real-execution content checks across both packs), 6 VS Code integration tests incl. a JavaScript mission, VSIX built ([ADR 0007](docs/adr/0007-polyglot-runtime.md)) |
 | **2.2 TypeScript** (v0.3.0) | Strict type check in the host as a required quality result, position-preserving type erasure (ts-blank-space) on the Node harness, lazily loaded compiler bundle, editor parity via per-mission `tsconfig.json`; TypeScript course *Type Grid* (3 modules, 4 lessons, 10 missions incl. boss) | ✅ 329 Vitest tests (191 real-execution content checks across three packs), 7 VS Code integration tests incl. a TypeScript mission, VSIX built ([ADR 0008](docs/adr/0008-typescript-missions.md)) |
-| 2.3 Modes | Speed Run, Debugging Detective, Code Review, Test Writing, Broken System, Legacy Code, Nightmare | ⏳ |
+| **2.3 Modes** (v0.4.0) | Modes page; trials **Speed Run** and **Nightmare** on solved missions; new mission types **Code Review**, **Debugging Detective** and **Test Writing** (mutation testing in both harnesses); **Legacy Code** as a collection of the refactor missions; *Field Ops* module with 7 missions across the three courses on new leaf skill nodes | ✅ 365 Vitest tests (incl. proof tests for every review finding, real detective evidence and real mutants), 8 VS Code integration tests incl. a test-writing mission and a Speed Run, VSIX built ([ADR 0009](docs/adr/0009-modes-and-new-mission-types.md)). **Broken System** moved to 2.6 (needs multi-file projects) |
 | 2.4 Weekly & specialisation | Weekly missions, more skill trees, specialisation choice in the tree view | ⏳ |
 | 2.5 Practice & stats | Review sessions mixing code challenges; time on task and per-skill history | ⏳ |
-| 2.6 Projects & tooling | Guided / semi-guided / independent project tiers, multi-file projects, a JavaScript capstone project, configurable mission folder, ESLint + design-token lint | ⏳ |
+| 2.6 Projects & tooling | Guided / semi-guided / independent project tiers, multi-file projects, a JavaScript capstone project, **Broken System** mode, configurable mission folder, ESLint + design-token lint | ⏳ |
+
+### Known limitations (2.3)
+
+- Test Writing exists for Python and JavaScript only; TypeScript needs a type check across the learner's tests and the code under test (planned).
+- Speed Run times are measured by the extension from the start of the trial to the solving test run; they are personal records on this machine, not a competition. Trials reset the mission file to its starter code (with a confirmation).
+- Code Review findings of the categories readability / error handling / security are curated content; only behavioural bugs can be proven by execution (each review has at least one).
+- Field Ops content is small (7 missions); more cases per course will follow with later content updates.
 
 ### Known limitations (2.1 / 2.2)
 

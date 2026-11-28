@@ -17,6 +17,8 @@
     { "id": "core.algorithms", "title": "Algorithms & Complexity", "description": "Why some code takes milliseconds and other code takes minutes.", "icon": "chart", "position": { "x": 2.8, "y": 5 }, "requires": ["py.dicts"] },
     { "id": "py.boss.corrupted-core", "kind": "boss", "title": "The Corrupted Core", "description": "Boss battle: debug, rebuild and harden a broken diagnostics module.", "icon": "skull", "position": { "x": 2, "y": 6 }, "requires": ["py.exceptions", "core.clean-code", "core.algorithms", "py.comprehensions"] },
     { "id": "py.classes", "title": "Classes & Objects", "description": "Bundle data and behaviour into your own types.", "icon": "cube", "position": { "x": 1, "y": 7 }, "requires": ["py.boss.corrupted-core"] },
-    { "id": "py.project.neon-market", "kind": "project", "title": "Project: Neon Market", "description": "Capstone: build a working shop and checkout terminal.", "icon": "blueprint", "position": { "x": 3, "y": 7 }, "requires": ["py.classes"] }
+    { "id": "py.project.neon-market", "kind": "project", "title": "Project: Neon Market", "description": "Capstone: build a working shop and checkout terminal.", "icon": "blueprint", "position": { "x": 3, "y": 7 }, "requires": ["py.classes"] },
+    { "id": "py.code-reading", "title": "Code Reading", "description": "Review code you did not write and trace bugs back to their cause.", "icon": "eye", "position": { "x": 0, "y": 6 }, "requires": ["py.exceptions"] },
+    { "id": "py.testing", "title": "Testing", "description": "Write tests that accept correct code and catch broken code.", "icon": "flask", "position": { "x": 4, "y": 5 }, "requires": ["py.comprehensions"] }
   ]
 }

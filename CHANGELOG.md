@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.4.0 — Phase 2, milestone 2.3 "Modes" (2026-11-28)
+
+- **Modes page** (new tab *Modes*): every optional way to practise in one place. Everything there is voluntary; regular missions still never run against a clock.
+- **Speed Run**: replay any solved code mission from its starter code against your own best time. Hints and the solution are switched off during the run; the first finished run of a mission gives 15 XP once, records themselves give none.
+- **Nightmare**: replay a solved boss or difficulty-3+ mission with no hints, no test names, inputs or expected values and no solution — only the number of passing checks (syntax errors and required quality checks stay visible). First clear: 40 % of the mission's XP, once.
+- **New mission type — Code Review**: flag the problem lines of a read-only snippet and name the category (bug, security, performance, readability, error handling). Every review contains at least one bug that is *proven by real execution*: proof tests fail on the snippet and pass on the corrected version.
+- **New mission type — Debugging Detective**: a bug report plus the real output of the failing program (verified by the content tests) are the evidence; flag the line that *causes* the bug and answer the root-cause question.
+- **New mission type — Test Writing** (Python, JavaScript): you write the tests; they must pass on the correct implementation and fail on every planted *mutant* — real mutation testing in both harnesses.
+- **Field Ops** modules for all three courses: 7 new missions (Python: review, detective, test writing · JavaScript: review, detective, test writing · TypeScript: review) on new leaf skill nodes *Code Reading* and *Testing* — existing progress never gets locked by new content.
+- **Legacy Code** lists the refactor missions as a collection; **Broken System** is shown as planned for 2.6 (it needs multi-file projects).
+- 6 new achievements (Overclocked, New Record, Nightmare Walker, Mutant Hunter, Second Opinion, Case Closed); new NEXUS lines for trials and reviews.
+- Fixes: onboarding no longer says TypeScript is "coming later"; the main navigation fits narrow panels; line endings are normalised to LF (`.gitattributes`).
+
 ## 0.3.0 — Phase 2, milestone 2.2 "TypeScript" (2026-11-28)
 
 - **TypeScript course** *Type Grid*: 3 modules, 4 interactive lessons, 10 missions (fix / write / quiz / predict-output / refactor / boss), including the boss battle *The Type Warden* (validating `unknown` data with type guards and generics).

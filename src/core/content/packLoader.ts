@@ -14,6 +14,7 @@ import {
   QUALITY_RULES_BY_LANGUAGE,
   SkillTreeSchema,
   isCodeChallenge,
+  isReviewChallenge,
   qualify,
   type Challenge,
   type Lesson,
@@ -225,18 +226,52 @@ async function loadChallenge(
     if (file.type === 'quiz') {
       return { ...file, ...common };
     }
-    const { starter, solution, ...rest } = file;
+    if (file.type === 'code-review' || file.type === 'debug-detective') {
+      const { snippet, fixed, ...rest } = file;
+      return {
+        ...rest,
+        ...common,
+        snippetFile: snippet,
+        snippetCode: await fs.readText(`${dir}/${snippet}`),
+        fixedCode: await fs.readText(`${dir}/${fixed}`),
+      };
+    }
+    const { starter, solution, mutation, ...rest } = file;
     return {
       ...rest,
       ...common,
       starterFile: starter,
       starterCode: await fs.readText(`${dir}/${starter}`),
       solutionCode: await fs.readText(`${dir}/${solution}`),
+      ...(mutation
+        ? {
+            mutation: {
+              module: mutation.module,
+              subjectFile: mutation.subject,
+              subjectCode: await fs.readText(`${dir}/${mutation.subject}`),
+              mutants: await Promise.all(
+                mutation.mutants.map(async (m) => ({
+                  id: m.id,
+                  title: m.title,
+                  ...(m.hint ? { hint: m.hint } : {}),
+                  hidden: m.hidden,
+                  code: await fs.readText(`${dir}/${m.file}`),
+                })),
+              ),
+              minTests: mutation.minTests,
+            },
+          }
+        : {}),
     };
   } catch (err) {
     issue(dir, `cannot read challenge files: ${(err as Error).message}`);
     return null;
   }
+}
+
+/** Lines of a snippet as the learner sees them (a trailing newline does not add a line). */
+export function snippetLines(code: string): string[] {
+  return code.replace(/\r\n?/g, '\n').replace(/\n$/, '').split('\n');
 }
 
 function crossValidate(pack: ResolvedPack, issue: (path: string, message: string) => void): void {
@@ -261,7 +296,47 @@ function crossValidate(pack: ResolvedPack, issue: (path: string, message: string
         if (q.answer.some((a) => a >= q.options.length)) issue(where, `question "${q.id}" answer out of range`);
       }
     }
+    if (isReviewChallenge(item)) {
+      const lineCount = snippetLines(item.snippetCode).length;
+      const owner = new Map<number, string>();
+      const findingIds = new Set<string>();
+      for (const f of item.findings) {
+        if (findingIds.has(f.id)) issue(where, `duplicate finding id "${f.id}"`);
+        findingIds.add(f.id);
+        for (const line of f.lines) {
+          if (line > lineCount) issue(where, `finding "${f.id}" points at line ${line}, but the snippet has ${lineCount} lines`);
+          const other = owner.get(line);
+          if (other) issue(where, `line ${line} belongs to both "${other}" and "${f.id}"`);
+          owner.set(line, f.id);
+        }
+      }
+      if (item.type === 'debug-detective' && item.findings.some((f) => f.category !== 'bug')) issue(where, 'detective findings must be bugs');
+      if (item.question && item.question.answer.some((a) => a >= item.question!.options.length)) issue(where, 'question answer out of range');
+      const testIds = new Set<string>();
+      for (const t of item.tests) {
+        if (testIds.has(t.id)) issue(where, `duplicate test id "${t.id}"`);
+        testIds.add(t.id);
+        if (pack.manifest.language !== 'python' && (t.kind === 'call' || t.kind === 'raises') && Object.keys(t.kwargs).length > 0) {
+          issue(where, `test "${t.id}" uses kwargs, which only Python supports`);
+        }
+      }
+    }
     if (isCodeChallenge(item)) {
+      if (item.type === 'test-writing') {
+        if (!item.mutation) issue(where, 'test-writing needs a "mutation" block');
+        if (pack.manifest.language === 'typescript') issue(where, 'test-writing is not available for TypeScript yet');
+        if (pack.manifest.language === 'python' && item.mutation && !/^[A-Za-z_]\w*$/.test(item.mutation.module)) {
+          issue(where, `module "${item.mutation.module}" is not an importable Python name`);
+        }
+        const ids = new Set<string>();
+        for (const m of item.mutation?.mutants ?? []) {
+          if (ids.has(m.id)) issue(where, `duplicate mutant id "${m.id}"`);
+          ids.add(m.id);
+        }
+      } else {
+        if (item.mutation) issue(where, '"mutation" is only allowed for test-writing missions');
+        if (item.tests.length === 0) issue(where, 'needs at least one test');
+      }
       const supported = QUALITY_RULES_BY_LANGUAGE[pack.manifest.language];
       for (const rule of [...item.quality, ...item.bonus.map((b) => b.rule)]) {
         if (!supported.includes(rule.rule)) issue(where, `quality rule "${rule.rule}" is not available for ${pack.manifest.language}`);

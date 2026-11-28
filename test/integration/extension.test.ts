@@ -162,6 +162,39 @@ describe('CODE//ASCEND extension', function () {
     assert.ok(api.controller.snapshot.challenges[TS_CHALLENGE]?.solvedAt, `fixed TypeScript passes — last result: ${JSON.stringify(lastResults.get(TS_CHALLENGE))}`);
   });
 
+  it('runs a test-writing mission with real mutants, then replays it as a Speed Run', async () => {
+    const id = 'javascript-core:frequency-tests';
+    const registry = (api.controller as unknown as { registry: { challenge(id: string): { starterCode: string; solutionCode: string } | undefined } }).registry;
+    const mission = registry.challenge(id);
+    assert.ok(mission, 'test-writing mission is installed');
+    await api.controller.openChallenge(id);
+    const editor = vscode.window.activeTextEditor;
+    assert.ok(editor, 'an editor is active');
+    assert.match(editor.document.uri.fsPath, /frequency-tests\.js$/);
+    const subject = vscode.Uri.joinPath(editor.document.uri, '..', 'radio.js');
+    assert.match(Buffer.from(await vscode.workspace.fs.readFile(subject)).toString('utf8'), /function isValidFrequency/, 'code under test sits next to the tests');
+
+    await api.controller.runTests(id);
+    const lastResults = (api.controller as unknown as { lastResults: Map<string, { tests: { id: string; status: string }[] }> }).lastResults;
+    const starter = lastResults.get(id);
+    assert.strictEqual(api.controller.snapshot.challenges[id]?.solvedAt, undefined, 'one starter test does not catch the mutants');
+    assert.strictEqual(starter?.tests.find((t) => t.id === 'reference')?.status, 'passed', `starter test passes on the reference: ${JSON.stringify(starter)}`);
+
+    await replaceMissionText(api, id, mission.solutionCode);
+    await api.controller.runTests(id);
+    assert.ok(api.controller.snapshot.challenges[id]?.solvedAt, `the full suite catches every mutant — ${JSON.stringify(lastResults.get(id))}`);
+
+    // Speed Run: the file goes back to the starter, the clock runs until all checks pass again.
+    await api.controller.startTrial('speedrun', id, { confirm: false });
+    assert.strictEqual(api.controller.snapshot.activeTrial?.mode, 'speedrun');
+    const file = api.controller.workspace.fileFor(mission as Parameters<CodeAscendApi['controller']['workspace']['fileFor']>[0]);
+    assert.strictEqual(await fsp.readFile(file, 'utf8'), mission.starterCode, 'trial starts from the starter code');
+    await replaceMissionText(api, id, mission.solutionCode);
+    await api.controller.runTests(id);
+    assert.strictEqual(api.controller.snapshot.activeTrial, undefined, 'trial finished');
+    assert.ok((api.controller.snapshot.trials[id]?.speedrun?.bestMs ?? -1) >= 0, 'a best time was recorded');
+  });
+
   it('can still find the embedded VS Code Node runtime without a PATH entry', async () => {
     const embedded = embeddedNodeCandidate(process.execPath);
     const result = await detectNode(new LocalProcessRunner(), undefined, embedded);

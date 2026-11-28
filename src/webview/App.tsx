@@ -11,6 +11,7 @@ import { Boot } from './views/Boot';
 import { ChallengeView } from './views/ChallengeView';
 import { CommandCenter } from './views/CommandCenter';
 import { LessonView } from './views/LessonView';
+import { Modes } from './views/Modes';
 import { Onboarding } from './views/Onboarding';
 import { NexusBubble, RewardOverlay, Toasts } from './views/Overlays';
 import { PathView } from './views/PathView';
@@ -25,6 +26,7 @@ const NAV = [
   { route: 'home', key: 'nav.home', icon: 'home' },
   { route: 'path', key: 'nav.path', icon: 'map' },
   { route: 'tree', key: 'nav.tree', icon: 'tree' },
+  { route: 'modes', key: 'nav.modes', icon: 'bolt' },
   { route: 'achievements', key: 'nav.achievements', icon: 'trophy' },
   { route: 'profile', key: 'nav.profile', icon: 'user' },
 ] as const;
@@ -135,6 +137,9 @@ export function App({ mode }: { mode: 'panel' | 'sidebar' }) {
       break;
     case 'achievements':
       view = <Achievements app={app} />;
+      break;
+    case 'modes':
+      view = <Modes app={app} />;
       break;
     case 'profile':
       view = <Profile app={app} />;

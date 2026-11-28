@@ -1,0 +1,6 @@
+{
+  "id": "field-ops",
+  "title": "Field Ops",
+  "summary": "Review typed code that lies to the compiler and write tests that catch broken implementations.",
+  "items": ["challenge:unsafe-cast"]
+}

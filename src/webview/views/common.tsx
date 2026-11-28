@@ -19,6 +19,9 @@ export const TYPE_ICON: Record<string, string> = {
   quiz: 'quiz',
   boss: 'skull',
   project: 'blueprint',
+  'code-review': 'shield',
+  'debug-detective': 'target',
+  'test-writing': 'flask',
 };
 
 export function openItem(item: { id: string; kind?: 'lesson' | 'challenge'; type?: string }): void {

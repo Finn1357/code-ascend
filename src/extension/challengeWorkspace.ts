@@ -102,7 +102,15 @@ export class ChallengeWorkspace implements vscode.Disposable {
       await fsp.writeFile(file, challenge.starterCode, 'utf8');
     }
     await this.ensureProjectConfig(file, challenge.language);
+    await this.writeSubject(challenge);
     return file;
+  }
+
+  /** Test-writing: the code under test sits next to the learner's tests, readable and importable (always the pristine version). */
+  private async writeSubject(challenge: CodeChallenge): Promise<void> {
+    if (!challenge.mutation) return;
+    const subject = path.join(path.dirname(this.fileFor(challenge)), `${challenge.mutation.module}${LANGUAGE_INFO[challenge.language].extension}`);
+    await fsp.writeFile(subject, challenge.mutation.subjectCode, 'utf8');
   }
 
   async reset(challenge: CodeChallenge): Promise<string> {
@@ -118,6 +126,7 @@ export class ChallengeWorkspace implements vscode.Disposable {
       await fsp.writeFile(file, challenge.starterCode, 'utf8');
     }
     this.diagnostics.delete(vscode.Uri.file(file));
+    await this.writeSubject(challenge);
     return file;
   }
 

@@ -4,24 +4,30 @@
  */
 import { achievementView } from '../game/gameService';
 import { availableAchievements } from '../achievements/definitions';
-import { describeRule, describeTest } from '../challenges/evaluator';
+import { describeRule, describeTest, minTestsRule, mutationChecks } from '../challenges/evaluator';
 import { LANGUAGE_INFO, LANGUAGES, type LanguageId } from '../content/languages';
 import type { ContentRegistry, ReviewQuestion } from '../content/registry';
-import { isCodeChallenge, type Challenge, type ContentItem, type Lesson } from '../content/schema';
+import { REVIEW_CATEGORIES, isCodeChallenge, isReviewChallenge, type Challenge, type ContentItem, type Lesson, type ReviewChallenge } from '../content/schema';
 import { COMPETENCE, competenceSummary } from '../learning/competence';
 import { isComebackActive, nextPathItem, recommend } from '../learning/recommendations';
 import { dueSkills, nextDueAt } from '../learning/spacedRepetition';
-import { baseXpFor, levelInfo, rankFor, skillPoints, totalXp, XP } from '../progression/progression';
+import { MODE_IDS, MODE_KIND, collectionChallenges, isTrialCandidate, trialBlocker } from '../modes/modes';
+import { baseXpFor, hasGrant, levelInfo, nightmareXpFor, rankFor, skillPoints, totalXp, XP } from '../progression/progression';
 import { computeNodeStates, isItemDone, isItemSkipped, itemStatus, moduleKey, type NodeStatus } from '../skilltree/engine';
 import type { SaveData } from '../storage/saveData';
 import { THEMES, isThemeUnlocked } from '../themes/themes';
 import { addDays, dateKey, daysBetween } from '../util/time';
 import type {
+  ActiveTrialView,
   AppState,
+  ChallengeReviewView,
+  ChallengeTrialsView,
   ChallengeView,
   ItemSummary,
   LessonBlockView,
   LessonView,
+  ModeEntryView,
+  ModeView,
   ReviewQuestionView,
   RuntimeView,
   StatsView,
@@ -83,6 +89,110 @@ function buildStats(registry: ContentRegistry, data: SaveData, now: Date): Stats
     longestSoloChain: data.bests.longestSoloChain,
     hardestSolo: data.bests.hardestSolo,
     ...(data.bests.fastestBossMs !== undefined ? { fastestBossMs: data.bests.fastestBossMs } : {}),
+  };
+}
+
+function modeEntry(challenge: Challenge, data: SaveData, nodes: Map<string, NodeStatus>): ModeEntryView {
+  const trial = data.trials[challenge.id];
+  return {
+    challengeId: challenge.id,
+    title: challenge.title,
+    type: challenge.type,
+    language: challenge.language,
+    difficulty: challenge.difficulty,
+    minutes: challenge.minutes,
+    status: itemStatus(challenge, data, nodes),
+    solved: !!data.challenges[challenge.id]?.solvedAt,
+    ...(trial?.speedrun ? { bestMs: trial.speedrun.bestMs, speedRuns: trial.speedrun.runs } : {}),
+    ...(trial?.nightmare ? { cleared: true, bestRuns: trial.nightmare.bestRuns } : {}),
+  };
+}
+
+export function buildModes(registry: ContentRegistry, data: SaveData, nodes: Map<string, NodeStatus>): ModeView[] {
+  return MODE_IDS.map((id): ModeView => {
+    const kind = MODE_KIND[id];
+    if (id === 'speedrun' || id === 'nightmare') {
+      const candidates = registry.allChallenges().filter((c) => isTrialCandidate(c, id));
+      const playable = candidates.filter((c) => trialBlocker(c, data, id) === null);
+      return {
+        id,
+        kind,
+        entries: playable.map((c) => ({ ...modeEntry(c, data, nodes), playable: true })),
+        lockedCount: candidates.length - playable.length,
+        ...(id === 'speedrun' ? { xp: XP.speedrun } : {}),
+      };
+    }
+    return { id, kind, entries: collectionChallenges(registry, id).map((c) => modeEntry(c, data, nodes)), lockedCount: 0 };
+  });
+}
+
+export function buildActiveTrial(registry: ContentRegistry, data: SaveData): ActiveTrialView | null {
+  const active = data.activeTrial;
+  const challenge = active ? registry.challenge(active.challengeId) : undefined;
+  if (!active || !challenge) return null;
+  const best = data.trials[challenge.id]?.speedrun?.bestMs;
+  return {
+    mode: active.mode,
+    challengeId: challenge.id,
+    title: challenge.title,
+    startedAt: active.startedAt,
+    runs: active.runs,
+    ...(active.mode === 'speedrun' && best !== undefined ? { bestMs: best } : {}),
+  };
+}
+
+function challengeReview(challenge: ReviewChallenge, showSolution: boolean): ChallengeReviewView {
+  const q = challenge.question;
+  const e = challenge.evidence;
+  return {
+    snippet: challenge.snippetCode,
+    fileName: challenge.snippetFile,
+    findingCount: challenge.findings.length,
+    categories: challenge.type === 'debug-detective' ? [] : [...REVIEW_CATEGORIES],
+    maxFalsePositives: challenge.maxFalsePositives,
+    ...(e
+      ? {
+          evidence: {
+            command: `${LANGUAGE_INFO[challenge.language].runCommand} ${challenge.snippetFile}`,
+            ...(e.stdin !== undefined ? { stdin: e.stdin } : {}),
+            stdout: e.stdout,
+            ...(e.error ? { error: e.error } : {}),
+          },
+        }
+      : {}),
+    ...(q ? { question: { id: q.id, prompt: q.prompt, ...(q.code ? { code: q.code } : {}), options: q.options, multi: q.answer.length > 1 } } : {}),
+    ...(showSolution
+      ? {
+          findings: challenge.findings.map((f) => ({ id: f.id, title: f.title, lines: f.lines, category: f.category, explanation: f.explanation })),
+          ...(q ? { answer: q.answer } : {}),
+        }
+      : {}),
+  };
+}
+
+function challengeTrials(challenge: Challenge, data: SaveData): ChallengeTrialsView | undefined {
+  if (!isTrialCandidate(challenge, 'speedrun')) return undefined;
+  const record = data.trials[challenge.id];
+  const speedBlocker = trialBlocker(challenge, data, 'speedrun');
+  const nightmareBlocker = trialBlocker(challenge, data, 'nightmare');
+  const active = data.activeTrial?.challengeId === challenge.id ? data.activeTrial : undefined;
+  return {
+    ...(active ? { active: { mode: active.mode, startedAt: active.startedAt, runs: active.runs } } : {}),
+    speedrun: {
+      playable: speedBlocker === null,
+      ...(speedBlocker ? { blocker: speedBlocker } : {}),
+      ...(record?.speedrun ? { bestMs: record.speedrun.bestMs, lastMs: record.speedrun.lastMs } : {}),
+      runs: record?.speedrun?.runs ?? 0,
+      xp: XP.speedrun,
+      xpEarned: hasGrant(data, `speedrun:${challenge.id}`),
+    },
+    nightmare: {
+      playable: nightmareBlocker === null,
+      ...(nightmareBlocker ? { blocker: nightmareBlocker } : {}),
+      cleared: !!record?.nightmare,
+      ...(record?.nightmare ? { bestRuns: record.nightmare.bestRuns } : {}),
+      xp: nightmareXpFor(challenge),
+    },
   };
 }
 
@@ -260,6 +370,8 @@ export function buildAppState({ registry, data, now, runtimes, trusted, version 
     runtimes: runtimeViews,
     trusted,
     contentIssues: registry.issues.map((i) => `${i.packId}/${i.path}: ${i.message}`),
+    modes: buildModes(registry, data, nodes),
+    activeTrial: buildActiveTrial(registry, data),
     path: {
       packId: pathPack?.manifest.id ?? '',
       language: pathLanguage,
@@ -316,8 +428,12 @@ export function buildChallengeView(
   const p = data.challenges[challenge.id];
   const solved = !!p?.solvedAt;
   const revealed = !!p?.revealed;
-  const showSolution = solved || revealed;
+  // During a trial the mission is replayed from scratch: no solution, no explanation, no hints.
+  const trialMode = data.activeTrial?.challengeId === challenge.id ? data.activeTrial.mode : undefined;
+  const nightmare = trialMode === 'nightmare';
+  const showSolution = (solved || revealed) && !trialMode;
   const code = isCodeChallenge(challenge) ? challenge : undefined;
+  const trials = challengeTrials(challenge, data);
   const tried = code ? (p?.runs ?? 0) > 0 : (p?.answerAttempts ?? 0) > 0;
   const mod = registry.moduleOf(challenge);
   const followUp = challenge.followUp
@@ -335,12 +451,19 @@ export function buildChallengeView(
     objective: challenge.objective,
     briefing: challenge.briefing,
     ...(challenge.story ? { story: challenge.story } : {}),
-    examples: code?.examples ?? [],
-    hints: { total: challenge.hints.length, revealed: challenge.hints.slice(0, p?.hintsUsed ?? 0) },
-    tests: code ? code.tests.map((t) => describeTest(t, challenge.language)) : [],
+    examples: nightmare ? [] : code?.examples ?? [],
+    hints: trialMode ? { total: 0, revealed: [] } : { total: challenge.hints.length, revealed: challenge.hints.slice(0, p?.hintsUsed ?? 0) },
+    tests: code
+      ? nightmare
+        ? code.tests.map((t, i) => ({ id: t.id, name: `Check ${i + 1}`, hidden: true }))
+        : code.mutation
+          ? mutationChecks(code)
+          : code.tests.map((t) => describeTest(t, challenge.language))
+      : [],
     quality: code
       ? [
           ...(challenge.language === 'typescript' ? [{ rule: 'typecheck', text: 'Strict type check passes — no type errors' }] : []),
+          ...(code.mutation ? [{ rule: 'min-tests', text: minTestsRule(code.mutation.minTests) }] : []),
           ...code.quality.map((q) => ({ rule: q.rule, text: describeRule(q) })),
         ]
       : [],
@@ -375,6 +498,7 @@ export function buildChallengeView(
       ? {
           explanation: challenge.explanation,
           ...(code ? { solution: code.solutionCode } : {}),
+          ...(isReviewChallenge(challenge) ? { solution: challenge.fixedCode } : {}),
           ...(challenge.type === 'predict-output' ? { solution: challenge.expected } : {}),
         }
       : {}),
@@ -398,6 +522,11 @@ export function buildChallengeView(
     moduleTitle: mod?.title ?? '',
     bugCount: code?.bugCount ?? 0,
     isDaily: data.daily?.challengeId === challenge.id && data.daily.date === dateKey(extras.now),
+    ...(trials ? { trials } : {}),
+    ...(isReviewChallenge(challenge) ? { review: challengeReview(challenge, showSolution) } : {}),
+    ...(code?.mutation
+      ? { mutation: { fileName: `${code.mutation.module}${LANGUAGE_INFO[challenge.language].extension}`, mutants: code.mutation.mutants.length } }
+      : {}),
   };
   return view;
 }

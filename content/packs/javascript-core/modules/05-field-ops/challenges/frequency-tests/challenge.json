@@ -1,0 +1,33 @@
+{
+  "id": "frequency-tests",
+  "type": "test-writing",
+  "title": "Frequency Filter",
+  "difficulty": 3,
+  "minutes": 15,
+  "skills": ["js.testing", "js.functions", "js.conditionals"],
+  "objective": "Write tests that tell correct code from broken code by probing boundaries, types and empty input.",
+  "briefing": "`radio.js` (next to your file) works correctly:\n\n- `isValidFrequency(mhz)` — `true` for **numbers** from 88 to 108, both ends included\n- `strongest(signals)` — the signal with the highest `strength`; on a tie the **first** one; `null` for an empty list\n\nDo not change it — **test** it. Register tests with `test('name', () => { ... })` and check results with `assert.equal(actual, expected)` (strict) or `assert.deepEqual`. CODE//ASCEND runs your tests against the correct version and against five broken copies (*mutants*):\n\n- every test must **pass** on the correct version\n- every mutant must make **at least one** test fail\n\nWrite at least 4 tests.",
+  "story": "The station's radio scanner was 'refactored' five times this year. Each time something quietly broke. This time, the tests come first.",
+  "hints": [
+    "A mutant changes one comparison or removes one check. Which inputs sit exactly on a boundary?",
+    "Test both band edges (88 and 108), a frequency given as text (`'100'`), `strongest([])` and two signals with equal strength.",
+    "`assert.equal(isValidFrequency(88), true)`, `assert.equal(isValidFrequency(108), true)`, `assert.equal(isValidFrequency('100'), false)`, `assert.equal(strongest([]), null)` and a tie where you check `.id`."
+  ],
+  "explanation": "Mutation testing measures whether tests can actually *detect* bugs. Each mutant is a realistic slip: `>` instead of `>=` at either end of the band, a missing type check that lets `'100' >= 88` coerce to `true`, a missing empty-list guard and `>=` instead of `>` in the tie-break. Tests with typical values pass on all of them. Tests at the edges — exact boundaries, wrong types, empty input, ties — are the ones that catch real bugs.",
+  "starter": "starter.js",
+  "solution": "solution.js",
+  "mutation": {
+    "module": "radio",
+    "subject": "radio.js",
+    "minTests": 4,
+    "mutants": [
+      { "id": "lower-bound", "title": "88 MHz is rejected", "file": "mutants/lower-bound.js", "hint": "Test the lowest valid frequency." },
+      { "id": "upper-bound", "title": "108 MHz is rejected", "file": "mutants/upper-bound.js", "hint": "Test the highest valid frequency." },
+      { "id": "text-input", "title": "Text like '100' counts as a frequency", "file": "mutants/text-input.js", "hint": "What should happen for a string instead of a number?" },
+      { "id": "empty", "title": "An empty list does not give null", "file": "mutants/empty.js", "hint": "Call strongest with an empty list." },
+      { "id": "ties", "title": "On a tie the last signal wins", "file": "mutants/ties.js", "hint": "Two signals with the same strength." }
+    ]
+  },
+  "quality": [{ "rule": "no-var" }],
+  "followUp": []
+}

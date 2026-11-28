@@ -33,6 +33,7 @@
 - `NODE_OPTIONS`, `NODE_PATH` and all other variables outside the allow-list are **not** passed, so nothing can inject `--require` hooks into the learner process.
 - Syntax and quality checks run in the extension host by **parsing** (`acorn`) — learner code is never evaluated in the host.
 - **TypeScript (since 0.3.0)** is type-checked in the host by the bundled TypeScript compiler and type-erased with ts-blank-space — both only *parse and analyse* source text; nothing is evaluated in the host. The erased JavaScript is written to a private temp folder and runs through exactly the same Node harness and process limits as JavaScript.
+- **Test-writing missions (since 0.4.0)** run the learner's *test* code with the same process limits. The versions of the code under test (reference and mutants) are built-in content written to the private per-run temp folder (Docker: the `/out` mount) — never into the learner's mission folder — and each one is loaded fresh. Review and detective missions execute nothing at runtime: their snippets are only shown; their proof tests and evidence are verified at build time by `test:content`.
 - The harness runs every test in a fresh `node:vm` context with a per-test timeout. `vm` provides state isolation and timeouts, **not** security; the process boundary above (or Docker) is the security boundary. Learner timers are tracked and cleared, and the harness exits explicitly so open handles cannot keep it alive.
 
 ### 2.2 Docker runner (optional, `codeAscend.execution.sandbox = "docker"`)

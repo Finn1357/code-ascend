@@ -37,6 +37,10 @@ export class TypeScriptExecutor extends NodeExecutor {
   }
 
   override async runTests(runtime: RuntimeInfo, input: TestSpecInput, signal?: AbortSignal): Promise<ExecutionOutcome> {
+    if (input.mutation) {
+      // Test-writing needs a type check across the learner's file and the code under test — not built yet.
+      return { result: null, timedOut: false, cancelled: false, truncated: false, durationMs: 0, failure: 'Test-writing missions are not available for TypeScript yet.' };
+    }
     const source = await fsp.readFile(input.solutionPath, 'utf8');
     const report = this.tools.analyzeTypeScript(
       source,

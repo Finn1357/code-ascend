@@ -4,18 +4,21 @@
  */
 import { z } from 'zod';
 import { LANGUAGES } from '../core/content/languages';
+import { REVIEW_CATEGORIES } from '../core/content/schema';
 import {
   EXPERIENCE_LEVELS,
   GOALS,
   INTENSITIES,
   INTERESTS,
   NEXUS_PERSONALITIES,
+  TRIAL_MODES,
   UI_LANGUAGES,
 } from '../core/storage/constants';
 import type {
   AppState,
   ChallengeView,
   LessonView,
+  ReviewFeedbackView,
   ReviewQuestionView,
   RewardSummary,
   RunOutputView,
@@ -95,7 +98,15 @@ export const ClientMessageSchema = z.discriminatedUnion('type', [
     challengeId: id,
     answers: z.record(id, answerIndices),
   }),
+  z.object({
+    type: z.literal('challenge.review'),
+    challengeId: id,
+    marks: z.array(z.object({ line: z.number().int().min(1).max(2000), category: z.enum(REVIEW_CATEGORIES) }).strict()).max(60),
+    answer: answerIndices.optional(),
+  }),
   z.object({ type: z.literal('project.export'), challengeId: id }),
+  z.object({ type: z.literal('trial.start'), mode: z.enum(TRIAL_MODES), challengeId: id }),
+  z.object({ type: z.literal('trial.abandon') }),
   z.object({ type: z.literal('review.start') }),
   z.object({ type: z.literal('review.answer'), questionId: id, answer: answerIndices }),
   z.object({ type: z.literal('review.finish') }),
@@ -137,6 +148,7 @@ export type HostMessage =
       challengeId: string;
       correct: boolean;
       perQuestion?: Record<string, { correct: boolean; explanation: string; answer: number[] }>;
+      review?: ReviewFeedbackView;
       actualOutput?: string;
       expected?: string;
       explanation?: string;

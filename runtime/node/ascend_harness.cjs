@@ -736,6 +736,121 @@ async function runProgramMode(spec, result) {
   result.run = run;
 }
 
+// --------------------------------------------------------------------------- mutation testing
+//
+// Test-writing missions: the learner's file registers tests with `test('name', () => { ... })` and
+// checks results with `assert` (node:assert/strict). The code under test (the correct "reference"
+// or one deliberately broken mutant) runs first in a fresh context, so its top-level functions are
+// globals for the learner's file. A good suite passes on the reference and fails on every mutant.
+
+const strictAssert = require('node:assert/strict');
+
+async function runLearnerTest(entry, ctx, testsPath, sourceLines) {
+  const started = performance.now();
+  const limitMs = DEFAULT_TEST_TIMEOUT_MS;
+  const deadline = started + limitMs;
+  asyncFailures.length = 0;
+  let outcome = { name: entry.name, status: 'passed' };
+  try {
+    ctx.__ascend_test_fn__ = entry.fn;
+    const value = vm.runInContext('__ascend_test_fn__()', ctx, { timeout: limitMs, filename: '<test runner>' });
+    if (isThenable(value)) await withDeadline(value, deadline - performance.now());
+    if (asyncFailures.length) throw asyncFailures[0];
+  } catch (err) {
+    if (isTimeoutError(err) || err instanceof AsyncTimeout) {
+      outcome = { name: entry.name, status: 'timeout', message: `"${entry.name}" did not finish within ${(limitMs / 1000).toFixed(1)} s.` };
+    } else if (err instanceof OutputLimitExceeded) {
+      outcome = { name: entry.name, status: 'error', message: err.message };
+    } else {
+      outcome = { name: entry.name, status: errorName(err) === 'AssertionError' ? 'failed' : 'error', error: describeError(err, testsPath, sourceLines) };
+    }
+  }
+  outcome.durationMs = Math.round((performance.now() - started) * 100) / 100;
+  return outcome;
+}
+
+function failureText(outcome) {
+  if (outcome.error) {
+    const first = String(outcome.error.message || '').split('\n')[0];
+    return `${outcome.error.type}${first ? `: ${first}` : ''}`;
+  }
+  return String(outcome.message || outcome.status);
+}
+
+async function runSubject(subject, testsScript, testsPath, sourceLines, outputLimit) {
+  const started = performance.now();
+  const entry = { id: subject.id, status: 'failed' };
+  const reference = subject.id === 'reference';
+  const writer = new CappedWriter(outputLimit);
+  const timers = new TimerTracker();
+  const registered = [];
+  let ctx;
+  try {
+    ctx = createContext(testsPath, writer, '', timers);
+    ctx.assert = strictAssert;
+    ctx.test = (name, fn) => {
+      if (typeof name !== 'string' || typeof fn !== 'function') throw new TypeError('test(name, fn) needs a name and a function');
+      registered.push({ name, fn });
+    };
+    const subjectSource = fs.readFileSync(subject.path, 'utf8');
+    new vm.Script(subjectSource, { filename: subject.path }).runInContext(ctx, { timeout: DEFAULT_TEST_TIMEOUT_MS });
+    testsScript.runInContext(ctx, { timeout: DEFAULT_TEST_TIMEOUT_MS });
+  } catch (err) {
+    timers.clearAll();
+    entry.status = 'error';
+    entry.error = describeError(err, testsPath, sourceLines);
+    entry.message = `Your test file crashed while loading: ${entry.error.type}: ${entry.error.message}`;
+    entry.durationMs = Math.round((performance.now() - started) * 100) / 100;
+    return { entry, names: [] };
+  }
+  const outcomes = [];
+  for (const test of registered) outcomes.push(await runLearnerTest(test, ctx, testsPath, sourceLines));
+  timers.clearAll();
+  const failing = outcomes.filter((o) => o.status !== 'passed');
+  if (reference) {
+    if (registered.length === 0) {
+      entry.message = "No tests found. Register them with test('name', () => { ... }).";
+    } else if (failing.length) {
+      const first = failing[0];
+      entry.message = `"${first.name}" fails on the CORRECT implementation, so the test itself is wrong — ${failureText(first)}`;
+      if (first.error) entry.error = first.error;
+    } else {
+      entry.status = 'passed';
+      entry.message = `All ${registered.length} test(s) pass on the correct implementation.`;
+    }
+  } else if (failing.length) {
+    entry.status = 'passed';
+    entry.message = `Caught by "${failing[0].name}".`;
+  } else {
+    entry.message = 'Survived — every test still passes on this broken version.';
+  }
+  entry.durationMs = Math.round((performance.now() - started) * 100) / 100;
+  return { entry, names: registered.map((t) => t.name) };
+}
+
+async function runMutationMode(spec, result, outPath) {
+  const testsPath = spec.solution;
+  const outputLimit = Number((spec.limits && spec.limits.outputChars) || 20000);
+  const source = fs.readFileSync(testsPath, 'utf8');
+  const compiled = compile(source, testsPath);
+  if (compiled.syntax) {
+    result.status = 'syntax-error';
+    result.syntax = compiled.syntax;
+    return;
+  }
+  const sourceLines = source.split(/\r?\n/);
+  writeResult(outPath, result);
+  for (const subject of spec.subjects || []) {
+    result.currentTest = subject.id;
+    writeResult(outPath, result);
+    const { entry, names } = await runSubject(subject, compiled.script, testsPath, sourceLines, outputLimit);
+    if (subject.id === 'reference') result.testFunctions = names;
+    result.tests.push(entry);
+    result.currentTest = null;
+    writeResult(outPath, result);
+  }
+}
+
 function parseArgs(argv) {
   let specPath;
   let outPath;
@@ -765,6 +880,7 @@ async function main(argv) {
   try {
     const spec = JSON.parse(fs.readFileSync(specPath, 'utf8'));
     if (spec.mode === 'run') await runProgramMode(spec, result);
+    else if (spec.mode === 'mutation') await runMutationMode(spec, result, outPath);
     else await runTestsMode(spec, result, outPath);
   } catch (err) {
     result.status = 'harness-error';

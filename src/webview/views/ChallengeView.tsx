@@ -10,6 +10,8 @@ import { Markdown } from '../markdown';
 import { navigate, useStore } from '../store';
 import { ItemCard, TypeTag } from './common';
 import { OptionList, RunOutput } from './LessonView';
+import { Evidence, ReviewFindings, ReviewPanel } from './ReviewPanel';
+import { TrialBanner, TrialCard, TrialResultNote } from './Trial';
 
 // ------------------------------------------------------------------ results
 
@@ -82,6 +84,7 @@ function Results({ result }: { result: TestRunView }) {
   const { t } = useT();
   return (
     <div className="ca-stack" aria-live="polite">
+      {result.trial ? <TrialResultNote trial={result.trial} /> : null}
       <div className="ca-result-summary" data-status={result.status}>
         <span className="ca-result-summary__big">{result.status === 'unavailable' ? '!' : `${result.passed}/${result.total}`}</span>
         <div className="ca-grow">
@@ -198,7 +201,8 @@ export function ChallengeView({ challengeId, app }: { challengeId: string; app: 
 
   if (!challenge) return <div className="ca-loading" style={{ minHeight: 200 }}>{t('common.loading')}</div>;
   const result = liveResult ?? challenge.lastResult;
-  const isCode = challenge.type !== 'predict-output' && challenge.type !== 'quiz';
+  const isReview = challenge.type === 'code-review' || challenge.type === 'debug-detective';
+  const isCode = challenge.type !== 'predict-output' && challenge.type !== 'quiz' && !isReview;
   const isBoss = challenge.type === 'boss';
 
   return (
@@ -207,6 +211,7 @@ export function ChallengeView({ challengeId, app }: { challengeId: string; app: 
         {t('lesson.toPath')}
       </Button>
       {isBoss ? <BossHeader challenge={challenge} result={result} /> : <MissionHeader challenge={challenge} />}
+      <TrialBanner challenge={challenge} />
       {summary?.status === 'locked' ? (
         <div className="ca-banner ca-banner--warning">
           <Icon name="lock" />
@@ -216,6 +221,7 @@ export function ChallengeView({ challengeId, app }: { challengeId: string; app: 
       <div className="ca-mission">
         <div className="ca-stack-lg">
           <Briefing challenge={challenge} storyMode={app.preferences.storyMode} />
+          {isReview ? <Evidence challenge={challenge} /> : null}
           {challenge.stages.length && !isBoss ? (
             <section>
               <SectionTitle>{t('ch.project.milestones')}</SectionTitle>
@@ -224,13 +230,16 @@ export function ChallengeView({ challengeId, app }: { challengeId: string; app: 
           ) : null}
           {isCode ? <TestPlan challenge={challenge} /> : null}
           <Hints challenge={challenge} />
+          {isReview ? <ReviewFindings challenge={challenge} /> : null}
           {challenge.solution !== undefined || challenge.explanation ? <Solution challenge={challenge} /> : null}
-          {challenge.progress.solved ? <AfterSolve challenge={challenge} /> : null}
+          {challenge.progress.solved && !challenge.trials?.active ? <AfterSolve challenge={challenge} /> : null}
         </div>
-        <div className="ca-sticky ca-stack">
+        <div className={isReview ? 'ca-stack' : 'ca-sticky ca-stack'}>
           {isCode ? <CodeActions challenge={challenge} result={result} app={app} /> : null}
+          {isCode ? <TrialCard challenge={challenge} /> : null}
           {challenge.type === 'predict-output' ? <PredictPanel challenge={challenge} /> : null}
           {challenge.type === 'quiz' ? <QuizPanel challenge={challenge} /> : null}
+          {isReview && challenge.review ? <ReviewPanel challenge={challenge} /> : null}
         </div>
       </div>
     </div>
@@ -338,6 +347,11 @@ function TestPlan({ challenge }: { challenge: Challenge }) {
   return (
     <section>
       <SectionTitle extra={`${challenge.tests.length}`}>{t('ch.tests')}</SectionTitle>
+      {challenge.mutation ? (
+        <p className="ca-muted" style={{ marginTop: 0, fontSize: 'var(--ca-fs-sm)' }}>
+          {t('tw.plan', { n: challenge.mutation.mutants })}
+        </p>
+      ) : null}
       <div className="ca-test-list">
         {visible.map((test) => (
           <div key={test.id} className="ca-test" style={{ padding: '6px 0' }}>
@@ -447,7 +461,7 @@ function Solution({ challenge }: { challenge: Challenge }) {
         <div>
           <SectionTitle>{isPredict ? t('ch.expectedOutput') : t('ch.solution')}</SectionTitle>
           <CodeBlock code={challenge.solution} language={isPredict ? 'output' : challenge.language} lineNumbers={!isPredict} />
-          {!isPredict ? <p className="ca-muted" style={{ fontSize: 'var(--ca-fs-sm)', marginTop: 'var(--ca-s-2)' }}>{t('ch.altNote')}</p> : null}
+          {!isPredict && !challenge.review ? <p className="ca-muted" style={{ fontSize: 'var(--ca-fs-sm)', marginTop: 'var(--ca-s-2)' }}>{t('ch.altNote')}</p> : null}
         </div>
       ) : null}
       {challenge.explanation ? (
@@ -502,6 +516,11 @@ function CodeActions({ challenge, result, app }: { challenge: Challenge; result?
         <div className="ca-mono ca-muted" style={{ fontSize: 'var(--ca-fs-xs)', wordBreak: 'break-all', marginBottom: 'var(--ca-s-3)' }}>
           {challenge.filePath}
         </div>
+        {challenge.mutation ? (
+          <p className="ca-muted" style={{ marginTop: 0, fontSize: 'var(--ca-fs-sm)' }}>
+            {t('tw.subject', { file: challenge.mutation.fileName })}
+          </p>
+        ) : null}
         <div className="ca-row-wrap">
           <Button variant="primary" icon="play" loading={isRunning} disabled={busy.busy || !canRun} onClick={() => send({ type: 'challenge.runTests', challengeId: challenge.id })}>
             {t('ch.runTests')}

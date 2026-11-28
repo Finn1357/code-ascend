@@ -210,6 +210,53 @@ export const ACHIEVEMENTS: AchievementDef[] = [
         .filter((n) => n.id.startsWith('git.'))
         .every((n) => (data.competence[n.id]?.level ?? 0) >= COMPETENCE.independent),
   },
+  // ---------------------------------------------------------------- optional modes (2.3)
+  {
+    id: 'overclocked',
+    title: 'Overclocked',
+    description: 'Finish a Speed Run of a mission you already solved.',
+    icon: 'bolt',
+    check: ({ data }) => Object.values(data.trials).some((t) => !!t.speedrun),
+  },
+  {
+    id: 'new-record',
+    title: 'New Record',
+    description: 'Beat one of your own Speed Run times.',
+    icon: 'flame',
+    check: ({ data }) => Object.values(data.trials).some((t) => (t.speedrun?.improvements ?? 0) >= 1),
+  },
+  {
+    id: 'nightmare-walker',
+    title: 'Nightmare Walker',
+    description: 'Clear a Nightmare trial: no hints, no test details, no solution.',
+    icon: 'skull',
+    available: (r) => r.allChallenges().some((c) => isCodeChallenge(c) && c.type !== 'project' && (c.type === 'boss' || c.difficulty >= 3)),
+    check: ({ data }) => Object.values(data.trials).some((t) => !!t.nightmare),
+  },
+  {
+    id: 'mutant-hunter',
+    title: 'Mutant Hunter',
+    description: 'Write a test suite that catches every mutant of a test-writing mission.',
+    icon: 'flask',
+    available: (r) => r.allChallenges().some((c) => c.type === 'test-writing'),
+    check: ({ data, registry }) => registry.allChallenges().some((c) => c.type === 'test-writing' && !!data.challenges[c.id]?.solvedAt),
+  },
+  {
+    id: 'second-opinion',
+    title: 'Second Opinion',
+    description: 'Complete a code review: every issue flagged, nothing invented.',
+    icon: 'eye',
+    available: (r) => r.allChallenges().some((c) => c.type === 'code-review'),
+    check: ({ data, registry }) => registry.allChallenges().some((c) => c.type === 'code-review' && !!data.challenges[c.id]?.solvedAt),
+  },
+  {
+    id: 'case-closed',
+    title: 'Case Closed',
+    description: 'Solve a Debugging Detective case from the evidence alone.',
+    icon: 'target',
+    available: (r) => r.allChallenges().some((c) => c.type === 'debug-detective'),
+    check: ({ data, registry }) => registry.allChallenges().some((c) => c.type === 'debug-detective' && !!data.challenges[c.id]?.solvedAt),
+  },
   // ---------------------------------------------------------------- hidden easter eggs
   {
     id: 'deep-thought',

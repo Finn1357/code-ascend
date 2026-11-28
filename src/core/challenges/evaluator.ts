@@ -31,7 +31,94 @@ function stageTests(challenge: CodeChallenge, stageId: string): TestCase[] {
   return challenge.tests.filter((t) => t.stage === stageId);
 }
 
+/** The checks of a test-writing mission: the reference first, then one per mutant. */
+export function mutationChecks(challenge: CodeChallenge): TestDescriptor[] {
+  const mutation = challenge.mutation;
+  if (!mutation) return [];
+  let hiddenNo = 0;
+  return [
+    { id: 'reference', name: 'Your tests pass on the correct implementation', hidden: false },
+    ...mutation.mutants.map((m) => ({
+      id: `mutant:${m.id}`,
+      name: m.hidden ? `Hidden mutant ${++hiddenNo}` : `Catches: ${m.title}`,
+      hidden: m.hidden,
+    })),
+  ];
+}
+
+export function minTestsRule(minTests: number): string {
+  return `Write at least ${minTests} test${minTests === 1 ? '' : 's'}`;
+}
+
+function evaluateMutation(challenge: CodeChallenge, outcome: ExecutionOutcome): Evaluation {
+  const mutation = challenge.mutation!;
+  const checks = mutationChecks(challenge);
+  const base: Evaluation = {
+    challengeId: challenge.id,
+    status: 'error',
+    passed: 0,
+    total: checks.length,
+    durationMs: outcome.durationMs,
+    tests: checks.map((c) => ({ ...c, status: 'not-run' })),
+    quality: [],
+    qualityPassed: false,
+    bonuses: challenge.bonus.map((b) => ({ id: b.id, title: b.title, passed: false, xp: b.xp })),
+    stages: [],
+    solved: false,
+  };
+  const result = outcome.result;
+  if (!result) return { ...base, status: outcome.timedOut ? 'timeout' : 'error', message: outcome.failure ?? 'No result.' };
+  if (result.status === 'syntax-error' && result.syntax) {
+    return {
+      ...base,
+      status: 'syntax-error',
+      syntax: result.syntax,
+      message: `${result.syntax.type}: ${result.syntax.message}`,
+      ...(result.syntax.line ? { errorLine: result.syntax.line } : {}),
+      errorMessage: `${result.syntax.type}: ${result.syntax.message}`,
+    };
+  }
+  if (result.status === 'harness-error') return { ...base, status: 'error', message: 'The test runner failed. This is a CODE//ASCEND bug, not yours.' };
+
+  const byId = new Map<string, HarnessTestResult>(result.tests.map((t) => [t.id, t]));
+  const hints = new Map(mutation.mutants.map((m) => [`mutant:${m.id}`, m.hint]));
+  const tests: TestResultView[] = checks.map((check) => {
+    const r = byId.get(check.id);
+    const view: TestResultView = { id: check.id, name: check.name, hidden: check.hidden, status: r?.status ?? 'not-run' };
+    if (r?.message !== undefined) view.message = r.message;
+    if (r?.error) view.error = { ...r.error };
+    if (r?.durationMs !== undefined) view.durationMs = r.durationMs;
+    const hint = hints.get(check.id);
+    if (hint && view.status !== 'passed') view.hint = hint;
+    return view;
+  });
+  const count = result.testFunctions?.length ?? 0;
+  const quality = [
+    { rule: 'min-tests', passed: count >= mutation.minTests, message: `${minTestsRule(mutation.minTests)} (found ${count})`, line: null },
+    ...result.quality.map((q) => ({ rule: q.rule, passed: q.passed, message: q.message, line: q.line ?? null })),
+  ];
+  const qualityPassed = quality.every((q) => q.passed);
+  const passed = tests.filter((t) => t.status === 'passed').length;
+  const solved = passed === tests.length && qualityPassed;
+  const bonusResults = new Map(result.bonus.map((b) => [b.id, b.passed]));
+  const reference = tests[0];
+  const firstError = reference?.error?.line ? reference : undefined;
+  return {
+    ...base,
+    status: solved ? 'passed' : 'failed',
+    passed,
+    tests,
+    quality,
+    qualityPassed,
+    bonuses: challenge.bonus.map((b) => ({ id: b.id, title: b.title, xp: b.xp, passed: solved && bonusResults.get(b.id) === true })),
+    solved,
+    ...(firstError?.error?.line ? { errorLine: firstError.error.line, errorMessage: `${firstError.error.type}: ${firstError.error.message}` } : {}),
+    ...(!solved && passed === tests.length && !qualityPassed ? { message: 'Every check passes, but some required code-quality checks do not.' } : {}),
+  };
+}
+
 export function evaluate(challenge: CodeChallenge, outcome: ExecutionOutcome): Evaluation {
+  if (challenge.mutation) return evaluateMutation(challenge, outcome);
   const base: Evaluation = {
     challengeId: challenge.id,
     status: 'error',
@@ -152,6 +239,19 @@ export function evaluate(challenge: CodeChallenge, outcome: ExecutionOutcome): E
   };
 }
 
+/**
+ * Nightmare trials show only how many checks pass: every test becomes an anonymous hidden check
+ * (no names, inputs, expected values or hints) and runtime-error lines are not marked in the editor.
+ * Syntax errors and required quality checks stay visible — they are about the code, not the tests.
+ */
+export function concealForNightmare(evaluation: Evaluation): Evaluation {
+  const tests = evaluation.tests.map(
+    (t, i): TestResultView => ({ id: t.id, name: `Check ${i + 1}`, hidden: true, ...(t.stage ? { stage: t.stage } : {}), status: t.status }),
+  );
+  const { errorLine, errorMessage, ...rest } = evaluation;
+  return { ...rest, tests, ...(evaluation.syntax && errorLine ? { errorLine, errorMessage: errorMessage ?? '' } : {}) };
+}
+
 /** Removes hidden-test internals before the result leaves the host. */
 export function toRunView(evaluation: Evaluation, newlySolved: boolean): TestRunView {
   const tests = evaluation.tests.map((t): TestResultView => {
@@ -161,7 +261,7 @@ export function toRunView(evaluation: Evaluation, newlySolved: boolean): TestRun
     if (t.hint) safe.hint = t.hint;
     if (t.durationMs !== undefined) safe.durationMs = t.durationMs;
     if (t.status === 'timeout' || t.status === 'error') safe.message = t.status === 'timeout' ? 'Timed out.' : 'Raised an error.';
-    if (t.status === 'failed') safe.message = 'Wrong result for a hidden case.';
+    if (t.status === 'failed') safe.message = t.id.startsWith('mutant:') ? 'Survived — every test still passes on this broken version.' : 'Wrong result for a hidden case.';
     return safe;
   });
   return {

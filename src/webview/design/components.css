@@ -599,6 +599,18 @@
   border-color: var(--ca-accent-3);
   box-shadow: 0 0 0 1px var(--ca-accent-3);
 }
+.ca-select {
+  padding: 4px var(--ca-s-2);
+  border: 1px solid var(--ca-border-strong);
+  background: var(--ca-surface-1);
+  color: var(--ca-text);
+  font-family: var(--ca-font-mono);
+  font-size: var(--ca-fs-xs);
+}
+.ca-select:focus-visible {
+  outline: 2px solid var(--ca-accent-3);
+  outline-offset: 1px;
+}
 .ca-textarea {
   resize: vertical;
   min-height: 90px;

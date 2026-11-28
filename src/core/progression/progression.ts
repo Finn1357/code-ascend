@@ -45,6 +45,10 @@ export const XP = {
   projectMilestone: 80,
   review: 15,
   daily: 20,
+  /** first finished Speed Run of a mission (once per mission; records themselves give no XP) */
+  speedrun: 15,
+  /** first Nightmare clear of a mission, as a share of its base XP */
+  nightmareFactor: 0.4,
 } as const;
 
 function roundTo5(n: number): number {
@@ -62,6 +66,10 @@ export function baseXpFor(challenge: Challenge): number {
 
 export function soloBonusFor(challenge: Challenge): number {
   return roundTo5(baseXpFor(challenge) * XP.soloFactor);
+}
+
+export function nightmareXpFor(challenge: Challenge): number {
+  return roundTo5(baseXpFor(challenge) * XP.nightmareFactor);
 }
 
 // ------------------------------------------------------------------ levels

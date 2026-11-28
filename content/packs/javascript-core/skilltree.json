@@ -11,6 +11,8 @@
     { "id": "js.arrays", "title": "Array Methods", "description": "map, filter, reduce and friends — transform data without manual loops.", "icon": "list", "position": { "x": 3, "y": 3 }, "requires": ["js.loops"] },
     { "id": "js.objects", "title": "Objects & References", "description": "Objects, destructuring, spread and why copies are not always copies.", "icon": "dict", "position": { "x": 2, "y": 4 }, "requires": ["js.functions", "js.arrays"] },
     { "id": "js.errors", "title": "Errors & JSON", "description": "throw, try / catch / finally, custom errors and parsing untrusted text.", "icon": "shield", "position": { "x": 0.6, "y": 5 }, "requires": ["js.objects"] },
-    { "id": "js.boss.kernel-daemon", "kind": "boss", "title": "The Kernel Daemon", "description": "Boss battle: stabilize, rebuild and purge a corrupted log daemon.", "icon": "skull", "position": { "x": 2.4, "y": 6 }, "requires": ["js.errors", "js.objects"] }
+    { "id": "js.boss.kernel-daemon", "kind": "boss", "title": "The Kernel Daemon", "description": "Boss battle: stabilize, rebuild and purge a corrupted log daemon.", "icon": "skull", "position": { "x": 2.4, "y": 6 }, "requires": ["js.errors", "js.objects"] },
+    { "id": "js.code-reading", "title": "Code Reading", "description": "Review code you did not write and trace bugs back to their cause.", "icon": "eye", "position": { "x": 0.6, "y": 6 }, "requires": ["js.errors"] },
+    { "id": "js.testing", "title": "Testing", "description": "Write tests that accept correct code and catch broken code.", "icon": "flask", "position": { "x": 4, "y": 5 }, "requires": ["js.objects"] }
   ]
 }

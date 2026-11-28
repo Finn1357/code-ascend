@@ -241,10 +241,30 @@ export const CODE_CHALLENGE_TYPES = [
   'optimize',
   'boss',
   'project',
+  'test-writing',
 ] as const;
 export type CodeChallengeType = (typeof CODE_CHALLENGE_TYPES)[number];
 
 const ExampleSchema = z.object({ call: z.string().min(1), result: z.string() });
+
+export const MutantSchema = z.object({
+  id: kebabId,
+  /** what is broken, phrased as a symptom ("Negative weights slip through") */
+  title: z.string().min(1),
+  file: z.string().min(1),
+  hint: z.string().optional(),
+  /** hidden mutants are listed without their title */
+  hidden: z.boolean().default(false),
+});
+
+/** Test-writing missions: the learner writes tests; they must pass on `subject` and fail on every mutant. */
+export const MutationSchema = z.object({
+  /** module name the learner imports (Python) / file name of the code under test (JavaScript), without extension */
+  module: z.string().regex(/^[A-Za-z_][\w-]*$/),
+  subject: z.string().min(1),
+  mutants: z.array(MutantSchema).min(1),
+  minTests: z.number().int().positive().default(1),
+});
 
 export const CodeChallengeFileSchema = z.object({
   ...challengeBase,
@@ -252,7 +272,9 @@ export const CodeChallengeFileSchema = z.object({
   starter: z.string().min(1),
   solution: z.string().min(1),
   examples: z.array(ExampleSchema).default([]),
-  tests: z.array(TestCaseSchema).min(1),
+  /** required for every type except test-writing (checked by the loader) */
+  tests: z.array(TestCaseSchema).default([]),
+  mutation: MutationSchema.optional(),
   quality: z.array(QualityRuleSchema).default([]),
   bonus: z.array(BonusObjectiveSchema).default([]),
   bugCount: z.number().int().nonnegative().default(0),
@@ -286,7 +308,65 @@ export const QuizChallengeFileSchema = z.object({
   questions: z.array(QuizQuestionSchema).min(1),
 });
 
-export const ChallengeFileSchema = z.union([CodeChallengeFileSchema, PredictChallengeFileSchema, QuizChallengeFileSchema]);
+// ------------------------------------------------------------------ code review & debugging detective (2.3)
+
+export const REVIEW_CATEGORIES = ['bug', 'security', 'performance', 'readability', 'error-handling'] as const;
+export type ReviewCategory = (typeof REVIEW_CATEGORIES)[number];
+
+export const ReviewFindingSchema = z.object({
+  id: kebabId,
+  /** 1-based snippet lines; flagging any of them counts as spotting this finding */
+  lines: z.array(z.number().int().positive()).min(1),
+  category: z.enum(REVIEW_CATEGORIES).default('bug'),
+  /** short name, shown once the finding is spotted */
+  title: z.string().min(1),
+  explanation: markdown,
+});
+export type ReviewFinding = z.infer<typeof ReviewFindingSchema>;
+
+const reviewFields = {
+  /** the code under review (read-only for the learner) */
+  snippet: z.string().min(1),
+  /** corrected version, shown after solving */
+  fixed: z.string().min(1),
+  findings: z.array(ReviewFindingSchema).min(1),
+  /** flags on lines without a finding that are still tolerated */
+  maxFalsePositives: z.number().int().nonnegative().default(1),
+  /** proof by real execution: every test must fail on the snippet's behaviour or pass on `fixed` (checked by test:content) */
+  tests: z.array(TestCaseSchema).min(1),
+};
+
+export const CodeReviewChallengeFileSchema = z.object({
+  ...challengeBase,
+  ...reviewFields,
+  type: z.literal('code-review'),
+});
+
+export const DetectiveEvidenceSchema = z.object({
+  stdin: z.string().optional(),
+  /** exactly what the snippet prints (verified against real execution) */
+  stdout: z.string(),
+  /** "ErrorType: message" if the snippet crashes (verified against real execution) */
+  error: z.string().optional(),
+});
+export type DetectiveEvidence = z.infer<typeof DetectiveEvidenceSchema>;
+
+export const DetectiveChallengeFileSchema = z.object({
+  ...challengeBase,
+  ...reviewFields,
+  type: z.literal('debug-detective'),
+  evidence: DetectiveEvidenceSchema,
+  /** root-cause question answered together with the flagged lines */
+  question: QuizQuestionSchema,
+});
+
+export const ChallengeFileSchema = z.union([
+  CodeChallengeFileSchema,
+  PredictChallengeFileSchema,
+  QuizChallengeFileSchema,
+  CodeReviewChallengeFileSchema,
+  DetectiveChallengeFileSchema,
+]);
 export type ChallengeFile = z.infer<typeof ChallengeFileSchema>;
 
 // ------------------------------------------------------------------ resolved (runtime) types
@@ -312,13 +392,22 @@ export interface Lesson extends ResolvedBase {
   blocks: LessonBlock[];
 }
 
-type ChallengeCommon = Omit<z.infer<typeof CodeChallengeFileSchema>, 'id' | 'starter' | 'solution'>;
+type ChallengeCommon = Omit<z.infer<typeof CodeChallengeFileSchema>, 'id' | 'starter' | 'solution' | 'mutation'>;
+
+export interface ResolvedMutation {
+  module: string;
+  subjectFile: string;
+  subjectCode: string;
+  mutants: { id: string; title: string; hint?: string; hidden: boolean; code: string }[];
+  minTests: number;
+}
 
 export interface CodeChallenge extends ResolvedBase, Omit<ChallengeCommon, 'title' | 'skills'> {
   kind: 'challenge';
   starterCode: string;
   solutionCode: string;
   starterFile: string;
+  mutation?: ResolvedMutation;
 }
 
 export interface PredictChallenge extends ResolvedBase, Omit<z.infer<typeof PredictChallengeFileSchema>, 'id' | 'title' | 'skills' | 'snippet'> {
@@ -330,11 +419,29 @@ export interface QuizChallenge extends ResolvedBase, Omit<z.infer<typeof QuizCha
   kind: 'challenge';
 }
 
-export type Challenge = CodeChallenge | PredictChallenge | QuizChallenge;
+type ReviewFileCommon = Omit<z.infer<typeof CodeReviewChallengeFileSchema>, 'id' | 'title' | 'skills' | 'snippet' | 'fixed' | 'type'>;
+
+/** Code review and debugging detective: the learner flags lines in a read-only snippet. */
+export interface ReviewChallenge extends ResolvedBase, ReviewFileCommon {
+  kind: 'challenge';
+  type: 'code-review' | 'debug-detective';
+  snippetFile: string;
+  snippetCode: string;
+  fixedCode: string;
+  evidence?: DetectiveEvidence;
+  question?: QuizQuestion;
+}
+
+export type Challenge = CodeChallenge | PredictChallenge | QuizChallenge | ReviewChallenge;
 export type ContentItem = Lesson | Challenge;
 
+/** Missions graded by running the learner's own file against tests. */
 export function isCodeChallenge(c: Challenge): c is CodeChallenge {
-  return c.type !== 'predict-output' && c.type !== 'quiz';
+  return (CODE_CHALLENGE_TYPES as readonly string[]).includes(c.type);
+}
+
+export function isReviewChallenge(c: Challenge): c is ReviewChallenge {
+  return c.type === 'code-review' || c.type === 'debug-detective';
 }
 
 export interface ResolvedModule {

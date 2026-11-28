@@ -7,7 +7,7 @@ import { promises as fsp } from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import type { LanguageId } from '../content/languages';
-import type { BonusObjective, QualityRule, TestCase } from '../content/schema';
+import type { BonusObjective, CodeChallenge, QualityRule, TestCase } from '../content/schema';
 import type { ExecutionOutcome, HarnessResult } from './harnessTypes';
 import { minimalEnv, type ExecResult, type ProcessRunner } from './processRunner';
 import type { RuntimeInfo } from './runtimeInfo';
@@ -25,11 +25,36 @@ export interface ExecutorOptions {
   maxOutputBytes?: number;
 }
 
+export interface MutationInput {
+  /** module name the learner's tests import (Python) / the file the globals come from (JavaScript) */
+  module: string;
+  /** "reference" first, then "mutant:<id>" — source code of each version of the code under test */
+  subjects: { id: string; code: string }[];
+}
+
 export interface TestSpecInput {
   solutionPath: string;
   tests: TestCase[];
   quality: QualityRule[];
   bonus: BonusObjective[];
+  /** test-writing missions: the learner's file holds tests that run against every subject */
+  mutation?: MutationInput;
+}
+
+/** Execution input of a test-writing mission: the reference implementation first, then every mutant. */
+export function mutationInputFor(challenge: CodeChallenge): MutationInput | undefined {
+  const m = challenge.mutation;
+  if (!m) return undefined;
+  return { module: m.module, subjects: [{ id: 'reference', code: m.subjectCode }, ...m.mutants.map((x) => ({ id: `mutant:${x.id}`, code: x.code }))] };
+}
+
+/** Spec fields for a mutation run; subject files are written next to the spec (never into the mission folder). */
+export function mutationSpec(input: TestSpecInput, withQuality: boolean): Record<string, unknown> {
+  return {
+    mode: 'mutation',
+    module: input.mutation?.module,
+    ...(withQuality ? { quality: input.quality, bonus: input.bonus.map((b) => ({ id: b.id, rule: b.rule })) } : {}),
+  };
 }
 
 export interface CodeExecutor {
@@ -120,6 +145,7 @@ export abstract class HarnessExecutor implements CodeExecutor {
   protected abstract containerCommand(): string[];
 
   runTests(runtime: RuntimeInfo, input: TestSpecInput, signal?: AbortSignal): Promise<ExecutionOutcome> {
+    if (input.mutation) return this.execute(runtime, input.solutionPath, mutationSpec(input, true), signal, input.mutation.subjects);
     return this.execute(
       runtime,
       input.solutionPath,
@@ -137,14 +163,24 @@ export abstract class HarnessExecutor implements CodeExecutor {
     solutionPath: string,
     partialSpec: Record<string, unknown>,
     signal?: AbortSignal,
+    subjects?: { id: string; code: string }[],
   ): Promise<ExecutionOutcome> {
     await fsp.mkdir(this.options.tempRoot, { recursive: true });
     const runDir = await fsp.mkdtemp(path.join(this.options.tempRoot, 'run-'));
     const docker = this.options.sandbox === 'docker';
     const containerName = `ascend-${crypto.randomBytes(6).toString('hex')}`;
     const solutionInSandbox = docker ? `/work/${path.basename(solutionPath)}` : solutionPath;
+    // Versions of the code under test live in the private run folder (mounted as /out in Docker).
+    const extension = path.extname(solutionPath);
+    const subjectSpec: { id: string; path: string }[] = [];
+    for (const [index, subject] of (subjects ?? []).entries()) {
+      const fileName = `subject-${index}${extension}`;
+      await fsp.writeFile(path.join(runDir, fileName), subject.code, 'utf8');
+      subjectSpec.push({ id: subject.id, path: docker ? `/out/${fileName}` : path.join(runDir, fileName) });
+    }
     const spec = {
       ...partialSpec,
+      ...(subjects ? { subjects: subjectSpec } : {}),
       solution: solutionInSandbox,
       limits: { outputChars: 20_000, wallSeconds: Math.floor(this.options.timeoutMs / 1000), memoryMb: 1024, cpuSeconds: 30 },
     };
