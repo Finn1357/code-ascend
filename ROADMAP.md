@@ -1,6 +1,6 @@
 # CODE//ASCEND — Roadmap & honest status
 
-Last updated: 2026-11-29 · Version 0.5.0
+Last updated: 2026-11-29 · Version 0.6.0
 
 Legend: ✅ done and verified · 🟡 implemented, partially verified · ⏳ planned · ❌ not started
 
@@ -37,7 +37,7 @@ Legend: ✅ done and verified · 🟡 implemented, partially verified · ⏳ pla
 - **No ESLint** yet; `tsc` strict mode is the static gate.
 - Ranks above *Architect* need a lot of content; *Cyber Overlord* (bosses in two languages) became reachable with the JavaScript boss in 0.2.0.
 
-## Phase 2 — Expansion — 🟡 in progress (milestones 2.1–2.4 done)
+## Phase 2 — Expansion — 🟡 in progress (milestones 2.1–2.5 done, 2.6 open)
 
 | Milestone | Scope | Status |
 |---|---|---|
@@ -45,8 +45,13 @@ Legend: ✅ done and verified · 🟡 implemented, partially verified · ⏳ pla
 | **2.2 TypeScript** (v0.3.0) | Strict type check in the host as a required quality result, position-preserving type erasure (ts-blank-space) on the Node harness, lazily loaded compiler bundle, editor parity via per-mission `tsconfig.json`; TypeScript course *Type Grid* (3 modules, 4 lessons, 10 missions incl. boss) | ✅ 329 Vitest tests (191 real-execution content checks across three packs), 7 VS Code integration tests incl. a TypeScript mission, VSIX built ([ADR 0008](docs/adr/0008-typescript-missions.md)) |
 | **2.3 Modes** (v0.4.0) | Modes page; trials **Speed Run** and **Nightmare** on solved missions; new mission types **Code Review**, **Debugging Detective** and **Test Writing** (mutation testing in both harnesses); **Legacy Code** as a collection of the refactor missions; *Field Ops* module with 7 missions across the three courses on new leaf skill nodes | ✅ 365 Vitest tests (incl. proof tests for every review finding, real detective evidence and real mutants), 8 VS Code integration tests incl. a test-writing mission and a Speed Run, VSIX built ([ADR 0009](docs/adr/0009-modes-and-new-mission-types.md)). **Broken System** moved to 2.6 (needs multi-file projects) |
 | **2.4 Weekly & specialisation** (v0.5.0) | **Weekly Ops** (three optional objectives per ISO week, derived from real activity, XP once per objective and week, no streak) and **specialisations** (focus areas per course in the skill tree, ★ markers, focus recommendation, *Specialist* achievement) | ✅ 376 Vitest tests, 8 VS Code integration tests (incl. Weekly Ops settled by the host after a real onboarding), VSIX built ([ADR 0010](docs/adr/0010-weekly-ops-and-specializations.md)). **More skill trees** are content work and move to Phase 4 (technology paths) |
-| 2.5 Practice & stats | Review sessions mixing code challenges; time on task and per-skill history | ⏳ |
+| **2.5 Practice & stats** (v0.6.0) | Memory Sync with code-reading items (predict the output of verified lesson examples, max. 2 per session); statistics page with estimated active time, solved per week, accuracy rates, breakdowns by course and type, per-skill competence history | ✅ 387 Vitest tests (incl. active-time estimate, level-up history, insights, predict review items, shared-default regression), 8 VS Code integration tests, VSIX built. Re-solving whole code missions inside a review session stays with the trials (Speed Run) instead of the review flow |
 | 2.6 Projects & tooling | Guided / semi-guided / independent project tiers, multi-file projects, a JavaScript capstone project, **Broken System** mode, configurable mission folder, ESLint + design-token lint | ⏳ |
+
+### Known limitations (2.5)
+
+- Active time is an estimate from the gaps between actions (≤ 5 min). Reading or thinking without any action is not counted.
+- Review sessions contain retrieval questions and code-reading items; writing code is practised through Speed Run / Nightmare trials, not inside Memory Sync.
 
 ### Known limitations (2.4)
 

@@ -1,8 +1,8 @@
 /**
  * In-memory index over loaded packs. Pure.
  */
-import type { LanguageId } from './languages';
-import type { Challenge, ContentItem, Lesson, ResolvedModule, ResolvedPack, SkillNodeDef } from './schema';
+import { languageForFence, type LanguageId } from './languages';
+import type { Challenge, ContentItem, Lesson, LessonBlock, ResolvedModule, ResolvedPack, SkillNodeDef } from './schema';
 import type { ContentIssue } from './packLoader';
 
 export class ContentRegistry {
@@ -107,8 +107,25 @@ export class ContentRegistry {
       if (!item.skills.includes(skillId)) continue;
       if (item.kind === 'lesson') {
         for (const block of item.blocks) {
+          if (block.type === 'code' && isPredictable(block)) {
+            out.push({
+              kind: 'predict',
+              id: `${item.id}#${block.id}`,
+              skillId,
+              sourceId: item.id,
+              sourceTitle: item.title,
+              prompt: 'What does this code print?',
+              code: block.code,
+              language: languageForFence(block.language) ?? item.language,
+              options: [],
+              answer: [],
+              expected: block.expectedOutput ?? '',
+              explanation: `That is the real output — verified by running the code. If it surprised you, revisit the lesson "${item.title}".`,
+            });
+          }
           if (block.type === 'check') {
             out.push({
+              kind: 'choice',
               id: `${item.id}#${block.id}`,
               skillId,
               sourceId: item.id,
@@ -123,6 +140,7 @@ export class ContentRegistry {
       } else if (item.type === 'quiz') {
         for (const q of item.questions) {
           out.push({
+            kind: 'choice',
             id: `${item.id}#${q.id}`,
             skillId,
             sourceId: item.id,
@@ -141,13 +159,35 @@ export class ContentRegistry {
 }
 
 export interface ReviewQuestion {
+  /** choice: pick options · predict: type the exact output of `code` */
+  kind: 'choice' | 'predict';
   id: string;
   skillId: string;
   sourceId: string;
   sourceTitle: string;
   prompt: string;
   code?: string;
+  language?: LanguageId;
   options: string[];
   answer: number[];
+  /** predict: the verified output */
+  expected?: string;
   explanation: string;
+}
+
+const READS_INPUT = /\binput\s*\(|readFileSync\(\s*0|\bprompt\s*\(/;
+
+/**
+ * Lesson examples usable as "what does this print?" reviews: runnable, with a verified output block
+ * (content tests run every one of them), short enough to trace mentally and without input.
+ */
+export function isPredictable(block: Extract<LessonBlock, { type: 'code' }>): boolean {
+  const output = block.expectedOutput?.replace(/\s+$/, '') ?? '';
+  return (
+    block.runnable &&
+    output.length > 0 &&
+    block.code.split('\n').length <= 14 &&
+    output.split('\n').length <= 8 &&
+    !READS_INPUT.test(block.code)
+  );
 }

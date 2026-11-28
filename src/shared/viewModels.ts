@@ -4,6 +4,7 @@
  */
 import type { LanguageId } from '../core/content/languages';
 import type { ModeId, ModeKind } from '../core/modes/modes';
+import type { InsightsData } from '../core/stats/insights';
 import type { TrialMode } from '../core/storage/constants';
 import type { Preferences, Profile } from '../core/storage/saveData';
 
@@ -210,6 +211,8 @@ export interface ModeView {
   xp?: number;
 }
 
+export type InsightsView = InsightsData;
+
 export interface WeeklyView {
   week: string;
   /** start of next week (ISO) */
@@ -270,6 +273,8 @@ export interface AppState {
   activeTrial: ActiveTrialView | null;
   /** optional weekly objectives (no streaks, nothing is lost when skipped) */
   weekly: WeeklyView | null;
+  /** statistics page (milestone 2.5) */
+  insights: InsightsView;
   path: {
     packId: string;
     language: LanguageId;
@@ -447,6 +452,9 @@ export interface ChallengeView {
 }
 
 export interface ReviewQuestionView {
+  kind: 'choice' | 'predict';
+  /** predict items: language of `code` */
+  language?: LanguageId;
   id: string;
   skillId: string;
   skillTitle: string;

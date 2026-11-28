@@ -81,7 +81,7 @@ describe('specialisations', () => {
     const game = freshGame();
     expect(availableAchievements(registry).map((a) => a.id)).toContain('specialist');
     for (const node of ['ts.narrowing', 'ts.null-safety', 'ts.code-reading']) {
-      game.snapshot.competence[node] = { level: COMPETENCE.independent, evidence: [], box: -1, reviewsPassed: 0 };
+      game.snapshot.competence[node] = { level: COMPETENCE.independent, evidence: [], box: -1, reviewsPassed: 0, levelUps: [] };
     }
     game.chooseSpecialization('typescript-core', 'type-guardian'); // any transaction evaluates achievements
     expect(game.snapshot.achievements['specialist']).toBeDefined();

@@ -17,6 +17,7 @@ import { XP, baseXpFor, grant, levelInfo, nightmareXpFor, rankFor, soloBonusFor,
 import { computeNodeStates } from '../skilltree/engine';
 import type { ActiveTrial, ChallengeProgress, SaveData, TrialMode } from '../storage/saveData';
 import { isThemeUnlocked, newlyUnlockedMilestoneThemes, themeDef } from '../themes/themes';
+import { recordActiveTime } from '../stats/insights';
 import { dateKey, daysBetween } from '../util/time';
 import type { OnboardingInput, PreferencesPatch } from '../../shared/protocol';
 import type { AchievementView, ReviewFeedbackView, RewardSummary, TrialResultView } from '../../shared/viewModels';
@@ -43,6 +44,12 @@ function sameAnswer(a: number[], b: number[]): boolean {
   const sa = [...new Set(a)].sort();
   const sb = [...new Set(b)].sort();
   return sa.length === sb.length && sa.every((v, i) => v === sb[i]);
+}
+
+/** Grades one Memory Sync answer: option indices for choice items, the typed output for predict items. */
+export function gradeReviewAnswer(q: { kind: 'choice' | 'predict'; answer: number[]; expected?: string }, answer: number[], text?: string): boolean {
+  if (q.kind === 'predict') return normalizeOutput(text ?? '') === normalizeOutput(q.expected ?? '') && (q.expected ?? '').trim().length > 0;
+  return sameAnswer(answer, q.answer);
 }
 
 export function normalizeOutput(text: string): string {
@@ -131,6 +138,7 @@ export class GameService {
     }
     draft.activity.firstSeenAt ??= now.toISOString();
     draft.activity.lastActiveAt = now.toISOString();
+    recordActiveTime(draft, now);
     const today = dateKey(now);
     if (!draft.activity.days.includes(today)) {
       draft.activity.days.push(today);

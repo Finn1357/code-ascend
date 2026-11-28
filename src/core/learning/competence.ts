@@ -17,7 +17,7 @@ export interface CompetenceChange {
 }
 
 export function emptyCompetence(): SkillCompetence {
-  return { level: 0, evidence: [], box: -1, reviewsPassed: 0 };
+  return { level: 0, evidence: [], box: -1, reviewsPassed: 0, levelUps: [] };
 }
 
 export function recordEvidence(
@@ -31,6 +31,9 @@ export function recordEvidence(
   const before = current.level;
   current.evidence.push({ level, source, at: now.toISOString() });
   if (current.evidence.length > MAX_EVIDENCE) current.evidence.splice(0, current.evidence.length - MAX_EVIDENCE);
+  if (level > current.level) {
+    for (let l = current.level + 1; l <= level; l++) current.levelUps.push({ level: l, at: now.toISOString() });
+  }
   current.level = Math.max(current.level, level);
   if (current.level >= COMPETENCE.understood && current.box < 0) {
     current.box = 0;

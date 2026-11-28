@@ -122,6 +122,8 @@ export const SkillCompetenceSchema = z.object({
   box: z.number().int().min(-1).default(-1),
   nextReviewAt: z.string().optional(),
   reviewsPassed: z.number().int().nonnegative().default(0),
+  /** when each competence level was first reached (milestone 2.5; older saves derive it from `evidence`) */
+  levelUps: z.array(z.object({ level: z.number().int().min(1).max(5), at: z.string() })).default([]),
 });
 export type SkillCompetence = z.infer<typeof SkillCompetenceSchema>;
 
@@ -177,8 +179,11 @@ export const SaveDataSchema = z.object({
       previousActiveAt: z.string().optional(),
       days: z.array(z.string()).default([]),
       comebackAt: z.string().optional(),
+      /** estimated active time per local day: gaps between actions up to ACTIVE_GAP_MS count */
+      activeSeconds: z.record(z.string(), z.number().nonnegative()).default({}),
+      lastEventAt: z.string().optional(),
     })
-    .default({ days: [] }),
+    .default({ days: [], activeSeconds: {} }),
   portfolio: z
     .array(
       z.object({
@@ -204,8 +209,12 @@ export const SaveDataSchema = z.object({
 });
 export type SaveData = z.infer<typeof SaveDataSchema>;
 
+/**
+ * zod reuses the same object for every `.default(...)` value, so parsed saves would share nested
+ * defaults (activity, stats, preferences …). Every save handed out is therefore a deep copy.
+ */
 export function createEmptySave(): SaveData {
-  return SaveDataSchema.parse({ schemaVersion: SAVE_VERSION });
+  return structuredClone(SaveDataSchema.parse({ schemaVersion: SAVE_VERSION }));
 }
 
 export class SaveVersionError extends Error {}
@@ -235,5 +244,5 @@ export function migrateSave(raw: unknown): SaveData {
     data = step(data);
     version++;
   }
-  return SaveDataSchema.parse(data);
+  return structuredClone(SaveDataSchema.parse(data));
 }

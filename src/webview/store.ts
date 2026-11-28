@@ -32,7 +32,7 @@ export interface UiState {
   testResults: Record<string, TestRunView>;
   runOutputs: Record<string, RunOutputView>;
   answers: Record<string, AnswerResult>;
-  review: { questions: ReviewQuestionView[]; results: Record<string, { correct: boolean; explanation: string; answer: number[] }> } | null;
+  review: { questions: ReviewQuestionView[]; results: Record<string, { correct: boolean; explanation: string; answer: number[]; expected?: string }> } | null;
   rewards: RewardSummary[];
   nexus: { line: string; mood: string; at: number } | null;
   toasts: { id: number; level: 'info' | 'warning' | 'error' | 'success'; message: string }[];
@@ -150,7 +150,15 @@ export function handleHostMessage(message: HostMessage): void {
           ? {
               review: {
                 ...s.review,
-                results: { ...s.review.results, [message.questionId]: { correct: message.correct, explanation: message.explanation, answer: message.answer } },
+                results: {
+                  ...s.review.results,
+                  [message.questionId]: {
+                    correct: message.correct,
+                    explanation: message.explanation,
+                    answer: message.answer,
+                    ...(message.expected !== undefined ? { expected: message.expected } : {}),
+                  },
+                },
               },
             }
           : {},

@@ -8,6 +8,8 @@ import { addDays, hashString } from '../util/time';
 
 export const INTERVAL_DAYS = [1, 3, 7, 16, 35] as const;
 export const MAX_SESSION_QUESTIONS = 5;
+/** "What does this print?" items per session — code reading mixed into retrieval practice (milestone 2.5). */
+export const MAX_PREDICT_QUESTIONS = 2;
 
 export function isDue(c: SkillCompetence, now: Date): boolean {
   return c.box >= 0 && !!c.nextReviewAt && new Date(c.nextReviewAt).getTime() <= now.getTime();
@@ -43,7 +45,8 @@ export function buildReviewSession(data: SaveData, registry: ContentRegistry, no
   for (let round = 0; round < 3 && picked.length < MAX_SESSION_QUESTIONS; round++) {
     for (const skillId of skills) {
       if (picked.length >= MAX_SESSION_QUESTIONS) break;
-      const pool = registry.reviewQuestions(skillId).filter((q) => !used.has(q.id));
+      const predictsFull = picked.filter((q) => q.kind === 'predict').length >= MAX_PREDICT_QUESTIONS;
+      const pool = registry.reviewQuestions(skillId).filter((q) => !used.has(q.id) && !(predictsFull && q.kind === 'predict'));
       if (pool.length === 0) continue;
       const c = data.competence[skillId];
       const offset = hashString(`${skillId}:${c?.reviewsPassed ?? 0}:${c?.box ?? 0}:${round}`) % pool.length;

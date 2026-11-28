@@ -79,6 +79,8 @@ The rank is the highest one whose level **and** gate are met; the UI shows exact
 - Recommendations use competence, not XP: e.g. skills stuck at *Assisted* get recap suggestions.
 
 ### 4.1 Spaced repetition — Memory Sync
+
+Since 0.6.0 a session (max. 5 items) mixes retrieval questions with up to two **code-reading items** ("What does this code print?") built from lesson examples whose output is verified by the content tests. A wrong answer never lowers competence; it only schedules the skill sooner.
 - Skills enter the schedule at *Understood*. Leitner boxes with intervals **1, 3, 7, 16, 35 days**.
 - A session draws up to 5 retrieval questions (lesson checks + quiz questions) from due skills.
 - Correct → next box. Wrong → box 0 (due tomorrow). Never reduces competence or XP.

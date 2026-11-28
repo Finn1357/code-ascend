@@ -12,6 +12,7 @@ import { COMPETENCE, competenceSummary } from '../learning/competence';
 import { isComebackActive, nextPathItem, recommend } from '../learning/recommendations';
 import { dueSkills, nextDueAt } from '../learning/spacedRepetition';
 import { weeklyStatus } from '../learning/weekly';
+import { buildInsights } from '../stats/insights';
 import { MODE_IDS, MODE_KIND, collectionChallenges, isTrialCandidate, trialBlocker } from '../modes/modes';
 import { baseXpFor, hasGrant, levelInfo, nightmareXpFor, rankFor, skillPoints, totalXp, XP } from '../progression/progression';
 import { computeNodeStates, isItemDone, isItemSkipped, itemStatus, moduleKey, type NodeStatus } from '../skilltree/engine';
@@ -386,6 +387,7 @@ export function buildAppState({ registry, data, now, runtimes, trusted, version 
     modes: buildModes(registry, data, nodes),
     activeTrial: buildActiveTrial(registry, data),
     weekly: data.profile ? weeklyStatus(registry, data, now) : null,
+    insights: buildInsights(registry, data, now),
     path: {
       packId: pathPack?.manifest.id ?? '',
       language: pathLanguage,
@@ -547,6 +549,8 @@ export function buildChallengeView(
 
 export function toReviewQuestionView(registry: ContentRegistry, q: ReviewQuestion): ReviewQuestionView {
   return {
+    kind: q.kind,
+    ...(q.language ? { language: q.language } : {}),
     id: q.id,
     skillId: q.skillId,
     skillTitle: registry.skillNode(q.skillId)?.title ?? q.skillId,

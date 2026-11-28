@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.6.0 — Phase 2, milestone 2.5 "Practice & stats" (2026-11-29)
+
+- **Memory Sync reads code**: besides multiple choice, sessions now include up to two "What does this code print?" items taken from the lesson examples — every one of them has a verified output (the content tests run all lesson code). Graded with the same normalisation as predict-the-output missions.
+- **Statistics page** (Command Center → Statistics → *Details*): estimated active time per day (last 14 days), missions solved per week (last 8 weeks), solo rate, first-try rate, test runs per solved code mission, progress by course and by mission type, and a **per-skill history** showing when each competence level was reached. Charts are keyboard-accessible (focus + arrow keys show the same tooltip as hover) and have a table view.
+- **Active time is an honest estimate**: the gap between two actions counts when it is at most 5 minutes; longer pauses count as zero (under-counting, never inflating). Labelled as an estimate everywhere.
+- Competence level-ups are now recorded with their date; older saves derive the history from existing evidence.
+- Fix: new or loaded save states no longer share nested default objects (zod reuses default values); every save is a deep copy now. Found by a new test.
+
 ## 0.5.0 — Phase 2, milestone 2.4 "Weekly & specialisation" (2026-11-29)
 
 - **Weekly Ops** in the Command Center: three optional objectives per calendar week (e.g. solve 3 missions, solve one solo, finish a Memory Sync, solve a Field Ops mission, finish a trial). Only objectives you can actually do are picked; progress comes from what you did anyway. 25 XP per objective and 50 XP for all of them, once per week — and no weekly streak: skipping a week costs nothing.

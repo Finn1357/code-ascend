@@ -1,7 +1,7 @@
 /** Memory Sync — spaced retrieval practice. */
 import { useEffect, useState } from 'react';
 import { send } from '../bridge';
-import { Button, Card, CodeBlock, Empty, ProgressBar } from '../design/components';
+import { Button, Card, CodeBlock, Empty, OutputBlock, ProgressBar } from '../design/components';
 import { useT } from '../i18n';
 import { Markdown } from '../markdown';
 import { navigate, setState, useStore } from '../store';
@@ -14,6 +14,7 @@ export function Review() {
   const [started, setStarted] = useState(false);
   const [index, setIndex] = useState(0);
   const [selected, setSelected] = useState<number[]>([]);
+  const [text, setText] = useState('');
   const [finished, setFinished] = useState(false);
 
   useEffect(() => {
@@ -72,18 +73,42 @@ export function Review() {
           <div style={{ fontWeight: 650, marginTop: 'var(--ca-s-4)' }}>
             <Markdown text={q.prompt} />
           </div>
-          {q.code ? <CodeBlock code={q.code} /> : null}
-          {q.multi ? <div className="ca-muted" style={{ fontSize: 'var(--ca-fs-sm)' }}>{t('lesson.multi')}</div> : null}
-          <OptionList
-            name={q.prompt}
-            options={q.options}
-            multi={q.multi}
-            selected={selected}
-            disabled={!!result}
-            onToggle={(i) => setSelected((s) => (q.multi ? (s.includes(i) ? s.filter((x) => x !== i) : [...s, i]) : [i]))}
-            {...(result ? { correct: result.answer } : {})}
-            wrong={result && !result.correct ? selected.filter((i) => !result.answer.includes(i)) : []}
-          />
+          {q.code ? <CodeBlock code={q.code} {...(q.language ? { language: q.language } : {})} lineNumbers={q.kind === 'predict'} /> : null}
+          {q.kind === 'predict' ? (
+            <div className="ca-stack" style={{ marginTop: 'var(--ca-s-3)' }}>
+              <label className="ca-label" htmlFor={`predict-${q.id}`} style={{ margin: 0 }}>
+                {t('review.predict.label')}
+              </label>
+              <textarea
+                id={`predict-${q.id}`}
+                className="ca-textarea"
+                rows={4}
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                disabled={!!result}
+                spellCheck={false}
+              />
+              {result?.expected !== undefined ? (
+                <div className="ca-terminal">
+                  <OutputBlock label={t('review.predict.actual')} text={result.expected} tone={result.correct ? 'accent' : undefined} />
+                </div>
+              ) : null}
+            </div>
+          ) : (
+            <>
+              {q.multi ? <div className="ca-muted" style={{ fontSize: 'var(--ca-fs-sm)' }}>{t('lesson.multi')}</div> : null}
+              <OptionList
+                name={q.prompt}
+                options={q.options}
+                multi={q.multi}
+                selected={selected}
+                disabled={!!result}
+                onToggle={(i) => setSelected((s) => (q.multi ? (s.includes(i) ? s.filter((x) => x !== i) : [...s, i]) : [i]))}
+                {...(result ? { correct: result.answer } : {})}
+                wrong={result && !result.correct ? selected.filter((i) => !result.answer.includes(i)) : []}
+              />
+            </>
+          )}
           {result ? (
             <div className={`ca-feedback ${result.correct ? '' : 'ca-feedback--wrong'}`} role="status">
               <strong>{result.correct ? t('lesson.correct') : t('lesson.wrong')}</strong>
@@ -92,7 +117,11 @@ export function Review() {
           ) : null}
           <div className="ca-row" style={{ marginTop: 'var(--ca-s-4)', justifyContent: 'flex-end' }}>
             {!result ? (
-              <Button variant="primary" disabled={!selected.length} onClick={() => send({ type: 'review.answer', questionId: q.id, answer: selected })}>
+              <Button
+                variant="primary"
+                disabled={q.kind === 'predict' ? !text.trim() : !selected.length}
+                onClick={() => send({ type: 'review.answer', questionId: q.id, answer: selected, ...(q.kind === 'predict' ? { text } : {}) })}
+              >
                 {t('review.submit')}
               </Button>
             ) : index + 1 < questions.length ? (
@@ -102,6 +131,7 @@ export function Review() {
                 onClick={() => {
                   setIndex((i) => i + 1);
                   setSelected([]);
+                  setText('');
                 }}
               >
                 {t('review.next')}

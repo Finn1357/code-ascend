@@ -69,6 +69,7 @@ The host is the **single source of truth**. The webview is a projection of `AppS
 | Recommendation Engine | `src/core/learning/recommendations.ts` | Next objective + reasons, adaptive alternatives (incl. specialisation focus), daily challenge |
 | Weekly Ops | `src/core/learning/weekly.ts` | ISO weeks, deterministic objective picks, progress derived from timestamps, settlement via `GameService.settleWeekly()` ([ADR 0010](docs/adr/0010-weekly-ops-and-specializations.md)) |
 | Specialisations | `src/core/skilltree/specializations.ts` | Focus areas per skill tree: progress by competence, next focus item |
+| Statistics | `src/core/stats/insights.ts` | Active-time estimate (gap rule, recorded in every transaction), level-up history, derived insights for the statistics page |
 | Achievement Engine | `src/core/achievements` | Declarative rules evaluated after every state change; filters unachievable ones |
 | AI Provider System | *Phase 3* — interface sketched in §8 | Optional providers (Anthropic, OpenAI, Ollama, compatible) |
 | Profile System | `src/core/profile` | Profile + preferences model, personalised path generation |

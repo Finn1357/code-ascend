@@ -351,7 +351,9 @@ export function CommandCenter({ app }: { app: AppState }) {
 
         {/* Stats */}
         <Card className="ca-col-8">
-          <SectionTitle>{t('home.stats')}</SectionTitle>
+          <SectionTitle extra={<button className="ca-btn ca-btn--ghost ca-btn--sm" onClick={() => navigate('stats')}>{t('home.stats.open')}</button>}>
+            {t('home.stats')}
+          </SectionTitle>
           <div className="ca-stat-grid">
             <Stat value={`${stats.challengesSolved}/${stats.challengesTotal}`} label={t('stat.solved')} />
             <Stat value={`${stats.lessonsCompleted}/${stats.lessonsTotal}`} label={t('stat.lessons')} />

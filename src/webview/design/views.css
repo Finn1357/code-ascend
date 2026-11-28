@@ -1343,3 +1343,181 @@
 .ca-node[data-focus='true'] .ca-node__label {
   fill: var(--ca-accent-2);
 }
+
+/* ---------------------------------------------------------------- statistics (2.5) */
+
+.ca-chart {
+  margin: 0;
+}
+.ca-chart__frame {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--ca-s-2);
+}
+.ca-chart__scale {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  font-family: var(--ca-font-mono);
+  font-size: var(--ca-fs-xs);
+  color: var(--ca-text-faint);
+  text-align: right;
+}
+.ca-chart__plot {
+  position: relative;
+  border-bottom: 1px solid var(--ca-border-strong);
+}
+.ca-chart__gridline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px dashed var(--ca-border);
+}
+.ca-chart__bars {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: stretch;
+}
+.ca-chart__slot {
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 1px;
+  cursor: default;
+  outline: none;
+}
+.ca-chart__slot:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--ca-accent-3);
+}
+.ca-chart__bar {
+  display: block;
+  width: min(24px, 70%);
+  min-height: 0;
+  background: var(--ca-accent);
+  border-radius: 4px 4px 0 0;
+  transition: filter var(--ca-dur-fast, 120ms) ease;
+}
+.ca-chart__slot[data-active='true'] .ca-chart__bar {
+  filter: brightness(1.25);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ca-accent) 40%, transparent);
+}
+.ca-chart__tooltip {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--ca-s-2) var(--ca-s-3);
+  border: 1px solid var(--ca-border-strong);
+  background: var(--ca-surface-2);
+  color: var(--ca-text);
+  font-size: var(--ca-fs-xs);
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 2;
+}
+.ca-chart__tooltip strong {
+  font-size: var(--ca-fs-md);
+}
+.ca-chart__tooltip span {
+  color: var(--ca-text-muted);
+}
+.ca-chart__axis {
+  display: flex;
+  margin-left: calc(3ch + var(--ca-s-2));
+  font-family: var(--ca-font-mono);
+  font-size: var(--ca-fs-xs);
+  color: var(--ca-text-faint);
+}
+.ca-chart__axis span {
+  flex: 1;
+  text-align: center;
+}
+.ca-chart__toggle {
+  margin-top: var(--ca-s-2);
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: var(--ca-accent-3);
+  font: inherit;
+  font-size: var(--ca-fs-xs);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.ca-chart__table,
+.ca-data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--ca-fs-sm);
+}
+.ca-chart__table {
+  margin-top: var(--ca-s-2);
+}
+.ca-chart__table th,
+.ca-chart__table td,
+.ca-data-table th,
+.ca-data-table td {
+  padding: 6px var(--ca-s-2);
+  border-bottom: 1px solid var(--ca-border);
+  text-align: left;
+  font-weight: 400;
+}
+.ca-data-table thead th,
+.ca-chart__table thead th {
+  font-family: var(--ca-font-mono);
+  font-size: var(--ca-fs-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ca-text-muted);
+}
+.ca-chart__table td,
+.ca-data-table td {
+  font-family: var(--ca-font-mono);
+  text-align: right;
+}
+.ca-skill-history {
+  display: flex;
+  flex-direction: column;
+}
+.ca-skill-history__row {
+  display: grid;
+  grid-template-columns: minmax(140px, 0.8fr) minmax(0, 2fr) auto;
+  gap: var(--ca-s-3);
+  align-items: center;
+  padding: var(--ca-s-2) 0;
+  border-bottom: 1px solid var(--ca-border);
+}
+.ca-skill-history__name {
+  display: flex;
+  flex-direction: column;
+}
+.ca-skill-history__steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ca-s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ca-skill-history__steps li {
+  display: flex;
+  flex-direction: column;
+  padding: 2px var(--ca-s-2);
+  border-left: 2px solid var(--ca-border-strong);
+  font-size: var(--ca-fs-xs);
+}
+.ca-skill-history__steps li[data-level='4'],
+.ca-skill-history__steps li[data-level='5'] {
+  border-left-color: var(--ca-accent);
+}
+.ca-skill-history__level {
+  font-weight: 650;
+}
+@media (max-width: 720px) {
+  .ca-skill-history__row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

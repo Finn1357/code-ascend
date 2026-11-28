@@ -108,7 +108,7 @@ export const ClientMessageSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('trial.start'), mode: z.enum(TRIAL_MODES), challengeId: id }),
   z.object({ type: z.literal('trial.abandon') }),
   z.object({ type: z.literal('review.start') }),
-  z.object({ type: z.literal('review.answer'), questionId: id, answer: answerIndices }),
+  z.object({ type: z.literal('review.answer'), questionId: id, answer: answerIndices, text: z.string().max(5000).optional() }),
   z.object({ type: z.literal('review.finish') }),
   z.object({ type: z.literal('module.skip'), packId: id, moduleId: id, skip: z.boolean() }),
   z.object({ type: z.literal('path.select'), packId: id }),
@@ -155,7 +155,7 @@ export type HostMessage =
       explanation?: string;
     }
   | { type: 'review.session'; questions: ReviewQuestionView[] }
-  | { type: 'review.result'; questionId: string; correct: boolean; explanation: string; answer: number[] }
+  | { type: 'review.result'; questionId: string; correct: boolean; explanation: string; answer: number[]; expected?: string }
   | { type: 'reward'; reward: RewardSummary }
   | { type: 'nexus'; line: string; mood: 'neutral' | 'success' | 'fail' | 'info' }
   | { type: 'toast'; level: 'info' | 'warning' | 'error' | 'success'; message: string }

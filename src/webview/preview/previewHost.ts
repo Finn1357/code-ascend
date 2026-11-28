@@ -8,7 +8,7 @@ import type { ClientMessage, HostMessage } from '../../shared/protocol';
 import { loadPack, type FsLike } from '../../core/content/packLoader';
 import { ContentRegistry, type ReviewQuestion } from '../../core/content/registry';
 import { isCodeChallenge } from '../../core/content/schema';
-import { GameService } from '../../core/game/gameService';
+import { GameService, gradeReviewAnswer } from '../../core/game/gameService';
 import { buildReviewSession } from '../../core/learning/spacedRepetition';
 import { buildAppState, buildChallengeView, buildLessonView, toReviewQuestionView } from '../../core/state/views';
 import { createEmptySave } from '../../core/storage/saveData';
@@ -83,6 +83,10 @@ export async function createPreviewBridge(): Promise<Bridge> {
     for (const c of picks.slice(0, n)) {
       game.snapshot.challenges[c.id] = { runs: 1, failedRunsBeforeSolve: 0, hintsUsed: 0, revealed: false, solvedAt: new Date().toISOString(), solo: true, bestPassed: 0, totalTests: 0, stagesCleared: [], bonuses: [], answerAttempts: 0 };
     }
+  }
+  // Visual-QA fixture only: `&due=1` makes every learned skill due for Memory Sync.
+  if (params.get('due')) {
+    for (const c of Object.values(game.snapshot.competence)) if (c.box >= 0) c.nextReviewAt = new Date(Date.now() - 60_000).toISOString();
   }
   if (game.profileReady) game.settleWeekly();
   if (params.get('theme')) game.snapshot.preferences.theme = params.get('theme')!;
@@ -164,9 +168,9 @@ export async function createPreviewBridge(): Promise<Bridge> {
         case 'review.answer': {
           const q = review.find((x) => x.id === msg.questionId);
           if (!q) return;
-          const correct = [...msg.answer].sort().join() === [...q.answer].sort().join();
+          const correct = gradeReviewAnswer(q, msg.answer, msg.text);
           results.push({ skillId: q.skillId, correct });
-          emit({ type: 'review.result', questionId: q.id, correct, explanation: q.explanation, answer: q.answer });
+          emit({ type: 'review.result', questionId: q.id, correct, explanation: q.explanation, answer: q.answer, ...(q.kind === 'predict' ? { expected: q.expected ?? '' } : {}) });
           return;
         }
         case 'review.finish':

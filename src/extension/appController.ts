@@ -13,7 +13,7 @@ import { ContentRegistry, type ReviewQuestion } from '../core/content/registry';
 import { isCodeChallenge, type CodeChallenge } from '../core/content/schema';
 import { mutationInputFor } from '../core/execution/harnessExecutor';
 import type { ExecutionOutcome } from '../core/execution/harnessTypes';
-import { GameError, GameService, normalizeOutput, type Transaction } from '../core/game/gameService';
+import { GameError, GameService, gradeReviewAnswer, normalizeOutput, type Transaction } from '../core/game/gameService';
 import { isComebackActive } from '../core/learning/recommendations';
 import { buildReviewSession } from '../core/learning/spacedRepetition';
 import { nexusLine, type NexusEvent } from '../core/nexus/nexus';
@@ -378,9 +378,16 @@ export class AppController implements vscode.Disposable {
       case 'review.answer': {
         const q = this.review?.questions.find((x) => x.id === msg.questionId);
         if (!q || !this.review) throw new GameError('This review session has expired. Start a new one.');
-        const correct = sameAnswer(msg.answer, q.answer);
+        const correct = gradeReviewAnswer(q, msg.answer, msg.text);
         if (!this.review.results.has(q.id)) this.review.results.set(q.id, { skillId: q.skillId, correct });
-        from.post({ type: 'review.result', questionId: q.id, correct, explanation: q.explanation, answer: q.answer });
+        from.post({
+          type: 'review.result',
+          questionId: q.id,
+          correct,
+          explanation: q.explanation,
+          answer: q.answer,
+          ...(q.kind === 'predict' ? { expected: q.expected ?? '' } : {}),
+        });
         return;
       }
       case 'review.finish': {

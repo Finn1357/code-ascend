@@ -12,6 +12,7 @@ import { ChallengeView } from './views/ChallengeView';
 import { CommandCenter } from './views/CommandCenter';
 import { LessonView } from './views/LessonView';
 import { Modes } from './views/Modes';
+import { Stats } from './views/Stats';
 import { Onboarding } from './views/Onboarding';
 import { NexusBubble, RewardOverlay, Toasts } from './views/Overlays';
 import { PathView } from './views/PathView';
@@ -141,6 +142,9 @@ export function App({ mode }: { mode: 'panel' | 'sidebar' }) {
     case 'modes':
       view = <Modes app={app} />;
       break;
+    case 'stats':
+      view = <Stats app={app} />;
+      break;
     case 'profile':
       view = <Profile app={app} />;
       break;
@@ -153,7 +157,7 @@ export function App({ mode }: { mode: 'panel' | 'sidebar' }) {
     default:
       view = <CommandCenter app={app} />;
   }
-  const activeNav = section === 'lesson' || section === 'challenge' ? 'path' : section === 'review' || section === 'sandbox' ? 'home' : section;
+  const activeNav = section === 'lesson' || section === 'challenge' ? 'path' : section === 'review' || section === 'sandbox' || section === 'stats' ? 'home' : section;
 
   return (
     <div className="ca-app">
