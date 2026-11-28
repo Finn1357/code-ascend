@@ -1,0 +1,20 @@
+{
+  "id": "narrow-trace",
+  "type": "predict-output",
+  "title": "Narrow Trace",
+  "difficulty": 2,
+  "minutes": 4,
+  "skills": ["ts.narrowing"],
+  "objective": "Follow typeof narrowing through every branch for each input.",
+  "briefing": "`inspect` narrows its parameter step by step. Run each input through the branches in your head and type the exact output — one line per input.",
+  "story": "The intake filter sorts every packet by type. Predict its log before it prints it.",
+  "hints": [
+    "Check the branches in order: `null` first, then `number`, then `string`; whatever is left must be a boolean.",
+    "`21` is a number → `num:42`. `'grid'` has 4 characters. `''` is a string too — its length is 0.",
+    "Output: `num:42`, `str:4`, `no`, `null`, `str:0`."
+  ],
+  "explanation": "Each `if` removes possibilities: after the null check, `value` is `string | number | boolean`; after the number branch it is `string | boolean`; after the string branch only `boolean` remains, so `value ? 'yes' : 'no'` is fully typed. Note that the empty string is still a *string* — narrowing by `typeof` is about the type, not about truthiness.",
+  "snippet": "snippet.ts",
+  "expected": "num:42\nstr:4\nno\nnull\nstr:0\n",
+  "followUp": ["null-route"]
+}

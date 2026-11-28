@@ -1,0 +1,40 @@
+{
+  "id": "burst-detector",
+  "type": "algorithm",
+  "title": "Burst Detector",
+  "difficulty": 3,
+  "minutes": 12,
+  "skills": ["py.loops", "py.conditionals"],
+  "objective": "Track state across loop iterations to solve a problem in a single pass.",
+  "briefing": "A signal arrives as a string of pulse characters, e.g. `\"aaabbbbcc\"`. A **burst** is a run of the same character in a row.\n\nImplement `longest_burst(signal)` and return the length of the longest burst.\n\n- `longest_burst(\"aaabbbbcc\")` → `4`\n- `longest_burst(\"abc\")` → `1`\n- An empty signal has no bursts → `0`",
+  "story": "Something is flooding the uplink with repeated pulses. Find the longest burst so the filters know what they are dealing with.",
+  "examples": [
+    { "call": "longest_burst(\"aaabbbbcc\")", "result": "4" },
+    { "call": "longest_burst(\"zzzz\")", "result": "4" }
+  ],
+  "hints": [
+    "Walk through the string once. At each character, what do you need to remember from the previous step?",
+    "Keep three variables: the previous character, the length of the current burst, and the best length seen so far. If the pulse equals the previous one, the burst grows; otherwise it restarts at 1.",
+    "Start with `best = 0`, `current = 0`, `previous = \"\"`. In the loop: `current = current + 1 if pulse == previous else 1`, then update `best` if `current` is larger, and set `previous = pulse`."
+  ],
+  "explanation": "This is a classic single-pass algorithm: instead of comparing every position with every other (slow, nested loops), you carry a little state from one iteration to the next. Updating `best` inside the loop — not only when a burst ends — makes sure a burst at the very end of the string is counted too. The work grows linearly with the length of the signal.",
+  "starter": "starter.py",
+  "solution": "solution.py",
+  "bonus": [
+    {
+      "id": "single-pass",
+      "title": "Single pass — no nested loops (nesting depth ≤ 2)",
+      "xp": 30,
+      "rule": { "rule": "max-nesting", "max": 2 }
+    }
+  ],
+  "tests": [
+    { "id": "mixed", "name": "finds the longest burst", "kind": "call", "function": "longest_burst", "args": ["aaabbbbcc"], "expected": 4 },
+    { "id": "distinct", "name": "all different pulses", "kind": "call", "function": "longest_burst", "args": ["abc"], "expected": 1 },
+    { "id": "uniform", "name": "one long burst", "kind": "call", "function": "longest_burst", "args": ["zzzz"], "expected": 4 },
+    { "id": "empty", "name": "empty signal", "hidden": true, "kind": "call", "function": "longest_burst", "args": [""], "expected": 0, "hint": "No characters means no bursts at all." },
+    { "id": "at-end", "name": "longest burst at the very end", "hidden": true, "kind": "call", "function": "longest_burst", "args": ["aabbbaaaa"], "expected": 4, "hint": "Do you only update your best value when a burst ends? The last burst never 'ends'." },
+    { "id": "single", "name": "single pulse", "hidden": true, "kind": "call", "function": "longest_burst", "args": ["x"], "expected": 1, "hint": "One character is a burst of length 1." }
+  ],
+  "followUp": ["neon-buzz"]
+}

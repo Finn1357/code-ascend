@@ -1,0 +1,364 @@
+/**
+ * View models sent from the extension host to the webview.
+ * Plain data only. Hidden-test details and unrevealed solutions never appear here.
+ */
+import type { LanguageId } from '../core/content/languages';
+import type { Preferences, Profile } from '../core/storage/saveData';
+
+export type NodeState = 'locked' | 'available' | 'in-progress' | 'completed' | 'mastered';
+export type ItemStatus = 'locked' | 'available' | 'in-progress' | 'completed' | 'skipped';
+
+export interface ItemSummary {
+  id: string;
+  kind: 'lesson' | 'challenge';
+  type: string;
+  title: string;
+  minutes: number;
+  difficulty?: number;
+  skills: string[];
+  status: ItemStatus;
+  solo?: boolean;
+  moduleId: string;
+  xp?: number;
+}
+
+export interface ModuleView {
+  id: string;
+  packId: string;
+  title: string;
+  summary: string;
+  items: ItemSummary[];
+  done: number;
+  total: number;
+  skipped: boolean;
+  testedOut: boolean;
+  placement: string[];
+}
+
+export interface PackView {
+  id: string;
+  title: string;
+  description: string;
+  language: LanguageId;
+  /** the learner's path currently follows this pack */
+  active: boolean;
+  modules: ModuleView[];
+}
+
+export interface SkillNodeView {
+  id: string;
+  title: string;
+  description: string;
+  kind: 'skill' | 'boss' | 'project';
+  icon: string;
+  position: { x: number; y: number };
+  requires: string[];
+  state: NodeState;
+  competence: number;
+  mastered: boolean;
+  done: number;
+  total: number;
+  items: string[];
+  reviewsPassed: number;
+  nextReviewAt?: string;
+}
+
+export interface SkillTreeView {
+  id: string;
+  packId: string;
+  title: string;
+  nodes: SkillNodeView[];
+}
+
+export interface AchievementView {
+  id: string;
+  title: string;
+  description: string;
+  icon: string;
+  hidden: boolean;
+  unlockedAt?: string;
+}
+
+export interface ThemeView {
+  id: string;
+  title: string;
+  description: string;
+  unlocked: boolean;
+  cost?: number;
+  unlockText?: string;
+  swatch: string[];
+}
+
+export type RecommendationKind =
+  | 'resume'
+  | 'next'
+  | 'boss'
+  | 'project'
+  | 'review'
+  | 'comeback'
+  | 'stretch'
+  | 'recap'
+  | 'placement'
+  | 'complete';
+
+export interface RecommendationView {
+  kind: RecommendationKind;
+  itemId?: string;
+  title?: string;
+  itemType?: string;
+  minutes?: number;
+  difficulty?: number;
+  /** i18n key */
+  reason: string;
+  params?: Record<string, string | number>;
+}
+
+export interface RuntimeView {
+  /** set in AppState.runtime / AppState.runtimes */
+  language?: LanguageId;
+  title?: string;
+  status: 'unknown' | 'checking' | 'ready' | 'missing' | 'restricted' | 'error';
+  version?: string;
+  command?: string;
+  sandbox: 'process' | 'docker';
+  message?: string;
+}
+
+export interface ProgressionView {
+  xp: number;
+  level: number;
+  xpIntoLevel: number;
+  xpForNext: number;
+  progress: number;
+  rank: { id: string; title: string };
+  nextRank?: { id: string; title: string; minLevel: number; gateText: string; levelMet: boolean; gateMet: boolean };
+  skillPoints: { earned: number; spent: number; available: number };
+}
+
+export interface StatsView {
+  challengesSolved: number;
+  challengesTotal: number;
+  lessonsCompleted: number;
+  lessonsTotal: number;
+  testsPassed: number;
+  bugsFixed: number;
+  soloSolves: number;
+  soloRate: number;
+  runs: number;
+  reviewsDone: number;
+  hintsUsed: number;
+  bossesDefeated: number;
+  projectsCompleted: number;
+  skillsIndependent: number;
+  skillsMastered: number;
+  activeDaysThisWeek: number;
+  streak: number;
+  longestSoloChain: number;
+  hardestSolo: number;
+  fastestBossMs?: number;
+}
+
+export interface PortfolioView {
+  challengeId: string;
+  title: string;
+  completedAt: string;
+  skills: string[];
+  exportedTo?: string;
+}
+
+export interface AppState {
+  version: string;
+  profile: Profile | null;
+  preferences: Preferences;
+  progression: ProgressionView;
+  stats: StatsView;
+  packs: PackView[];
+  trees: SkillTreeView[];
+  achievements: AchievementView[];
+  themes: ThemeView[];
+  recommendation: { primary: RecommendationView | null; alternatives: RecommendationView[] };
+  daily: { challengeId: string; title: string; type: string; minutes: number; completed: boolean; xp: number } | null;
+  review: { dueSkills: number; questionCount: number; nextDueAt?: string };
+  comeback: { active: boolean; daysAway: number };
+  activeChallenges: ItemSummary[];
+  recentlySolved: ItemSummary[];
+  portfolio: PortfolioView[];
+  technologies: { language: string; title: string; independent: number; total: number }[];
+  /** runtime of the active path's language */
+  runtime: RuntimeView;
+  /** one entry per installed language */
+  runtimes: RuntimeView[];
+  trusted: boolean;
+  contentIssues: string[];
+  path: {
+    packId: string;
+    language: LanguageId;
+    title: string;
+    startModule?: string;
+    remainingMinutes: number;
+    dailyMinutes: number;
+    skippedModules: string[];
+  };
+}
+
+// ------------------------------------------------------------------ detail payloads
+
+export interface LessonCheckView {
+  type: 'check';
+  id: string;
+  prompt: string;
+  options: string[];
+  multi: boolean;
+}
+
+export type LessonBlockView =
+  | { type: 'markdown'; id: string; text: string }
+  | { type: 'code'; id: string; language: string; code: string; runnable: boolean; expectedOutput?: string }
+  | { type: 'callout'; id: string; variant: 'tip' | 'warning' | 'nexus' | 'info'; text: string }
+  | LessonCheckView;
+
+export interface LessonView {
+  id: string;
+  title: string;
+  summary: string;
+  minutes: number;
+  skills: string[];
+  moduleTitle: string;
+  blocks: LessonBlockView[];
+  progress: { completed: boolean; checks: Record<string, { correct: boolean; attempts: number; explanation?: string; answer?: number[] }> };
+  next?: ItemSummary;
+}
+
+export interface TestDescriptor {
+  id: string;
+  name: string;
+  hidden: boolean;
+  stage?: string;
+  /** e.g. "decode('x') → 'y'" — visible tests only */
+  preview?: string;
+}
+
+export interface TestResultView {
+  id: string;
+  name: string;
+  hidden: boolean;
+  stage?: string;
+  status: 'passed' | 'failed' | 'error' | 'timeout' | 'not-run' | 'locked';
+  call?: string;
+  expected?: string;
+  actual?: string;
+  message?: string;
+  stdout?: string;
+  error?: { type: string; message: string; line?: number | null; traceback: string };
+  hint?: string;
+  durationMs?: number;
+}
+
+export interface StageView {
+  id: string;
+  title: string;
+  briefing: string;
+  passed: number;
+  total: number;
+  cleared: boolean;
+  locked: boolean;
+}
+
+export interface TestRunView {
+  challengeId: string;
+  status: 'passed' | 'failed' | 'syntax-error' | 'error' | 'timeout' | 'unavailable';
+  passed: number;
+  total: number;
+  durationMs: number;
+  tests: TestResultView[];
+  quality: { rule: string; passed: boolean; message: string; line?: number | null }[];
+  bonuses: { id: string; title: string; passed: boolean; xp: number }[];
+  stages: StageView[];
+  hp?: { max: number; remaining: number };
+  syntax?: { type: string; message: string; line?: number | null; column?: number | null; text: string };
+  solved: boolean;
+  newlySolved: boolean;
+  message?: string;
+}
+
+export interface ChallengeView {
+  id: string;
+  type: string;
+  language: LanguageId;
+  title: string;
+  difficulty: number;
+  minutes: number;
+  skills: string[];
+  objective: string;
+  briefing: string;
+  story?: string;
+  examples: { call: string; result: string }[];
+  hints: { total: number; revealed: string[] };
+  tests: TestDescriptor[];
+  quality: { rule: string; text: string }[];
+  bonus: { id: string; title: string; xp: number; achieved: boolean }[];
+  stages: StageView[];
+  sequential: boolean;
+  boss?: { name: string; hp: number };
+  xp: { base: number; solo: number };
+  progress: {
+    runs: number;
+    solved: boolean;
+    solo: boolean;
+    revealed: boolean;
+    hintsUsed: number;
+    stagesCleared: string[];
+    lastHp?: number;
+    defeatMs?: number;
+    answerAttempts: number;
+  };
+  canReveal: boolean;
+  solution?: string;
+  explanation?: string;
+  predict?: { code: string };
+  quiz?: { questions: { id: string; prompt: string; code?: string; options: string[]; multi: boolean }[] };
+  filePath?: string;
+  followUp: ItemSummary[];
+  lastResult?: TestRunView;
+  moduleTitle: string;
+  bugCount: number;
+  isDaily: boolean;
+}
+
+export interface ReviewQuestionView {
+  id: string;
+  skillId: string;
+  skillTitle: string;
+  sourceTitle: string;
+  prompt: string;
+  code?: string;
+  options: string[];
+  multi: boolean;
+}
+
+export interface RewardSummary {
+  xp: { key: string; amount: number; reason: string }[];
+  xpGained: number;
+  levelBefore: number;
+  levelAfter: number;
+  rankBefore: string;
+  rankAfter: string;
+  skillPointsGained: number;
+  achievements: AchievementView[];
+  themes: string[];
+  competence: { skillId: string; title: string; before: number; after: number }[];
+  nexus?: string;
+}
+
+export interface RunOutputView {
+  target: string;
+  stdout: string;
+  error?: { type: string; message: string; line?: number | null; traceback: string };
+  syntax?: { message: string; line?: number | null; column?: number | null; text: string };
+  durationMs: number;
+  timedOut: boolean;
+  truncated: boolean;
+  unavailable?: string;
+  expectedOutput?: string;
+  matchesExpected?: boolean;
+}

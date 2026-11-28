@@ -1,0 +1,40 @@
+{
+  "id": "inventory-count",
+  "type": "write-code",
+  "title": "Inventory Count",
+  "difficulty": 2,
+  "minutes": 10,
+  "skills": ["py.dicts", "py.loops"],
+  "objective": "Use the counting pattern and pick a maximum with a deterministic tie-break.",
+  "briefing": "Implement two functions.\n\n1. `count_items(items)` returns a dict that maps each item to how often it appears.\n2. `most_common(items)` returns the item that appears most often. If several items tie, return the one that comes **first alphabetically**. For an empty list, return `None`.",
+  "story": "The scavenger crews dump their haul in one long list. Quartermaster needs a count — and needs to know what they are drowning in.",
+  "examples": [
+    { "call": "count_items([\"chip\", \"cable\", \"chip\"])", "result": "{'chip': 2, 'cable': 1}" },
+    { "call": "most_common([\"a\", \"b\", \"b\"])", "result": "'b'" }
+  ],
+  "hints": [
+    "For counting, start with an empty dict and add one per item. `counts.get(item, 0)` handles items you have not seen yet.",
+    "For `most_common`, reuse `count_items`, then walk through the keys in alphabetical order (`sorted(counts)`) and keep the best one. Only replace it when a count is strictly greater.",
+    "`best = None` then `for item in sorted(counts): if best is None or counts[item] > counts[best]: best = item`."
+  ],
+  "explanation": "The counting pattern `counts[x] = counts.get(x, 0) + 1` is one of the most useful lines in Python. For the tie-break, visiting keys in sorted order and only replacing the current best on a *strictly* greater count guarantees that the alphabetically first item wins among equals. Starting from `None` also handles the empty list for free.",
+  "starter": "starter.py",
+  "solution": "solution.py",
+  "bonus": [
+    {
+      "id": "use-get",
+      "title": "Count with dict.get() instead of an if/else",
+      "xp": 20,
+      "rule": { "rule": "require-call", "name": "get" }
+    }
+  ],
+  "tests": [
+    { "id": "count", "name": "counts items", "kind": "call", "function": "count_items", "args": [["chip", "cable", "chip"]], "expected": { "chip": 2, "cable": 1 } },
+    { "id": "count-empty", "name": "empty haul", "kind": "call", "function": "count_items", "args": [[]], "expected": {} },
+    { "id": "most", "name": "finds the most common item", "kind": "call", "function": "most_common", "args": [["a", "b", "b"]], "expected": "b" },
+    { "id": "tie", "name": "ties go to the alphabetically first item", "hidden": true, "kind": "call", "function": "most_common", "args": [["drone", "cable", "drone", "cable"]], "expected": "cable", "hint": "When counts are equal, the alphabetically first item wins." },
+    { "id": "empty", "name": "empty list gives None", "hidden": true, "kind": "call", "function": "most_common", "args": [[]], "expected": null, "hint": "There is no most common item in an empty list." },
+    { "id": "big", "name": "larger haul", "hidden": true, "kind": "call", "function": "count_items", "args": [["x", "y", "x", "z", "x", "y"]], "expected": { "x": 3, "y": 2, "z": 1 }, "hint": "Every occurrence must be counted." }
+  ],
+  "followUp": ["last-transmission"]
+}

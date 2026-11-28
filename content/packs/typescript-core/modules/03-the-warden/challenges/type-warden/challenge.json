@@ -1,0 +1,46 @@
+{
+  "id": "type-warden",
+  "type": "boss",
+  "title": "The Type Warden",
+  "difficulty": 4,
+  "minutes": 35,
+  "skills": ["ts.boss.type-warden", "ts.narrowing", "ts.null-safety", "ts.generics", "ts.unions"],
+  "objective": "Combine type errors, null safety, type guards and generics to restore a gate that validates untrusted data.",
+  "briefing": "The Warden checks badges at the core gate. Badges arrive as **untrusted data** (`unknown`) and must be validated before anyone gets in. Every requirement is written in the comments of the mission file.\n\n**Stage 1 — Stabilize.** Three planted bugs in `isRole`, `clearanceLabel` and `daysLeft`. Two of them are already red in the editor — read the type errors. The third one hides behind a perfectly valid type.\n\n**Stage 2 — Rebuild.** `parseBadge` and `highestClearance` were wiped. Re-implement them: one turns `unknown` into a `Badge` (or `null`), the other is generic.\n\n**Stage 3 — Purge.** Hidden tests attack the validation: extra fields, numbers sent as text, out-of-range values, values that are not objects at all — and the full `admit()` pipeline, which you should not need to change.\n\nThe mission is only won when every test passes **and** the strict type check is clean. The Warden's integrity drops with every passing test.",
+  "story": "04:12. The Warden started letting strangers in and locking engineers out. Somebody fed it a badge that said clearance \"9\" — as text. Nobody can override it by hand. You will have to out-type it.",
+  "hints": [
+    "One stage at a time. Stabilize: compare the role strings character by character; `toUppercase` is not a method (the type error says so); `badge.expires` may be `undefined` — handle the never-expiring badge before calling `Date.parse`.",
+    "Rebuild: in `parseBadge`, first rule out everything that is not a plain object (`typeof input !== 'object' || input === null || Array.isArray(input)`), then read fields from `input as Record<string, unknown>` and check each one's type. `highestClearance` walks the list and keeps the first item with the largest clearance.",
+    "Purge: return a **new** object with only `id`, `role`, `clearance` (and `expires` if it is a string). `clearance` must be a whole number from 1 to 5 — `Number.isInteger` rejects `'3'`. Unknown roles go through your fixed `isRole`."
+  ],
+  "explanation": "The Warden is a boundary: everything from outside starts as `unknown`, and only validated data becomes a `Badge`. Stabilize shows the two kinds of bugs — those the checker finds (`toUppercase`, the possibly-undefined `expires`) and those it cannot see (`'Admin'` vs `'admin'` is a perfectly valid string). `value is Role` turns `isRole` into a type guard, so after the check TypeScript treats the value as a `Role`. `parseBadge` builds a fresh object instead of passing the input through, so extra fields like `hacked: true` never reach the rest of the system. The generic `highestClearance<T extends { clearance: number }>` works for badges and anything else with a clearance, and keeps the precise type of what it returns. Purge proves the point: once validation is right at the boundary, the untouched `admit()` pipeline becomes correct.",
+  "starter": "starter.ts",
+  "solution": "solution.ts",
+  "boss": { "name": "THE TYPE WARDEN", "hp": 1000 },
+  "stages": [
+    { "id": "stabilize", "title": "Stabilize", "briefing": "Fix the three planted bugs in `isRole`, `clearanceLabel` and `daysLeft` — and the type errors with them.", "weight": 40, "bugs": 3 },
+    { "id": "rebuild", "title": "Rebuild", "briefing": "Re-implement `parseBadge` and the generic `highestClearance`.", "weight": 35 },
+    { "id": "purge", "title": "Purge", "briefing": "Survive the hidden validation tests and the full `admit()` run.", "weight": 25 }
+  ],
+  "quality": [{ "rule": "no-any" }, { "rule": "strict-equality" }],
+  "tests": [
+    { "id": "role-valid", "stage": "stabilize", "name": "engineer is a role", "kind": "call", "function": "isRole", "args": ["engineer"], "expected": true },
+    { "id": "role-admin", "stage": "stabilize", "name": "admin is a role", "kind": "call", "function": "isRole", "args": ["admin"], "expected": true },
+    { "id": "role-case", "stage": "stabilize", "name": "'Admin' is not a role", "kind": "call", "function": "isRole", "args": ["Admin"], "expected": false },
+    { "id": "label", "stage": "stabilize", "name": "clearance label", "kind": "call", "function": "clearanceLabel", "args": [{ "id": "B1", "role": "engineer", "clearance": 3 }], "expected": "L3 ENGINEER" },
+    { "id": "days", "stage": "stabilize", "name": "days until expiry", "kind": "call", "function": "daysLeft", "args": [{ "id": "B1", "role": "operator", "clearance": 1, "expires": "2026-12-10" }, "2026-12-01"], "expected": 9 },
+    { "id": "days-never", "stage": "stabilize", "name": "a badge that never expires", "kind": "call", "function": "daysLeft", "args": [{ "id": "B2", "role": "admin", "clearance": 5 }, "2026-12-01"], "expected": null },
+
+    { "id": "parse-valid", "stage": "rebuild", "name": "parses a valid badge", "kind": "call", "function": "parseBadge", "args": [{ "id": "B7", "role": "admin", "clearance": 5 }], "expected": { "id": "B7", "role": "admin", "clearance": 5 } },
+    { "id": "parse-role", "stage": "rebuild", "name": "rejects an unknown role", "kind": "call", "function": "parseBadge", "args": [{ "id": "B8", "role": "guest", "clearance": 2 }], "expected": null },
+    { "id": "highest", "stage": "rebuild", "name": "first item with the highest clearance", "kind": "call", "function": "highestClearance", "args": [[{ "id": "a", "clearance": 2 }, { "id": "b", "clearance": 4 }, { "id": "c", "clearance": 4 }]], "expected": { "id": "b", "clearance": 4 } },
+    { "id": "highest-empty", "stage": "rebuild", "name": "nothing to compare", "kind": "expr", "expr": "highestClearance([]) === undefined", "expected": true },
+
+    { "id": "purge-strip", "stage": "purge", "name": "strips unknown fields, keeps expires", "hidden": true, "kind": "call", "function": "parseBadge", "args": [{ "id": "B2", "role": "operator", "clearance": 1, "expires": "2027-01-01", "hacked": true }], "expected": { "id": "B2", "role": "operator", "clearance": 1, "expires": "2027-01-01" }, "hint": "Build a new object with only the known fields." },
+    { "id": "purge-text-clearance", "stage": "purge", "name": "clearance sent as text", "hidden": true, "kind": "call", "function": "parseBadge", "args": [{ "id": "B3", "role": "engineer", "clearance": "3" }], "expected": null, "hint": "'3' is a string. Check the type, not just the value." },
+    { "id": "purge-range", "stage": "purge", "name": "clearance out of range", "hidden": true, "kind": "call", "function": "parseBadge", "args": [{ "id": "B4", "role": "engineer", "clearance": 9 }], "expected": null, "hint": "Whole numbers from 1 to 5 only." },
+    { "id": "purge-not-object", "stage": "purge", "name": "values that are not badges at all", "hidden": true, "kind": "expr", "expr": "[parseBadge(null), parseBadge(['B5']), parseBadge('B6'), parseBadge({ id: '', role: 'admin', clearance: 2 }), parseBadge({ id: 'B9', role: 'admin', clearance: 2, expires: 20271231 })]", "expected": [null, null, null, null, null], "hint": "null, arrays, strings, empty ids and a non-string expires are all invalid." },
+    { "id": "purge-admit", "stage": "purge", "name": "full admit() run", "hidden": true, "kind": "call", "function": "admit", "args": [[{ "id": "E1", "role": "engineer", "clearance": 3 }, { "id": "X1", "role": "guest", "clearance": 5 }, { "id": "A1", "role": "admin", "clearance": 5 }, { "id": "O1", "role": "operator", "clearance": 1 }, { "id": "T1", "role": "engineer", "clearance": "4" }], 3], "expected": ["L5 ADMIN", "L3 ENGINEER"], "hint": "admit relies on parseBadge, isRole and clearanceLabel." }
+  ],
+  "followUp": []
+}

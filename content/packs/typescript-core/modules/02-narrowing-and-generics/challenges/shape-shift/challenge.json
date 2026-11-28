@@ -1,0 +1,31 @@
+{
+  "id": "shape-shift",
+  "type": "write-code",
+  "title": "Shape Shift",
+  "difficulty": 2,
+  "minutes": 10,
+  "skills": ["ts.narrowing", "ts.unions"],
+  "objective": "Narrow a discriminated union with a switch and make it exhaustive.",
+  "briefing": "The scanner reports shapes as a discriminated union (see `Shape` in your file). Write:\n\n- `area(shape)` — circle: `π · r²` (use `Math.PI`), rect: `width · height`, triangle: `base · height / 2`\n- `totalArea(shapes)` — the sum of all areas (`0` for an empty list)\n\nInside each `case`, only that variant's properties exist — the checker will tell you if you mix them up.",
+  "story": "The hangar scanner sees circles, rectangles and triangles. Logistics needs the floor space they cover.",
+  "hints": [
+    "`switch (shape.kind)` and one `case` per variant. Inside `case 'circle'`, `shape.radius` is available.",
+    "`Math.PI * shape.radius ** 2`, `shape.width * shape.height`, `(shape.base * shape.height) / 2`. For the total, `reduce` with a start value of 0.",
+    "Bonus-worthy: `default: { const unreachable: never = shape; return unreachable; }` makes the switch provably exhaustive."
+  ],
+  "explanation": "The `kind` property is the discriminant: each `case` narrows `shape` to exactly one variant, so `shape.radius` is only legal where it exists. The `never` default turns exhaustiveness into a compile-time guarantee — add a `hexagon` variant later and this line stops compiling until `area` handles it. Areas with `π` are irrational, which is why the tests compare approximately.",
+  "starter": "starter.ts",
+  "solution": "solution.ts",
+  "examples": [{ "call": "area({ kind: 'rect', width: 3, height: 4 })", "result": "12" }],
+  "quality": [{ "rule": "no-any" }],
+  "bonus": [{ "id": "switch", "title": "Narrow with a switch on kind", "xp": 20, "rule": { "rule": "require-node", "node": "SwitchStatement" } }],
+  "tests": [
+    { "id": "circle", "name": "unit circle", "kind": "call", "function": "area", "args": [{ "kind": "circle", "radius": 1 }], "expected": 3.141592653589793, "compare": "approx" },
+    { "id": "rect", "name": "rectangle", "kind": "call", "function": "area", "args": [{ "kind": "rect", "width": 3, "height": 4 }], "expected": 12 },
+    { "id": "triangle", "name": "triangle", "kind": "call", "function": "area", "args": [{ "kind": "triangle", "base": 6, "height": 2 }], "expected": 6 },
+    { "id": "total", "name": "total of mixed shapes", "kind": "call", "function": "totalArea", "args": [[{ "kind": "rect", "width": 2, "height": 5 }, { "kind": "circle", "radius": 2 }]], "expected": 22.566370614359172, "compare": "approx" },
+    { "id": "total-empty", "name": "no shapes", "hidden": true, "kind": "call", "function": "totalArea", "args": [[]], "expected": 0, "hint": "Nothing scanned, no area." },
+    { "id": "circle-big", "name": "circle with radius 10", "hidden": true, "kind": "call", "function": "area", "args": [{ "kind": "circle", "radius": 10 }], "expected": 314.1592653589793, "compare": "approx", "hint": "π · r² — square the radius." }
+  ],
+  "followUp": ["narrow-trace"]
+}

@@ -1,0 +1,20 @@
+{
+  "id": "shared-reference",
+  "type": "predict-output",
+  "title": "Shared Reference",
+  "difficulty": 3,
+  "minutes": 5,
+  "skills": ["js.objects"],
+  "objective": "Predict what a shallow copy shares and what a deep copy does not.",
+  "briefing": "Follow every object and array through the snippet — which names point to the *same* array? — then type the exact output.",
+  "story": "Two relay configs were supposed to be independent. Then a change to the backup showed up in production.",
+  "hints": [
+    "`{ ...base }` copies the properties of `base` — but the `ports` property holds a reference to an array, and that reference is copied, not the array.",
+    "After `copy.ports.push(3)`, `base.ports` is the very same array. `structuredClone` runs *after* that push and copies three ports.",
+    "Output: `relay backup`, `3 3 4`, `true`."
+  ],
+  "explanation": "Spread makes a **shallow** copy: `copy.name = 'backup'` replaces a property only on the copy, but `copy.ports` and `base.ports` still point to one shared array, so `push(3)` shows up in both and `base.ports === copy.ports` is `true`. `structuredClone` makes a deep copy — its `ports` array is new, so pushing 4 only affects `deep`. Order matters too: the clone was taken after the push, which is why it starts with three ports.",
+  "snippet": "snippet.js",
+  "expected": "relay backup\n3 3 4\ntrue\n",
+  "followUp": ["inventory-value"]
+}

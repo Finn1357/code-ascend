@@ -1,0 +1,27 @@
+{
+  "id": "type-mismatch",
+  "type": "fix-bug",
+  "title": "Type Mismatch",
+  "difficulty": 1,
+  "minutes": 6,
+  "skills": ["py.variables", "core.debugging"],
+  "objective": "Fix TypeErrors caused by mixing strings and integers.",
+  "briefing": "The operator status display crashes. Two functions build status lines, and both mix `str` and `int` in ways Python refuses.\n\n- `status_line(\"Nova\", 3)` must return `\"Operator Nova // level 3\"`\n- `next_level_line(\"Nova\", 3)` must return `\"Operator Nova // next level 4\"`\n\nRun the tests first and read the error — it tells you exactly which line fails.",
+  "story": "The status board in the operations room went dark at 03:14. Logs show a TypeError. The board has to be back up before the next shift.",
+  "hints": [
+    "Run the tests and look at the `TypeError` message: what two types is Python trying to combine?",
+    "Strings can only be joined to strings. A number can be turned into text with `str()`. And to *add* 1 to a number, you need the number 1, not the text \"1\".",
+    "`\"... level \" + str(level)` fixes the first function. In the second, `level + 1` (no quotes) computes the next level."
+  ],
+  "explanation": "`+` joins strings but adds numbers — Python will not mix the two. Convert with `str(level)` when building text, and use the integer `1` (not the string `\"1\"`) when calculating. An f-string such as `f\"Operator {callsign} // level {level}\"` avoids the conversion entirely.",
+  "starter": "starter.py",
+  "solution": "solution.py",
+  "bugCount": 2,
+  "tests": [
+    { "id": "status-nova", "name": "status line for Nova", "kind": "call", "function": "status_line", "args": ["Nova", 3], "expected": "Operator Nova // level 3" },
+    { "id": "status-kai", "name": "status line for a two-digit level", "kind": "call", "function": "status_line", "args": ["Kai", 12], "expected": "Operator Kai // level 12" },
+    { "id": "next-nova", "name": "next level for Nova", "kind": "call", "function": "next_level_line", "args": ["Nova", 3], "expected": "Operator Nova // next level 4" },
+    { "id": "next-hidden", "name": "next level rolls over to three digits", "hidden": true, "kind": "call", "function": "next_level_line", "args": ["Zed", 99], "expected": "Operator Zed // next level 100", "hint": "Make sure you are adding numbers, not joining digits." }
+  ],
+  "followUp": ["signal-formatter"]
+}

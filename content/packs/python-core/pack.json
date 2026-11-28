@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "python-core",
+  "version": "1.0.0",
+  "title": "Python: Genesis Protocol",
+  "description": "From your first print() to a working shop system. Real code, real tests, one corrupted core to breach.",
+  "language": "python",
+  "locale": "en",
+  "runtime": { "python": ">=3.9" },
+  "modules": ["01-boot-sequence", "02-control-flow", "03-data-structures", "04-systems", "05-the-core", "06-neon-market"],
+  "skillTree": "skilltree.json"
+}

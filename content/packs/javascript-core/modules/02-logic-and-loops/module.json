@@ -1,0 +1,14 @@
+{
+  "id": "logic-and-loops",
+  "title": "Logic & Loops",
+  "summary": "Decide with if / else and ===, understand truthy and falsy, repeat work with for, for...of and while.",
+  "items": [
+    "lesson:decisions",
+    "challenge:access-level",
+    "lesson:loops",
+    "challenge:signal-trace",
+    "challenge:loose-equality",
+    "challenge:longest-rise"
+  ],
+  "placement": ["challenge:loose-equality", "challenge:longest-rise"]
+}

@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "typescript-core",
+  "version": "1.0.0",
+  "title": "TypeScript: Type Grid",
+  "description": "Let the type checker catch bugs before they run. Annotations, unions, narrowing, generics and null safety — checked in strict mode, executed on real Node.js.",
+  "language": "typescript",
+  "locale": "en",
+  "runtime": { "node": ">=18", "typescript": "6.0" },
+  "modules": ["01-type-basics", "02-narrowing-and-generics", "03-the-warden"],
+  "skillTree": "skilltree.json"
+}

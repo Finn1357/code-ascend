@@ -1,0 +1,50 @@
+{
+  "id": "exception-flow",
+  "type": "quiz",
+  "title": "Exception Flow",
+  "difficulty": 3,
+  "minutes": 5,
+  "skills": ["py.exceptions"],
+  "objective": "Predict how control flows through try / except / else / finally.",
+  "briefing": "Four questions about what happens when things go wrong. Trace the code before choosing.",
+  "story": "Incident review: the failsafes fired in an order nobody expected. Walk the board through it.",
+  "hints": [
+    "When an exception is raised, the rest of the `try` block is skipped.",
+    "`finally` always runs. `else` runs only if nothing went wrong.",
+    "In the first question, `print(\"B\")` never runs because `int(\"oops\")` raises first."
+  ],
+  "explanation": "An exception aborts the `try` block immediately and Python looks for a matching `except`. `else` is the success path, `finally` the always-path. Naming the exceptions you expect keeps unrelated bugs visible — which is why bare `except:` is discouraged.",
+  "questions": [
+    {
+      "id": "order",
+      "prompt": "What does this print (one letter per line)?",
+      "code": "try:\n    print(\"A\")\n    x = int(\"oops\")\n    print(\"B\")\nexcept ValueError:\n    print(\"C\")\nfinally:\n    print(\"D\")",
+      "options": ["A, C, D", "A, B, C, D", "A, D", "C, D"],
+      "answer": [0],
+      "explanation": "`A` prints, then `int(\"oops\")` raises `ValueError`, so `B` is skipped. The `except` prints `C`, and `finally` always prints `D`."
+    },
+    {
+      "id": "index",
+      "prompt": "Which exception does `[1, 2][5]` raise?",
+      "options": ["KeyError", "IndexError", "ValueError", "TypeError"],
+      "answer": [1],
+      "explanation": "Accessing a list position that does not exist raises `IndexError`. Missing dictionary keys raise `KeyError`."
+    },
+    {
+      "id": "else",
+      "prompt": "What does this print?",
+      "code": "try:\n    value = int(\"7\")\nexcept ValueError:\n    print(\"bad\")\nelse:\n    print(\"good\", value)",
+      "options": ["bad", "good 7", "bad, then good 7", "Nothing"],
+      "answer": [1],
+      "explanation": "`int(\"7\")` succeeds, so the `except` block is skipped and the `else` block runs."
+    },
+    {
+      "id": "bare",
+      "prompt": "Which statements about `except:` without a type are true? Select all that apply.",
+      "options": ["It also catches typos such as NameError", "It is required by Python style guides", "It can hide real bugs", "It only catches ValueError"],
+      "answer": [0, 2],
+      "explanation": "A bare `except` catches everything, including mistakes you would want to see. Name the exceptions you expect instead."
+    }
+  ],
+  "followUp": ["safe-parse"]
+}

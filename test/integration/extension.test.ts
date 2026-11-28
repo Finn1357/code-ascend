@@ -1,0 +1,182 @@
+/**
+ * Integration tests — run inside a real VS Code instance via @vscode/test-cli.
+ * They use the real content packs, the real harnesses and real runtimes
+ * (Python from the machine; Node from the PATH or VS Code's built-in runtime).
+ */
+import * as assert from 'node:assert';
+import { promises as fsp } from 'node:fs';
+import * as vscode from 'vscode';
+import { detectNode, embeddedNodeCandidate } from '../../src/core/execution/nodeRuntime';
+import { LocalProcessRunner } from '../../src/core/execution/processRunner';
+import type { CodeAscendApi } from '../../src/extension/extension';
+
+const EXTENSION_ID = 'code-ascend.code-ascend';
+const CHALLENGE = 'python-core:type-mismatch';
+const JS_CHALLENGE = 'javascript-core:const-crash';
+
+const SOLUTION = `def status_line(callsign, level):
+    return "Operator " + callsign + " // level " + str(level)
+
+
+def next_level_line(callsign, level):
+    return "Operator " + callsign + " // next level " + str(level + 1)
+`;
+
+const JS_SOLUTION = `function countActive(signals) {
+  let count = 0;
+  for (const signal of signals) {
+    if (signal.status === 'active') {
+      count += 1;
+    }
+  }
+  return count;
+}
+`;
+
+const TS_CHALLENGE = 'typescript-core:type-leak';
+
+const TS_SOLUTION = `function parseCharge(raw: string): number {
+  return Number(raw.trim());
+}
+
+function totalCharge(raws: string[]): number {
+  let total = 0;
+  for (const raw of raws) {
+    total += parseCharge(raw);
+  }
+  return total;
+}
+`;
+
+const totalXp =(api: CodeAscendApi) => api.controller.snapshot.ledger.reduce((n, e) => n + e.amount, 0);
+
+/** Replaces the content of the mission file (open document if any) and saves it. */
+async function replaceMissionText(api: CodeAscendApi, challengeId: string, text: string): Promise<string> {
+  const challenge = (api.controller as unknown as { registry: { challenge(id: string): unknown } }).registry.challenge(challengeId);
+  const file = api.controller.workspace.fileFor(challenge as Parameters<CodeAscendApi['controller']['workspace']['fileFor']>[0]);
+  const doc = await vscode.workspace.openTextDocument(vscode.Uri.file(file));
+  const edit = new vscode.WorkspaceEdit();
+  edit.replace(doc.uri, new vscode.Range(0, 0, doc.lineCount, 0), text);
+  assert.ok(await vscode.workspace.applyEdit(edit), 'edit applied');
+  assert.ok(await doc.save(), 'document saved');
+  assert.strictEqual(await fsp.readFile(file, 'utf8'), text, 'solution is on disk');
+  return file;
+}
+
+describe('CODE//ASCEND extension', function () {
+  this.timeout(120000);
+  let api: CodeAscendApi;
+
+  before(async () => {
+    const ext = vscode.extensions.getExtension<CodeAscendApi>(EXTENSION_ID);
+    assert.ok(ext, 'extension is installed');
+    api = await ext.activate();
+  });
+
+  it('registers its commands', async () => {
+    const commands = await vscode.commands.getCommands(true);
+    for (const id of ['codeAscend.openCommandCenter', 'codeAscend.runTests', 'codeAscend.openSkillTree', 'codeAscend.exportProgress', 'codeAscend.deleteAllData']) {
+      assert.ok(commands.includes(id), `${id} registered`);
+    }
+  });
+
+  it('opens the Command Center panel', async () => {
+    await vscode.commands.executeCommand('codeAscend.openCommandCenter');
+    assert.strictEqual(api.controller.panel.isOpen, true);
+  });
+
+  it('materialises a mission file and opens it in the editor', async () => {
+    await api.controller.openChallenge(CHALLENGE);
+    const editor = vscode.window.activeTextEditor;
+    assert.ok(editor, 'an editor is active');
+    assert.match(editor.document.uri.fsPath, /type_mismatch\.py$/);
+    assert.match(editor.document.getText(), /MISSION: TYPE MISMATCH/);
+    assert.strictEqual(api.controller.workspace.activeChallengeId(), CHALLENGE);
+  });
+
+  it('runs the real tests: starter fails, fixed code passes and earns XP exactly once', async () => {
+    await api.controller.runtime.detect('python', true);
+    if (api.controller.runtime.status('python').status !== 'ready') {
+      console.warn('Python not available — skipping execution part of the integration test');
+      return;
+    }
+    await api.controller.runTests(CHALLENGE);
+    let progress = api.controller.snapshot.challenges[CHALLENGE];
+    assert.strictEqual(progress?.runs, 1);
+    assert.strictEqual(progress?.solvedAt, undefined, 'starter must not pass');
+
+    await replaceMissionText(api, CHALLENGE, SOLUTION);
+    await api.controller.runTests(CHALLENGE);
+    progress = api.controller.snapshot.challenges[CHALLENGE];
+    assert.ok(progress?.solvedAt, 'fixed code passes');
+    assert.strictEqual(progress?.solo, true);
+    const xp = totalXp(api);
+    assert.ok(xp >= 40, `XP awarded (${xp})`);
+
+    await api.controller.runTests(CHALLENGE);
+    assert.strictEqual(totalXp(api), xp, 're-running does not farm XP');
+
+    const saved = JSON.parse(await fsp.readFile(vscode.Uri.joinPath(vscode.Uri.file(api.controller.workspace.root), '..', 'save.json').fsPath, 'utf8'));
+    assert.ok(saved.challenges[CHALLENGE].solvedAt, 'progress is persisted to disk');
+  });
+
+  it('runs a JavaScript mission with a real Node runtime (PATH or VS Code built-in)', async () => {
+    await api.controller.runtime.detect('javascript', true);
+    const status = api.controller.runtime.status('javascript');
+    assert.strictEqual(status.status, 'ready', `Node runtime available (${status.message ?? ''})`);
+
+    await api.controller.openChallenge(JS_CHALLENGE);
+    const editor = vscode.window.activeTextEditor;
+    assert.ok(editor, 'an editor is active');
+    assert.match(editor.document.uri.fsPath, /const-crash\.js$/);
+    assert.strictEqual(api.controller.workspace.activeChallengeId(), JS_CHALLENGE);
+
+    const before = totalXp(api);
+    await api.controller.runTests(JS_CHALLENGE);
+    assert.strictEqual(api.controller.snapshot.challenges[JS_CHALLENGE]?.solvedAt, undefined, 'starter must not pass');
+
+    await replaceMissionText(api, JS_CHALLENGE, JS_SOLUTION);
+    await api.controller.runTests(JS_CHALLENGE);
+    const last = (api.controller as unknown as { lastResults: Map<string, unknown> }).lastResults.get(JS_CHALLENGE);
+    assert.ok(api.controller.snapshot.challenges[JS_CHALLENGE]?.solvedAt, `fixed JavaScript passes — last result: ${JSON.stringify(last)}`);
+    assert.ok(totalXp(api) > before, 'XP awarded for the JavaScript mission');
+  });
+
+  it('runs a TypeScript mission: type errors block solving, the fixed code solves it', async () => {
+    await api.controller.openChallenge(TS_CHALLENGE);
+    const editor = vscode.window.activeTextEditor;
+    assert.ok(editor, 'an editor is active');
+    assert.match(editor.document.uri.fsPath, /type-leak\.ts$/);
+    const folder = vscode.Uri.joinPath(editor.document.uri, '..');
+    await vscode.workspace.fs.stat(vscode.Uri.joinPath(folder, 'tsconfig.json'));
+    await vscode.workspace.fs.stat(vscode.Uri.joinPath(folder, 'ascend-env.d.ts'));
+
+    await api.controller.runTests(TS_CHALLENGE);
+    const lastResults = (api.controller as unknown as { lastResults: Map<string, { quality: { rule: string; passed: boolean }[] }> }).lastResults;
+    const starter = lastResults.get(TS_CHALLENGE);
+    assert.strictEqual(api.controller.snapshot.challenges[TS_CHALLENGE]?.solvedAt, undefined, 'starter must not pass');
+    assert.deepStrictEqual(starter?.quality.find((q) => q.rule === 'typecheck')?.passed, false, `typecheck fails for the starter: ${JSON.stringify(starter)}`);
+
+    await replaceMissionText(api, TS_CHALLENGE, TS_SOLUTION);
+    await api.controller.runTests(TS_CHALLENGE);
+    assert.ok(api.controller.snapshot.challenges[TS_CHALLENGE]?.solvedAt, `fixed TypeScript passes — last result: ${JSON.stringify(lastResults.get(TS_CHALLENGE))}`);
+  });
+
+  it('can still find the embedded VS Code Node runtime without a PATH entry', async () => {
+    const embedded = embeddedNodeCandidate(process.execPath);
+    const result = await detectNode(new LocalProcessRunner(), undefined, embedded);
+    assert.ok(result.ok, 'some Node runtime is detected');
+    // Probe the embedded candidate on its own to prove ELECTRON_RUN_AS_NODE works in this VS Code build.
+    const runner = new LocalProcessRunner();
+    const probe = await runner.run({
+      command: embedded.command,
+      args: ['-e', 'console.log(process.versions.node)'],
+      cwd: api.controller.workspace.root,
+      timeoutMs: 15000,
+      maxOutputBytes: 4096,
+      env: { ...embedded.env, PATH: process.env.PATH ?? '' },
+    });
+    assert.strictEqual(probe.exitCode, 0, `embedded runtime starts (${probe.stderr})`);
+    assert.match(probe.stdout.trim(), /^\d+\.\d+\.\d+$/);
+  });
+});

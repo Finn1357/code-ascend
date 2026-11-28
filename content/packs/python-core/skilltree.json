@@ -1,0 +1,22 @@
+{
+  "id": "python-foundations",
+  "title": "Python Foundations",
+  "nodes": [
+    { "id": "py.syntax", "title": "Output & Syntax", "description": "Run code, print results, read Python's basic grammar.", "icon": "terminal", "position": { "x": 2, "y": 0 }, "requires": [] },
+    { "id": "py.variables", "title": "Variables & Types", "description": "Names, values, int / float / str / bool and converting between them.", "icon": "variable", "position": { "x": 1, "y": 1 }, "requires": ["py.syntax"] },
+    { "id": "py.strings", "title": "Strings", "description": "Slicing, methods and f-strings — text is data.", "icon": "string", "position": { "x": 3, "y": 1 }, "requires": ["py.syntax"] },
+    { "id": "py.conditionals", "title": "Decisions", "description": "if / elif / else, comparisons and boolean logic.", "icon": "decision", "position": { "x": 1, "y": 2 }, "requires": ["py.variables"] },
+    { "id": "py.loops", "title": "Loops", "description": "for, while and range — repeat with intent, stop on purpose.", "icon": "loop", "position": { "x": 3, "y": 2 }, "requires": ["py.conditionals", "py.strings"] },
+    { "id": "py.functions", "title": "Functions", "description": "Parameters, return values, defaults and their traps.", "icon": "function", "position": { "x": 1, "y": 3 }, "requires": ["py.loops"] },
+    { "id": "py.lists", "title": "Lists", "description": "Ordered collections, mutation and aliasing.", "icon": "list", "position": { "x": 3, "y": 3 }, "requires": ["py.loops"] },
+    { "id": "py.dicts", "title": "Dictionaries", "description": "Key → value maps: counting, grouping, looking things up fast.", "icon": "dict", "position": { "x": 2, "y": 4 }, "requires": ["py.functions", "py.lists"] },
+    { "id": "core.debugging", "title": "Debugging", "description": "Read tracebacks, form hypotheses, fix the cause — not the symptom.", "icon": "bug", "position": { "x": 0, "y": 4 }, "requires": ["py.functions"] },
+    { "id": "py.exceptions", "title": "Exceptions", "description": "try / except / finally and raising errors deliberately.", "icon": "shield", "position": { "x": 0, "y": 5 }, "requires": ["core.debugging"] },
+    { "id": "py.comprehensions", "title": "Comprehensions", "description": "Transform and filter collections in one expressive line.", "icon": "filter", "position": { "x": 4, "y": 4 }, "requires": ["py.lists"] },
+    { "id": "core.clean-code", "title": "Clean Code", "description": "Naming, small functions, removing duplication without changing behaviour.", "icon": "broom", "position": { "x": 1.4, "y": 5 }, "requires": ["py.dicts"] },
+    { "id": "core.algorithms", "title": "Algorithms & Complexity", "description": "Why some code takes milliseconds and other code takes minutes.", "icon": "chart", "position": { "x": 2.8, "y": 5 }, "requires": ["py.dicts"] },
+    { "id": "py.boss.corrupted-core", "kind": "boss", "title": "The Corrupted Core", "description": "Boss battle: debug, rebuild and harden a broken diagnostics module.", "icon": "skull", "position": { "x": 2, "y": 6 }, "requires": ["py.exceptions", "core.clean-code", "core.algorithms", "py.comprehensions"] },
+    { "id": "py.classes", "title": "Classes & Objects", "description": "Bundle data and behaviour into your own types.", "icon": "cube", "position": { "x": 1, "y": 7 }, "requires": ["py.boss.corrupted-core"] },
+    { "id": "py.project.neon-market", "kind": "project", "title": "Project: Neon Market", "description": "Capstone: build a working shop and checkout terminal.", "icon": "blueprint", "position": { "x": 3, "y": 7 }, "requires": ["py.classes"] }
+  ]
+}

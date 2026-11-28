@@ -1,0 +1,50 @@
+{
+  "id": "type-scan",
+  "type": "quiz",
+  "title": "Type Scan",
+  "difficulty": 1,
+  "minutes": 4,
+  "skills": ["js.variables", "js.strings"],
+  "objective": "Recognise JavaScript's types, its conversion rules and what const really protects.",
+  "briefing": "Four scans of the type system. Answer from memory first — the explanations tell you why.",
+  "story": "The firewall classifies every value that crosses it. Calibrate your scanner.",
+  "hints": [
+    "`+` with any string concatenates. `typeof` always returns a string such as `\"number\"`.",
+    "`const` stops reassignment — it does not freeze the contents of an object. And yes, `typeof null` is a famous historical mistake.",
+    "Answers: \"51\" · \"object\" · a TypeError · the array gets a new element."
+  ],
+  "explanation": "Types decide what an operator does. `+` concatenates as soon as a string is involved, `typeof null` returns `\"object\"` for historical reasons (it is not an object), and `const` only protects the *binding*: you cannot point the name at a new value, but you can still change the object or array it points to.",
+  "questions": [
+    {
+      "id": "concat",
+      "prompt": "What is `'5' + 1`?",
+      "options": ["`6`", "`\"51\"`", "`\"6\"`", "`NaN`"],
+      "answer": [1],
+      "explanation": "One side is a string, so `+` concatenates: `\"51\"`."
+    },
+    {
+      "id": "null",
+      "prompt": "What does `typeof null` return?",
+      "options": ["`\"null\"`", "`\"undefined\"`", "`\"object\"`", "An error"],
+      "answer": [2],
+      "explanation": "`typeof null` is `\"object\"` — a bug from the first version of JavaScript that can never be fixed without breaking the web. Check for null with `value === null`."
+    },
+    {
+      "id": "const-reassign",
+      "code": "const level = 3;\nlevel = 4;",
+      "prompt": "What happens when this runs?",
+      "options": ["`level` becomes 4", "`level` stays 3 silently", "A TypeError is thrown", "A SyntaxError before anything runs"],
+      "answer": [2],
+      "explanation": "Reassigning a `const` throws `TypeError: Assignment to constant variable` when that line runs."
+    },
+    {
+      "id": "const-array",
+      "code": "const crew = ['Ada'];\ncrew.push('Lin');",
+      "prompt": "What happens here?",
+      "options": ["A TypeError, because `crew` is const", "The array now contains two names", "`push` returns a copy and `crew` is unchanged", "A SyntaxError"],
+      "answer": [1],
+      "explanation": "`const` protects the binding, not the array. `push` changes the existing array, which is allowed."
+    }
+  ],
+  "followUp": []
+}

@@ -1,0 +1,36 @@
+{
+  "id": "safe-parse",
+  "type": "write-code",
+  "title": "Safe Parse",
+  "difficulty": 3,
+  "minutes": 12,
+  "skills": ["py.exceptions", "py.functions"],
+  "objective": "Raise precise exceptions for invalid input and handle them where it makes sense.",
+  "briefing": "Sensor readings arrive as text. Implement two functions.\n\n**`parse_reading(text)`** returns the reading as a `float`:\n- surrounding spaces are ignored\n- blank text → `raise ValueError(\"empty reading\")`\n- text that is not a number → a `ValueError` (that is what `float()` already raises)\n- negative values → `raise ValueError(\"negative reading\")`\n\n**`average_reading(texts)`** returns the average of all **valid** readings and silently skips invalid ones. If there is no valid reading at all, raise `ValueError(\"no valid readings\")`.\n\nA bare `except:` is not allowed — catch `ValueError` explicitly.",
+  "story": "The weather towers on the outer ring send garbage whenever the storm hits. The forecast system crashes on the first bad value. Make it resilient — without hiding real errors.",
+  "examples": [
+    { "call": "parse_reading(\" 7 \")", "result": "7.0" },
+    { "call": "average_reading([\"1\", \"x\", \"3\"])", "result": "2.0" }
+  ],
+  "hints": [
+    "`parse_reading` only decides and raises. `average_reading` is where invalid values are caught.",
+    "Check for blank text *before* calling `float()`. In `average_reading`, wrap the call to `parse_reading` in `try` / `except ValueError` and collect the valid values in a list.",
+    "Inside the loop: `try: values.append(parse_reading(text))` / `except ValueError: continue`. After the loop: `if not values: raise ValueError(\"no valid readings\")`, then `return sum(values) / len(values)`."
+  ],
+  "explanation": "Low-level functions should refuse bad input loudly (`raise`), and the code that knows what to do about it should catch it — here, the averaging function decides that bad readings are skipped. Catching only `ValueError` keeps genuine bugs visible. Raising when *nothing* is valid avoids a misleading result or a hidden `ZeroDivisionError`.",
+  "starter": "starter.py",
+  "solution": "solution.py",
+  "quality": [{ "rule": "no-bare-except" }],
+  "tests": [
+    { "id": "parse-float", "name": "parses a decimal reading", "kind": "call", "function": "parse_reading", "args": ["3.5"], "expected": 3.5, "compare": "approx" },
+    { "id": "parse-spaces", "name": "ignores surrounding spaces", "kind": "call", "function": "parse_reading", "args": [" 7 "], "expected": 7.0, "compare": "approx" },
+    { "id": "parse-empty", "name": "blank text raises ValueError", "kind": "raises", "function": "parse_reading", "args": ["   "], "exception": "ValueError" },
+    { "id": "parse-text", "name": "non-numeric text raises ValueError", "kind": "raises", "function": "parse_reading", "args": ["abc"], "exception": "ValueError" },
+    { "id": "average", "name": "averages valid readings and skips invalid ones", "kind": "call", "function": "average_reading", "args": [["1", "x", "3"]], "expected": 2.0, "compare": "approx" },
+    { "id": "parse-negative", "name": "negative readings are rejected", "hidden": true, "kind": "raises", "function": "parse_reading", "args": ["-1"], "exception": "ValueError", "hint": "Negative values are physically impossible for these sensors." },
+    { "id": "average-none-valid", "name": "no valid readings raises ValueError", "hidden": true, "kind": "raises", "function": "average_reading", "args": [["", "storm", "-4"]], "exception": "ValueError", "hint": "Averaging nothing is not zero — it is an error." },
+    { "id": "average-skips-negative", "name": "negative readings are skipped in the average", "hidden": true, "kind": "call", "function": "average_reading", "args": [["-5", "5", "7"]], "expected": 6.0, "compare": "approx", "hint": "Reuse parse_reading so all validation rules apply." },
+    { "id": "message", "name": "empty reading has a clear message", "hidden": true, "kind": "expr", "setup": "try:\n    parse_reading('')\n    msg = None\nexcept ValueError as e:\n    msg = str(e)", "expr": "msg", "expected": "empty reading", "hint": "Use the exact message from the briefing." }
+  ],
+  "followUp": ["comprehension-upgrade"]
+}

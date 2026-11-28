@@ -1,0 +1,193 @@
+/**
+ * Versioned save-data model. Levels, ranks and node states are derived, never stored.
+ */
+import { z } from 'zod';
+import { EXPERIENCE_LEVELS, GOALS, INTENSITIES, INTERESTS, NEXUS_PERSONALITIES, UI_LANGUAGES } from './constants';
+
+export const SAVE_VERSION = 1;
+
+export {
+  EXPERIENCE_LEVELS,
+  GOALS,
+  INTENSITIES,
+  INTERESTS,
+  NEXUS_PERSONALITIES,
+  UI_LANGUAGES,
+  type NexusPersonality,
+  type UiLanguage,
+} from './constants';
+
+export const PreferencesSchema = z.object({
+  theme: z.string().default('void'),
+  storyMode: z.boolean().default(true),
+  nexusEnabled: z.boolean().default(true),
+  nexusPersonality: z.enum(NEXUS_PERSONALITIES).default('operator'),
+  sound: z.boolean().default(false),
+  motion: z.enum(['system', 'reduce', 'full']).default('system'),
+  showStreak: z.boolean().default(false),
+  introSeen: z.boolean().default(false),
+  uiLanguage: z.enum(UI_LANGUAGES).default('en'),
+});
+export type Preferences = z.infer<typeof PreferencesSchema>;
+
+export const ProfileSchema = z.object({
+  callsign: z.string().trim().min(1).max(24),
+  createdAt: z.string(),
+  experience: z.enum(EXPERIENCE_LEVELS),
+  primaryLanguage: z.string().default('python'),
+  goals: z.array(z.enum(GOALS)).default([]),
+  intensity: z.enum(INTENSITIES),
+  interests: z.array(z.enum(INTERESTS)).default([]),
+});
+export type Profile = z.infer<typeof ProfileSchema>;
+
+export const XpEntrySchema = z.object({
+  key: z.string().min(1),
+  amount: z.number().int(),
+  reason: z.string(),
+  at: z.string(),
+});
+export type XpEntry = z.infer<typeof XpEntrySchema>;
+
+export const LessonProgressSchema = z.object({
+  openedAt: z.string(),
+  completedAt: z.string().optional(),
+  checks: z.record(z.string(), z.object({ correct: z.boolean(), attempts: z.number().int().nonnegative() })).default({}),
+});
+export type LessonProgress = z.infer<typeof LessonProgressSchema>;
+
+export const ChallengeProgressSchema = z.object({
+  openedAt: z.string().optional(),
+  runs: z.number().int().nonnegative().default(0),
+  failedRunsBeforeSolve: z.number().int().nonnegative().default(0),
+  hintsUsed: z.number().int().min(0).max(3).default(0),
+  revealed: z.boolean().default(false),
+  solvedAt: z.string().optional(),
+  solo: z.boolean().optional(),
+  bestPassed: z.number().int().nonnegative().default(0),
+  totalTests: z.number().int().nonnegative().default(0),
+  stagesCleared: z.array(z.string()).default([]),
+  bonuses: z.array(z.string()).default([]),
+  firstRunAt: z.string().optional(),
+  lastRunAt: z.string().optional(),
+  answerAttempts: z.number().int().nonnegative().default(0),
+  correctFirstTry: z.boolean().optional(),
+  lastHp: z.number().nonnegative().optional(),
+  defeatMs: z.number().nonnegative().optional(),
+});
+export type ChallengeProgress = z.infer<typeof ChallengeProgressSchema>;
+
+export const EvidenceSchema = z.object({ level: z.number().int().min(0).max(5), source: z.string(), at: z.string() });
+
+export const SkillCompetenceSchema = z.object({
+  level: z.number().int().min(0).max(5).default(0),
+  evidence: z.array(EvidenceSchema).default([]),
+  /** Leitner box index; -1 = not scheduled yet */
+  box: z.number().int().min(-1).default(-1),
+  nextReviewAt: z.string().optional(),
+  reviewsPassed: z.number().int().nonnegative().default(0),
+});
+export type SkillCompetence = z.infer<typeof SkillCompetenceSchema>;
+
+export const StatsSchema = z.object({
+  runs: z.number().int().nonnegative().default(0),
+  successfulRuns: z.number().int().nonnegative().default(0),
+  testRuns: z.number().int().nonnegative().default(0),
+  testsPassed: z.array(z.string()).default([]),
+  bugsFixed: z.number().int().nonnegative().default(0),
+  soloSolves: z.number().int().nonnegative().default(0),
+  hintsUsed: z.number().int().nonnegative().default(0),
+  reviewsDone: z.number().int().nonnegative().default(0),
+  predictFirstTry: z.number().int().nonnegative().default(0),
+  bonusesCompleted: z.number().int().nonnegative().default(0),
+  refactorsClean: z.number().int().nonnegative().default(0),
+});
+export type Stats = z.infer<typeof StatsSchema>;
+
+export const SaveDataSchema = z.object({
+  schemaVersion: z.literal(SAVE_VERSION),
+  profile: ProfileSchema.nullable().default(null),
+  preferences: PreferencesSchema.default(PreferencesSchema.parse({})),
+  path: z
+    .object({
+      packId: z.string().default('python-core'),
+      skippedModules: z.array(z.string()).default([]),
+      testedOutModules: z.array(z.string()).default([]),
+    })
+    .default({ packId: 'python-core', skippedModules: [], testedOutModules: [] }),
+  ledger: z.array(XpEntrySchema).default([]),
+  lessons: z.record(z.string(), LessonProgressSchema).default({}),
+  challenges: z.record(z.string(), ChallengeProgressSchema).default({}),
+  competence: z.record(z.string(), SkillCompetenceSchema).default({}),
+  achievements: z.record(z.string(), z.string()).default({}),
+  unlocks: z
+    .object({ themes: z.array(z.string()).default([]), spentSkillPoints: z.number().int().nonnegative().default(0) })
+    .default({ themes: [], spentSkillPoints: 0 }),
+  stats: StatsSchema.default(StatsSchema.parse({})),
+  bests: z
+    .object({
+      longestSoloChain: z.number().int().nonnegative().default(0),
+      currentSoloChain: z.number().int().nonnegative().default(0),
+      fastestBossMs: z.number().nonnegative().optional(),
+      hardestSolo: z.number().int().nonnegative().default(0),
+    })
+    .default({ longestSoloChain: 0, currentSoloChain: 0, hardestSolo: 0 }),
+  activity: z
+    .object({
+      firstSeenAt: z.string().optional(),
+      lastActiveAt: z.string().optional(),
+      previousActiveAt: z.string().optional(),
+      days: z.array(z.string()).default([]),
+      comebackAt: z.string().optional(),
+    })
+    .default({ days: [] }),
+  portfolio: z
+    .array(
+      z.object({
+        challengeId: z.string(),
+        title: z.string(),
+        completedAt: z.string(),
+        skills: z.array(z.string()),
+        exportedTo: z.string().optional(),
+      }),
+    )
+    .default([]),
+  easterEggs: z.array(z.string()).default([]),
+  /** today's voluntary daily pick, persisted so it stays stable for the whole day */
+  daily: z.object({ date: z.string(), challengeId: z.string() }).optional(),
+});
+export type SaveData = z.infer<typeof SaveDataSchema>;
+
+export function createEmptySave(): SaveData {
+  return SaveDataSchema.parse({ schemaVersion: SAVE_VERSION });
+}
+
+export class SaveVersionError extends Error {}
+
+/**
+ * Migrates any known older save format to the current version.
+ * Each step is a pure function `vN -> vN+1`.
+ */
+const MIGRATIONS: Record<number, (raw: Record<string, unknown>) => Record<string, unknown>> = {
+  // 1: (raw) => ({ ...raw, schemaVersion: 2, ... })  — first migration will land here.
+};
+
+export function migrateSave(raw: unknown): SaveData {
+  if (typeof raw !== 'object' || raw === null) throw new SaveVersionError('save data is not an object');
+  let data = raw as Record<string, unknown>;
+  let version = typeof data.schemaVersion === 'number' ? data.schemaVersion : 0;
+  if (version === 0) {
+    data = { ...data, schemaVersion: 1 };
+    version = 1;
+  }
+  if (version > SAVE_VERSION) {
+    throw new SaveVersionError(`save was created by a newer version of CODE//ASCEND (format v${version})`);
+  }
+  while (version < SAVE_VERSION) {
+    const step = MIGRATIONS[version];
+    if (!step) throw new SaveVersionError(`no migration from v${version}`);
+    data = step(data);
+    version++;
+  }
+  return SaveDataSchema.parse(data);
+}

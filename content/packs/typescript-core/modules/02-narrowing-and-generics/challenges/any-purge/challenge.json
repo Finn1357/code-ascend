@@ -1,0 +1,27 @@
+{
+  "id": "any-purge",
+  "type": "refactor",
+  "title": "Any Purge",
+  "difficulty": 2,
+  "minutes": 8,
+  "skills": ["ts.narrowing", "ts.annotations"],
+  "objective": "Replace every any with a precise type without changing behaviour.",
+  "briefing": "This sensor module works — every test passes. But it is full of `any`, which switched the type checker off. One wrong property name and nobody would notice until production.\n\nReplace **every** `any` with a precise type. The `Reading` interface is already there. The behaviour must stay exactly the same.",
+  "story": "A contractor shipped the sensor module with `any` everywhere \"to make the errors go away\". They went away. So did the safety net.",
+  "hints": [
+    "`average` receives a list of numbers and returns a number. `bySensor` receives readings and a sensor name and returns the values.",
+    "`function average(values: number[]): number` and `function bySensor(readings: Reading[], sensor: string): number[]`.",
+    "Once the parameters are typed, the callback parameters need no annotation at all: `(r) => r.sensor === sensor` is inferred."
+  ],
+  "explanation": "`any` is contagious: every value derived from it is `any` too, so a typo like `r.sensr` would compile and silently produce `undefined`. With `Reading[]` and `number[]`, the checker knows every property and every return type — and the callback parameters are inferred from the array type, so precise types often mean *less* code to write. Refactoring keeps behaviour identical, which is why the tests already passed at the start.",
+  "starter": "starter.ts",
+  "solution": "solution.ts",
+  "quality": [{ "rule": "no-any", "message": "Replace every `any` with a precise type." }],
+  "tests": [
+    { "id": "avg", "name": "average of three", "kind": "call", "function": "average", "args": [[2, 4, 6]], "expected": 4 },
+    { "id": "avg-empty", "name": "average of nothing", "kind": "call", "function": "average", "args": [[]], "expected": 0 },
+    { "id": "sensor", "name": "values of one sensor", "kind": "call", "function": "bySensor", "args": [[{ "sensor": "T1", "value": 20 }, { "sensor": "T2", "value": 5 }, { "sensor": "T1", "value": 22 }], "T1"], "expected": [20, 22] },
+    { "id": "sensor-none", "name": "unknown sensor", "hidden": true, "kind": "call", "function": "bySensor", "args": [[{ "sensor": "T1", "value": 20 }], "X9"], "expected": [], "hint": "No matching readings → empty list." }
+  ],
+  "followUp": []
+}

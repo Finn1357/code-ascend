@@ -1,0 +1,60 @@
+{
+  "id": "neon-market",
+  "type": "project",
+  "title": "Neon Market",
+  "difficulty": 4,
+  "minutes": 60,
+  "skills": ["py.project.neon-market", "py.classes", "py.dicts", "py.exceptions", "py.strings"],
+  "objective": "Build a complete, tested program from several cooperating parts: data, a class, pricing rules and a command-line interface.",
+  "briefing": "Build the shop system for the Neon Market night bazaar. The project unlocks in **four milestones** — each one is tested once the previous milestone passes. All prices are integers in **cents**.\n\nThe mission file already contains the `CATALOG`, the `DISCOUNTS` and the skeleton of every function with a docstring describing the exact behaviour.\n\nWhen everything is green you have a real program: run it with **Run program** and type commands such as `add chip 2`, `code neon10`, `checkout`. After completing the project you can export it to your own folder and put it under Git.",
+  "story": "The night bazaar opens in one hour. Hundreds of traders, thousands of customers, and the old checkout system just printed a receipt for minus four thousand credits. The market council hired you.",
+  "stages": [
+    { "id": "catalog", "title": "Catalog online", "briefing": "`format_price(cents)` and `find_product(code)`.", "weight": 20 },
+    { "id": "cart", "title": "Cart core", "briefing": "The `Cart` class: `add`, `remove`, `items`, `count`.", "weight": 30 },
+    { "id": "pricing", "title": "Pricing engine", "briefing": "`subtotal`, `apply_code`, `discount` and `total`.", "weight": 25 },
+    { "id": "checkout", "title": "Checkout terminal", "briefing": "`receipt(cart)` and the interactive `main()` loop.", "weight": 25 }
+  ],
+  "sequential": true,
+  "hints": [
+    "Work milestone by milestone — later tests stay locked until the current milestone passes. Each docstring is the spec; the tests check exactly what it says.",
+    "`format_price`: `cents // 100` and `cents % 100` with `:02d`. In `Cart`, keep a dict `code -> quantity` and validate with `find_product` before changing it. `discount()`: percent codes are `subtotal * percent // 100`, flat codes never exceed the subtotal (`min`).",
+    "For `main()`: split each line into words, dispatch on the first word, and wrap the dispatch in `try` / `except ValueError as error: print(f\"! {error}\")` so a bad command never crashes the terminal."
+  ],
+  "explanation": "The project combines everything: a dict as a catalog, a class that protects its own state (validating every change through `find_product`), integer cents to avoid floating-point money errors, and a pricing method that keeps business rules in one place. The CLI is a thin layer on top: it parses text, calls the class and reports `ValueError`s as friendly messages instead of crashing. Separating logic (`Cart`, `receipt`) from input/output (`main`) is what made every part testable on its own.",
+  "starter": "starter.py",
+  "solution": "solution.py",
+  "quality": [{ "rule": "no-bare-except" }],
+  "tests": [
+    { "id": "price-basic", "stage": "catalog", "name": "formats a price", "kind": "call", "function": "format_price", "args": [1250], "expected": "12.50 cr" },
+    { "id": "price-small", "stage": "catalog", "name": "formats cents below one credit", "kind": "call", "function": "format_price", "args": [5], "expected": "0.05 cr" },
+    { "id": "find", "stage": "catalog", "name": "finds a product", "kind": "expr", "expr": "find_product(\"CHIP\")[\"name\"]", "expected": "Neural Chip" },
+    { "id": "find-case", "stage": "catalog", "name": "product codes are case-insensitive", "kind": "expr", "expr": "find_product(\"drone\")[\"price\"]", "expected": 8900 },
+    { "id": "find-unknown", "stage": "catalog", "name": "unknown products raise ValueError", "kind": "raises", "function": "find_product", "args": ["laser"], "exception": "ValueError" },
+    { "id": "price-zero", "stage": "catalog", "name": "formats zero", "hidden": true, "kind": "call", "function": "format_price", "args": [0], "expected": "0.00 cr", "hint": "Zero cents is still a price." },
+
+    { "id": "cart-add", "stage": "cart", "name": "adds items", "kind": "expr", "setup": "c = Cart()\nc.add(\"chip\", 2)\nc.add(\"cable\")", "expr": "c.items()", "expected": { "CHIP": 2, "CABLE": 1 } },
+    { "id": "cart-count", "stage": "cart", "name": "counts all units", "kind": "expr", "setup": "c = Cart()\nc.add(\"chip\", 2)\nc.add(\"cable\")", "expr": "c.count()", "expected": 3 },
+    { "id": "cart-remove", "stage": "cart", "name": "removes units", "kind": "expr", "setup": "c = Cart()\nc.add(\"chip\", 3)\nc.remove(\"chip\")", "expr": "c.items()", "expected": { "CHIP": 2 } },
+    { "id": "cart-remove-all", "stage": "cart", "name": "removing too many removes the line", "kind": "expr", "setup": "c = Cart()\nc.add(\"chip\")\nc.add(\"cable\")\nc.remove(\"chip\", 5)", "expr": "c.items()", "expected": { "CABLE": 1 } },
+    { "id": "cart-bad-qty", "stage": "cart", "name": "rejects non-positive quantities", "kind": "raises", "setup": "c = Cart()", "expr": "c.add(\"chip\", 0)", "exception": "ValueError" },
+    { "id": "cart-unknown", "stage": "cart", "name": "rejects unknown products", "hidden": true, "kind": "raises", "setup": "c = Cart()", "expr": "c.add(\"laser\")", "exception": "ValueError", "hint": "Validate through find_product before changing the cart." },
+    { "id": "cart-remove-missing", "stage": "cart", "name": "removing something not in the cart raises", "hidden": true, "kind": "raises", "setup": "c = Cart()", "expr": "c.remove(\"chip\")", "exception": "ValueError", "hint": "You cannot remove what is not there." },
+    { "id": "cart-accumulate", "stage": "cart", "name": "adding twice accumulates", "hidden": true, "kind": "expr", "setup": "c = Cart()\nc.add(\"visor\")\nc.add(\"VISOR\", 2)", "expr": "c.items()", "expected": { "VISOR": 3 }, "hint": "Codes are case-insensitive, quantities add up." },
+    { "id": "cart-copy", "stage": "cart", "name": "items() returns a copy", "hidden": true, "kind": "expr", "setup": "c = Cart()\nc.add(\"chip\")\nc.items()[\"CHIP\"] = 99", "expr": "c.count()", "expected": 1, "hint": "Changing the returned dict must not change the cart." },
+
+    { "id": "subtotal", "stage": "pricing", "name": "subtotal", "kind": "expr", "setup": "c = Cart()\nc.add(\"chip\", 2)\nc.add(\"cable\")", "expr": "c.subtotal()", "expected": 2699 },
+    { "id": "percent", "stage": "pricing", "name": "percent discount", "kind": "expr", "setup": "c = Cart()\nc.add(\"chip\")\nc.add(\"cable\")\nc.apply_code(\"NEON10\")", "expr": "[c.discount(), c.total()]", "expected": [144, 1305] },
+    { "id": "flat", "stage": "pricing", "name": "flat discount", "kind": "expr", "setup": "c = Cart()\nc.add(\"drone\")\nc.apply_code(\"GLITCH5\")", "expr": "c.total()", "expected": 8400 },
+    { "id": "invalid-code", "stage": "pricing", "name": "invalid codes raise ValueError", "kind": "raises", "setup": "c = Cart()", "expr": "c.apply_code(\"FREE100\")", "exception": "ValueError" },
+    { "id": "flat-floor", "stage": "pricing", "name": "a flat discount never goes below zero", "hidden": true, "kind": "expr", "setup": "c = Cart()\nc.add(\"cable\")\nc.apply_code(\"GLITCH5\")", "expr": "[c.discount(), c.total()]", "expected": [199, 0], "hint": "Nobody gets paid for shopping." },
+    { "id": "code-case", "stage": "pricing", "name": "codes are case-insensitive and the latest wins", "hidden": true, "kind": "expr", "setup": "c = Cart()\nc.add(\"visor\")\nc.apply_code(\"glitch5\")\nc.apply_code(\"neon10\")", "expr": "c.total()", "expected": 4050, "hint": "Only one code applies at a time — the most recent one." },
+    { "id": "no-code", "stage": "pricing", "name": "no code, no discount", "hidden": true, "kind": "expr", "setup": "c = Cart()\nc.add(\"chip\")", "expr": "[c.discount(), c.total()]", "expected": [0, 1250], "hint": "Without a code the total equals the subtotal." },
+
+    { "id": "receipt", "stage": "checkout", "name": "receipt without discount", "kind": "expr", "setup": "c = Cart()\nc.add(\"chip\", 2)\nc.add(\"cable\")", "expr": "receipt(c)", "expected": "NEON MARKET // RECEIPT\n2 x Neural Chip: 25.00 cr\n1 x Fiber Cable: 1.99 cr\nSubtotal: 26.99 cr\nTotal: 26.99 cr" },
+    { "id": "session", "stage": "checkout", "name": "interactive checkout session", "kind": "stdout", "stdin": "add chip 2\nadd cable\nadd laser\ncode neon10\nremove chip\ncheckout\n", "expected": "+ 2 x Neural Chip\n+ 1 x Fiber Cable\n! unknown product: laser\nCode NEON10 applied\n- 1 x Neural Chip\nNEON MARKET // RECEIPT\n1 x Neural Chip: 12.50 cr\n1 x Fiber Cable: 1.99 cr\nSubtotal: 14.49 cr\nDiscount: -1.44 cr\nTotal: 13.05 cr\n" },
+    { "id": "session-simple", "stage": "checkout", "name": "single-item checkout", "hidden": true, "kind": "stdout", "stdin": "add drone\ncheckout\n", "expected": "+ 1 x Courier Drone\nNEON MARKET // RECEIPT\n1 x Courier Drone: 89.00 cr\nSubtotal: 89.00 cr\nTotal: 89.00 cr\n", "hint": "The Discount line only appears when there is a discount." },
+    { "id": "session-errors", "stage": "checkout", "name": "bad commands never crash the terminal", "hidden": true, "kind": "stdout", "stdin": "fly\nremove visor\ncode free\n\nadd visor\ncheckout\n", "expected": "! unknown command: fly\n! not in cart: visor\n! invalid discount code: free\n+ 1 x AR Visor\nNEON MARKET // RECEIPT\n1 x AR Visor: 45.00 cr\nSubtotal: 45.00 cr\nTotal: 45.00 cr\n", "hint": "Every ValueError is printed as \"! <message>\" and the loop continues. Empty lines are ignored." },
+    { "id": "session-eof", "stage": "checkout", "name": "end of input without checkout", "hidden": true, "kind": "stdout", "stdin": "add chip\n", "expected": "+ 1 x Neural Chip\n", "hint": "When input runs out, the program simply ends." }
+  ],
+  "followUp": []
+}

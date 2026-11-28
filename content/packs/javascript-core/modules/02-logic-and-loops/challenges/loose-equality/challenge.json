@@ -1,0 +1,30 @@
+{
+  "id": "loose-equality",
+  "type": "fix-bug",
+  "title": "Loose Equality",
+  "difficulty": 2,
+  "minutes": 8,
+  "skills": ["js.conditionals", "js.loops"],
+  "objective": "Find the type-coercion bugs caused by == and fix them with strict comparisons.",
+  "briefing": "Two security functions let the wrong values through:\n\n- `isAuthorized(pin, expectedPin)` must be `true` **only** when `pin` is exactly the expected number. A text pin such as `'451'` must be rejected.\n- `countFailures(attempts)` counts the attempts that are the number `0` (the scanner sends `0` for a failed scan). Empty text `''` and `'0'` are noise, not failures.\n\nThe code runs without errors — the comparisons are wrong.",
+  "story": "Someone typed \"451\" into a keypad that expects the number 451. The door opened anyway.",
+  "hints": [
+    "Compare the expected and actual values of the failing tests. Which values are treated as equal even though their types differ?",
+    "`'451' == 451` and `'' == 0` are both `true`, because `==` converts types before comparing.",
+    "Replace both `==` with `===`."
+  ],
+  "explanation": "`==` converts both sides to a common type first: `'451' == 451` becomes `451 == 451`, and `'' == 0` becomes `0 == 0`. `===` compares type and value without any conversion, which is exactly what security checks need. Coercion bugs are silent — everything runs, the results are just wrong — so tests with values of the *wrong type* are essential.",
+  "starter": "starter.js",
+  "solution": "solution.js",
+  "bugCount": 2,
+  "quality": [{ "rule": "strict-equality" }],
+  "tests": [
+    { "id": "auth-number", "name": "the right number is accepted", "kind": "call", "function": "isAuthorized", "args": [451, 451], "expected": true },
+    { "id": "auth-text", "name": "the right digits as text are rejected", "kind": "call", "function": "isAuthorized", "args": ["451", 451], "expected": false },
+    { "id": "failures-basic", "name": "counts numeric zeros", "kind": "call", "function": "countFailures", "args": [[0, 7, 0]], "expected": 2 },
+    { "id": "failures-noise", "name": "ignores text that looks like zero", "hidden": true, "kind": "call", "function": "countFailures", "args": [[0, "", "0", null, 3]], "expected": 1, "hint": "Only the number 0 is a failed scan." },
+    { "id": "auth-zero", "name": "pin 0 matches 0", "hidden": true, "kind": "call", "function": "isAuthorized", "args": [0, 0], "expected": true, "hint": "0 is a valid pin." },
+    { "id": "auth-empty", "name": "empty input never matches", "hidden": true, "kind": "call", "function": "isAuthorized", "args": ["", 0], "expected": false, "hint": "An empty string is not the number 0." }
+  ],
+  "followUp": ["longest-rise"]
+}

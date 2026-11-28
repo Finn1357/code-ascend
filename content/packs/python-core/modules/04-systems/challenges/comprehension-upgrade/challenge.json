@@ -1,0 +1,40 @@
+{
+  "id": "comprehension-upgrade",
+  "type": "refactor",
+  "title": "Comprehension Upgrade",
+  "difficulty": 2,
+  "minutes": 10,
+  "skills": ["py.comprehensions", "core.clean-code"],
+  "objective": "Rewrite build-a-list loops as list and dict comprehensions without changing behaviour.",
+  "briefing": "All three functions already **work** — the behaviour tests pass. But the code-quality checks do not: this module must not contain any `for` **statements**.\n\nRewrite each function body as a comprehension so that the tests stay green and the quality checks pass.\n\n- `active_names(users)` — upper-cased names of all users whose `\"active\"` flag is `True`\n- `scaled(values, factor)` — every value multiplied by `factor`\n- `index_by_id(records)` — a dict mapping each record's `\"id\"` to its `\"name\"`",
+  "story": "Legacy telemetry code, written in a hurry during the Blackout. It works, but every new hire trips over it. Modernise it — carefully.",
+  "hints": [
+    "Run the tests first: everything is green except the quality check. Your job is to keep it that way while changing the shape.",
+    "The pattern `result = []` / `for x in items:` / `if cond: result.append(expr)` becomes `[expr for x in items if cond]`.",
+    "`return [u[\"name\"].upper() for u in users if u[\"active\"]]`, `return [v * factor for v in values]` and `return {r[\"id\"]: r[\"name\"] for r in records}`."
+  ],
+  "explanation": "A comprehension is the idiomatic Python form of *transform and filter*. Because the behaviour tests stayed green throughout, you can be sure the refactoring changed only the structure. The quality rule forbids `for` statements but not the `for` inside comprehensions — they are different constructs in Python's syntax tree.",
+  "starter": "starter.py",
+  "solution": "solution.py",
+  "quality": [
+    { "rule": "forbid-node", "node": "For", "message": "No `for` statements — use comprehensions instead." },
+    { "rule": "require-node", "node": "ListComp", "message": "Use at least one list comprehension." }
+  ],
+  "bonus": [
+    {
+      "id": "dict-comp",
+      "title": "Use a dict comprehension in index_by_id",
+      "xp": 20,
+      "rule": { "rule": "require-node", "node": "DictComp" }
+    }
+  ],
+  "tests": [
+    { "id": "active", "name": "upper-cases active users", "kind": "call", "function": "active_names", "args": [[{ "name": "nova", "active": true }, { "name": "kai", "active": false }, { "name": "zed", "active": true }]], "expected": ["NOVA", "ZED"] },
+    { "id": "scaled", "name": "scales values", "kind": "call", "function": "scaled", "args": [[1, 2.5, 4], 2], "expected": [2, 5.0, 8], "compare": "approx" },
+    { "id": "index", "name": "indexes records by id", "kind": "call", "function": "index_by_id", "args": [[{ "id": 7, "name": "drone" }, { "id": 9, "name": "relay" }]], "expected": { "7": "drone", "9": "relay" } },
+    { "id": "active-none", "name": "no active users", "hidden": true, "kind": "call", "function": "active_names", "args": [[{ "name": "kai", "active": false }]], "expected": [], "hint": "An empty result is still a list." },
+    { "id": "scaled-empty", "name": "scaling nothing", "hidden": true, "kind": "call", "function": "scaled", "args": [[], 3], "expected": [], "hint": "Empty input, empty output." },
+    { "id": "index-duplicate", "name": "later records win for duplicate ids", "hidden": true, "kind": "call", "function": "index_by_id", "args": [[{ "id": 1, "name": "old" }, { "id": 1, "name": "new" }]], "expected": { "1": "new" }, "hint": "Behaviour must match the original loop exactly — including duplicates." }
+  ],
+  "followUp": ["spaghetti-protocol"]
+}

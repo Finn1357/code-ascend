@@ -1,0 +1,36 @@
+{
+  "id": "array-upgrade",
+  "type": "refactor",
+  "title": "Array Upgrade",
+  "difficulty": 2,
+  "minutes": 10,
+  "skills": ["js.arrays", "js.functions"],
+  "objective": "Replace manual loops with filter, map and reduce without changing behaviour.",
+  "briefing": "Both functions already work — every test passes. But they are written like it is 2009, and the quality checks reject loops.\n\nRewrite them with array methods:\n\n- `strongSignals(readings, min)` → every reading `>= min`, formatted as `\"<n>dB\"`, in the original order\n- `totalPower(readings)` → the sum of all readings (`0` for an empty array)\n\nNo `for`, `for...of` or `while` allowed. The behaviour must stay exactly the same.",
+  "story": "The signal desk runs on code older than most of the operators. Modernise it without breaking a single reading.",
+  "hints": [
+    "`strongSignals` is a \"keep some, then transform\" job — that is `filter` followed by `map`.",
+    "`readings.filter((r) => r >= min).map((r) => `${r}dB`)`. For the total, `reduce` combines everything into one value.",
+    "`readings.reduce((sum, r) => sum + r, 0)` — the `0` start value makes the empty array return 0."
+  ],
+  "explanation": "Refactoring means changing structure, not behaviour — that is why the tests stay the same and already pass at the start. `filter` + `map` express \"keep these, turn them into that\" without an index or a result array to manage. `reduce` needs its start value: without `0`, an empty array throws a TypeError and a one-element array returns that element unchanged.",
+  "starter": "starter.js",
+  "solution": "solution.js",
+  "starterMustFail": true,
+  "quality": [
+    { "rule": "forbid-node", "node": "ForStatement", "message": "No classic `for` loops — use array methods." },
+    { "rule": "forbid-node", "node": "ForOfStatement", "message": "No `for...of` loops — use array methods." },
+    { "rule": "forbid-node", "node": "WhileStatement", "message": "No `while` loops — use array methods." },
+    { "rule": "require-call", "name": "filter" },
+    { "rule": "require-call", "name": "map" }
+  ],
+  "bonus": [{ "id": "reduce", "title": "Compute the total with reduce", "xp": 25, "rule": { "rule": "require-call", "name": "reduce" } }],
+  "tests": [
+    { "id": "strong", "name": "keeps and formats strong signals", "kind": "call", "function": "strongSignals", "args": [[10, 55, 40, 3], 40], "expected": ["55dB", "40dB"] },
+    { "id": "total", "name": "adds all readings", "kind": "call", "function": "totalPower", "args": [[1, 2, 3]], "expected": 6 },
+    { "id": "total-empty", "name": "total of nothing", "hidden": true, "kind": "call", "function": "totalPower", "args": [[]], "expected": 0, "hint": "An empty array still has a total: 0." },
+    { "id": "strong-empty", "name": "no readings", "hidden": true, "kind": "call", "function": "strongSignals", "args": [[], 1], "expected": [], "hint": "Nothing in, nothing out." },
+    { "id": "pure", "name": "does not modify the input", "hidden": true, "kind": "expr", "setup": "const input = [5, 50];\nstrongSignals(input, 10);", "expr": "input", "expected": [5, 50], "hint": "Array methods return new arrays — do not change the original." }
+  ],
+  "followUp": ["inventory-value"]
+}

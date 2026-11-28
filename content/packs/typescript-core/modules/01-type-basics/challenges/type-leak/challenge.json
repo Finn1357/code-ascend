@@ -1,0 +1,28 @@
+{
+  "id": "type-leak",
+  "type": "fix-bug",
+  "title": "Type Leak",
+  "difficulty": 1,
+  "minutes": 6,
+  "skills": ["ts.annotations"],
+  "objective": "Use a type error to find a real bug, and fix the cause instead of silencing the checker.",
+  "briefing": "Battery readings arrive as text such as `' 5'`. `totalCharge([' 5', '7 '])` should return `12` — it returns the string `\"057\"`.\n\nThe type checker has already found the cause. Look at the red squiggle in the editor (or the **typecheck** result after a run), then fix the code so both the tests and the type check pass.",
+  "story": "The charge monitor reports 057 % battery. Engineering is not amused.",
+  "hints": [
+    "The type error is on the `return` line of `parseCharge`: the function promises a `number` but returns something else.",
+    "`raw.trim()` is still a string. Adding a string to a number with `+=` concatenates instead of adding.",
+    "`return Number(raw.trim());`"
+  ],
+  "explanation": "`parseCharge` declared `: number` but returned a string. JavaScript would have happily concatenated `0 + '5' + '7'` into `'057'` at runtime; TypeScript refused the mismatch before anything ran (TS2322). Converting with `Number(...)` fixes the cause. Silencing the checker (`as any`, or changing the return type to `string`) would have kept the bug — the error message was the shortest path to the real problem.",
+  "starter": "starter.ts",
+  "solution": "solution.ts",
+  "bugCount": 1,
+  "quality": [{ "rule": "no-any" }],
+  "tests": [
+    { "id": "parse", "name": "parses a padded reading", "kind": "call", "function": "parseCharge", "args": ["  5 "], "expected": 5 },
+    { "id": "total", "name": "adds readings as numbers", "kind": "call", "function": "totalCharge", "args": [[" 5", "7 "]], "expected": 12 },
+    { "id": "empty", "name": "no readings", "hidden": true, "kind": "call", "function": "totalCharge", "args": [[]], "expected": 0, "hint": "No readings add up to 0." },
+    { "id": "decimal", "name": "decimal reading", "hidden": true, "kind": "call", "function": "parseCharge", "args": ["12.5"], "expected": 12.5, "hint": "Number() keeps decimals." }
+  ],
+  "followUp": ["compile-check"]
+}

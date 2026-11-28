@@ -1,0 +1,82 @@
+# CODE//ASCEND
+
+> **Don't just learn to code. Become a developer.**
+
+CODE//ASCEND is a VS Code extension that turns learning to program into a developer RPG. You write real code in the real editor, real tests judge it, and every skill you prove grows your operator, your rank and your skill tree — wrapped in a dark, cyberpunk developer aesthetic.
+
+No account. No server. No telemetry. No mandatory AI. Everything runs and stays on your machine.
+
+## What you get in Phase 1 — *Genesis*
+
+- **Cinematic start** — a skippable boot sequence and an onboarding that builds a personal path (experience, goals, intensity, interests, story mode, companion personality, English/German interface).
+- **Command Center** — your next objective *with the reason why*, learning path, boss battle, voluntary daily challenge, spaced-repetition "Memory Sync", statistics, personal bests, achievements, portfolio.
+- **Python: Genesis Protocol** — 6 modules, 14 interactive lessons with runnable examples and knowledge checks, 27 missions:
+  write the code · complete the code · fix the bug · refactor · algorithm · optimize · predict the output · knowledge quiz.
+- **Boss battle — THE CORRUPTED CORE** — three stages (stabilize, rebuild, purge), an HP bar driven by real test results, and a battle analysis.
+- **Capstone project — NEON MARKET** — a shop system with a cart class, pricing engine and a real command-line checkout, in four milestones. Export it to your own folder and put it under Git.
+- **New in 0.2.0 — JavaScript: Neon Runtime** — 4 modules, 6 lessons, 13 missions and the boss battle *THE KERNEL DAEMON*, executed with real Node.js. No extra install: if Node is not on your PATH, CODE//ASCEND uses the Node runtime built into VS Code. Switch courses any time; progress is kept per course.
+- **New in 0.3.0 — TypeScript: Type Grid** — 3 modules, 4 lessons, 10 missions and the boss battle *THE TYPE WARDEN*. Missions are graded by the tests **and** a strict type check with the real TypeScript compiler; the editor shows the same type errors live. Nothing to install.
+- **Real execution** — an isolated Python process (or an optional locked-down Docker container) runs visible and hidden tests, AST code-quality checks and bonus objectives. Errors are underlined in the editor.
+- **Honest progression** — XP rewards effort exactly once (no farming); a separate competence model (*seen → understood → assisted → independent → transfer*) shows what you can actually do. 8 ranks, skill points, 21 achievements (some hidden), 8 themes.
+- **NEXUS** — a companion with five personalities (or none at all).
+
+## Requirements
+
+- VS Code **1.100** or newer
+- **Python 3.9+** for running Python code (lessons and quizzes work without it). Detection order: setting `codeAscend.execution.pythonPath` → `py -3` (Windows) → `python3` → `python`.
+- **JavaScript and TypeScript** need nothing extra (the TypeScript compiler ships with the extension). Detection order: setting `codeAscend.execution.nodePath` → `node` on the PATH (≥ 18) → VS Code's built-in Node runtime.
+
+## Getting started
+
+1. Install the VSIX: *Extensions* view → `…` → *Install from VSIX…* → `code-ascend-0.3.0.vsix`.
+2. Click the CODE//ASCEND icon in the activity bar, or run **CODE//ASCEND: Open Command Center**.
+3. Follow the boot sequence. When a mission opens, write your code in the editor and press ▶ in the editor title bar (or `Ctrl+Alt+Enter`).
+
+## Commands
+
+| Command | |
+|---|---|
+| CODE//ASCEND: Open Command Center | Main dashboard |
+| CODE//ASCEND: Run Mission Tests | Run the tests of the mission file in the active editor (`Ctrl+Alt+Enter`) |
+| CODE//ASCEND: Run Mission File | Run the mission program without tests |
+| CODE//ASCEND: Open Skill Tree / Open Sandbox | |
+| CODE//ASCEND: Export / Import Progress… | JSON backup of all local data |
+| CODE//ASCEND: Delete All Local Data… | Removes profile, progress and mission files |
+| CODE//ASCEND: Re-detect Runtimes (Python, Node.js) | After installing or changing a runtime |
+
+## Settings (machine scope — cannot be set by a workspace)
+
+| Setting | Default | |
+|---|---|---|
+| `codeAscend.execution.pythonPath` | *(auto)* | Absolute interpreter path |
+| `codeAscend.execution.sandbox` | `process` | `process` or `docker` |
+| `codeAscend.execution.nodePath` | *(auto)* | Absolute Node.js path for JavaScript missions |
+| `codeAscend.execution.dockerImage` | `python:3.12-alpine` | Image for Python in the Docker sandbox |
+| `codeAscend.execution.nodeDockerImage` | `node:22-alpine` | Image for JavaScript in the Docker sandbox |
+| `codeAscend.execution.timeoutSeconds` | `10` | Per run |
+
+Interface preferences (theme, motion, sound, story mode, NEXUS, language) live in the Profile view.
+
+## Privacy & security
+
+All data is stored locally in VS Code's global storage. Running code requires a trusted workspace. Learner code runs in an isolated interpreter with a scrubbed environment, timeouts and output limits — see [SECURITY.md](SECURITY.md).
+
+## Development
+
+```bash
+npm install
+npm run build            # extension (esbuild) + webview (Vite)
+npm test                 # unit, execution and content verification (Vitest)
+npm run typecheck
+npm run test:integration # inside a real VS Code instance
+npm run preview          # webview in a browser with the real core engines (dev only)
+npm run package          # VSIX
+```
+
+Press **F5** in VS Code to launch an Extension Development Host.
+
+Documentation: [Product vision](PRODUCT_VISION.md) · [Architecture](ARCHITECTURE.md) · [Design system](DESIGN_SYSTEM.md) · [Game design](GAME_DESIGN.md) · [Content schema](CONTENT_SCHEMA.md) · [Security](SECURITY.md) · [Testing](TESTING.md) · [Roadmap](ROADMAP.md) · [ADRs](docs/adr/README.md)
+
+## License
+
+Not yet chosen — see `package.json` (`UNLICENSED`). Bundled third-party components: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

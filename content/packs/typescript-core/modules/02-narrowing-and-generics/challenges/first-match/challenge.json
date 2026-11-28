@@ -1,0 +1,29 @@
+{
+  "id": "first-match",
+  "type": "write-code",
+  "title": "First Match",
+  "difficulty": 3,
+  "minutes": 12,
+  "skills": ["ts.generics", "ts.null-safety"],
+  "objective": "Write generic helpers that keep the caller's types intact.",
+  "briefing": "Write two generic utilities (the signatures are already in your file):\n\n- `firstMatch(items, predicate)` → the first item for which `predicate(item)` is `true`, or `undefined` if none matches\n- `groupBy(items, key)` → an object that maps each key to the items with that key, in their original order\n\n```ts\nfirstMatch([3, 8, 12], (n) => n > 5)          // 8\ngroupBy(['ada', 'lin', 'al'], (s) => s[0])     // { a: ['ada', 'al'], l: ['lin'] }\n```\n\nThe type parameter `T` must flow through: the result of `firstMatch` on numbers is a number, not `any`.",
+  "story": "Every subsystem has its own copy of \"find the first one\" and \"group these\". Write them once, generically, and retire the copies.",
+  "hints": [
+    "`firstMatch` is a loop that returns as soon as the predicate says `true`; after the loop, return `undefined`.",
+    "For `groupBy`, start with `const groups: Record<string, T[]> = {};`, compute `const k = key(item)` for each item and push into `groups[k]` — create the array first if it does not exist.",
+    "`(groups[k] ??= []).push(item);` creates the array on first use and pushes in one line."
+  ],
+  "explanation": "Generics let one implementation serve every type while keeping full type information: `firstMatch<number>` returns `number | undefined`, `firstMatch<Drone>` returns `Drone | undefined`. The `| undefined` in the return type is honest about the \"no match\" case and forces callers to handle it — the same idea as `Array.prototype.find`. `Record<string, T[]>` describes the grouping result precisely, and `??=` (\"assign if missing\") keeps the bucket creation readable.",
+  "starter": "starter.ts",
+  "solution": "solution.ts",
+  "quality": [{ "rule": "no-any" }],
+  "tests": [
+    { "id": "number", "name": "first number above 5", "kind": "expr", "expr": "firstMatch([3, 8, 12], (n) => n > 5)", "expected": 8 },
+    { "id": "object", "name": "first ready drone", "kind": "expr", "expr": "firstMatch([{ id: 'a', ok: false }, { id: 'b', ok: true }, { id: 'c', ok: true }], (d) => d.ok)", "expected": { "id": "b", "ok": true } },
+    { "id": "none", "name": "no match gives undefined", "kind": "expr", "expr": "firstMatch([1, 2], (n) => n > 5) === undefined", "expected": true },
+    { "id": "group", "name": "groups by first letter", "kind": "expr", "expr": "groupBy(['ada', 'lin', 'al'], (s) => s[0])", "expected": { "a": ["ada", "al"], "l": ["lin"] } },
+    { "id": "group-empty", "name": "grouping nothing", "hidden": true, "kind": "expr", "expr": "groupBy([], (s) => String(s))", "expected": {}, "hint": "No items → an empty object." },
+    { "id": "group-objects", "name": "groups drones by sector", "hidden": true, "kind": "expr", "expr": "groupBy([{ id: 'D1', sector: 'N7' }, { id: 'D2', sector: 'S1' }, { id: 'D3', sector: 'N7' }], (d) => d.sector)", "expected": { "N7": [{ "id": "D1", "sector": "N7" }, { "id": "D3", "sector": "N7" }], "S1": [{ "id": "D2", "sector": "S1" }] }, "hint": "Keep the original order inside each group." }
+  ],
+  "followUp": []
+}

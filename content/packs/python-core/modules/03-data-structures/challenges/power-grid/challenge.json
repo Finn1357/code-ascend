@@ -1,0 +1,38 @@
+{
+  "id": "power-grid",
+  "type": "write-code",
+  "title": "Power Grid",
+  "difficulty": 2,
+  "minutes": 10,
+  "skills": ["py.functions", "py.conditionals"],
+  "objective": "Write functions with parameters, default values and return values.",
+  "briefing": "Implement three functions for the district's power grid. Each must **return** its result.\n\n1. `power_draw(devices, watts_each=60)` — total watts drawn by `devices` identical devices.\n2. `grid_status(load, capacity)` — `\"OVERLOAD\"` if `load` is above `capacity`, `\"WARNING\"` if `load` is at least 80 % of `capacity`, otherwise `\"STABLE\"`.\n3. `daily_cost(watts, hours, price_per_kwh=0.3)` — the cost of running `watts` for `hours`, rounded to 2 decimals. One kilowatt-hour (kWh) is 1000 watts for one hour.",
+  "story": "Night market season. Every stall wants more power and the grid is one spike away from a blackout. Give the engineers functions they can trust.",
+  "examples": [
+    { "call": "power_draw(3)", "result": "180" },
+    { "call": "grid_status(90, 100)", "result": "'WARNING'" },
+    { "call": "daily_cost(1000, 5)", "result": "1.5" }
+  ],
+  "hints": [
+    "A default value goes straight into the signature: `def power_draw(devices, watts_each=60):`.",
+    "Check OVERLOAD first, then WARNING (`load >= 0.8 * capacity`). For the cost: watts / 1000 gives kilowatts; multiply by hours and price.",
+    "`return round(watts / 1000 * hours * price_per_kwh, 2)` — and remember: return, don't print."
+  ],
+  "explanation": "Default parameters make the common case short (`power_draw(3)`) while keeping flexibility (`power_draw(2, 100)`). Keyword arguments (`power_draw(watts_each=10, devices=4)`) work automatically. Checking the most severe condition first keeps `grid_status` correct at the boundaries, and `round(x, 2)` keeps money values readable.",
+  "starter": "starter.py",
+  "solution": "solution.py",
+  "tests": [
+    { "id": "draw-default", "name": "power_draw uses 60 W by default", "kind": "call", "function": "power_draw", "args": [3], "expected": 180 },
+    { "id": "draw-custom", "name": "power_draw with custom wattage", "kind": "call", "function": "power_draw", "args": [2, 100], "expected": 200 },
+    { "id": "draw-keywords", "name": "power_draw with keyword arguments", "kind": "call", "function": "power_draw", "kwargs": { "watts_each": 10, "devices": 4 }, "expected": 40 },
+    { "id": "status-warning", "name": "90 % load is a WARNING", "kind": "call", "function": "grid_status", "args": [90, 100], "expected": "WARNING" },
+    { "id": "status-overload", "name": "above capacity is OVERLOAD", "kind": "call", "function": "grid_status", "args": [101, 100], "expected": "OVERLOAD" },
+    { "id": "cost-default", "name": "cost at the default price", "kind": "call", "function": "daily_cost", "args": [1000, 5], "expected": 1.5, "compare": "approx" },
+    { "id": "status-boundary", "name": "exactly 80 % is a WARNING", "hidden": true, "kind": "call", "function": "grid_status", "args": [80, 100], "expected": "WARNING", "hint": "\"At least 80 %\" includes 80 % itself." },
+    { "id": "status-stable", "name": "just below 80 % is STABLE", "hidden": true, "kind": "call", "function": "grid_status", "args": [79.9, 100], "expected": "STABLE", "hint": "Loads under the warning threshold are stable." },
+    { "id": "status-full", "name": "exactly at capacity is a WARNING, not an overload", "hidden": true, "kind": "call", "function": "grid_status", "args": [100, 100], "expected": "WARNING", "hint": "Overload means *above* capacity." },
+    { "id": "cost-custom", "name": "cost with a custom price", "hidden": true, "kind": "call", "function": "daily_cost", "args": [250, 24, 0.4], "expected": 2.4, "compare": "approx", "hint": "250 W for 24 h is 6 kWh." },
+    { "id": "cost-rounding", "name": "cost is rounded to 2 decimals", "hidden": true, "kind": "call", "function": "daily_cost", "args": [60, 1], "expected": 0.02, "compare": "approx", "hint": "0.018 rounds to 0.02." }
+  ],
+  "followUp": ["ghost-in-the-machine"]
+}

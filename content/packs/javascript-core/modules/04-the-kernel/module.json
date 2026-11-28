@@ -1,0 +1,6 @@
+{
+  "id": "the-kernel",
+  "title": "The Kernel",
+  "summary": "Boss battle. Strings, objects, arrays and errors — under pressure, in one corrupted log daemon.",
+  "items": ["challenge:kernel-daemon"]
+}

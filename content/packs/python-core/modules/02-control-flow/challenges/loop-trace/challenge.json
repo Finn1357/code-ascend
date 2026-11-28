@@ -1,0 +1,20 @@
+{
+  "id": "loop-trace",
+  "type": "predict-output",
+  "title": "Loop Trace",
+  "difficulty": 2,
+  "minutes": 4,
+  "skills": ["py.loops"],
+  "objective": "Trace a loop with range(start, stop, step) and an accumulator by hand.",
+  "briefing": "Trace the loop by hand — write down `i` and `total` after every iteration — then type the exact output.",
+  "story": "The navigation computer replays its last loop. Prove you can follow it without running it.",
+  "hints": [
+    "First list the values `range(1, 8, 2)` produces. Is 8 included?",
+    "`range(1, 8, 2)` gives 1, 3, 5, 7. `total` starts at 0 and grows by `i` each round.",
+    "After each round: (1, 1), (3, 4), (5, 9), (7, 16). The final print runs once, after the loop."
+  ],
+  "explanation": "`range(1, 8, 2)` yields 1, 3, 5, 7. The accumulator grows to 1, 4, 9, 16 — sums of consecutive odd numbers are square numbers. `print(i, total)` separates its values with one space, and the last line runs only once, after the loop finishes.",
+  "snippet": "snippet.py",
+  "expected": "1 1\n3 4\n5 9\n7 16\ndone 16\n",
+  "followUp": ["off-by-one"]
+}

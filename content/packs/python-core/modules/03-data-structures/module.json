@@ -1,0 +1,18 @@
+{
+  "id": "data-structures",
+  "title": "Data Structures",
+  "summary": "Functions, lists and dictionaries — the tools every real program is built from.",
+  "items": [
+    "lesson:functions",
+    "challenge:power-grid",
+    "lesson:lists",
+    "challenge:mutation-trap",
+    "challenge:message-filter",
+    "challenge:ghost-in-the-machine",
+    "lesson:dictionaries",
+    "challenge:dict-trace",
+    "challenge:inventory-count",
+    "challenge:last-transmission"
+  ],
+  "placement": ["challenge:inventory-count", "challenge:last-transmission"]
+}

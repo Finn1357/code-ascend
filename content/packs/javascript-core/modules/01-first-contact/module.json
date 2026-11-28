@@ -1,0 +1,14 @@
+{
+  "id": "first-contact",
+  "title": "First Contact",
+  "summary": "console.log, const and let, types, strings and template literals.",
+  "items": [
+    "lesson:hello-runtime",
+    "challenge:boot-log",
+    "challenge:const-crash",
+    "lesson:strings-and-templates",
+    "challenge:callsign-format",
+    "challenge:type-scan"
+  ],
+  "placement": ["challenge:const-crash", "challenge:callsign-format"]
+}

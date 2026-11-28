@@ -1,0 +1,25 @@
+{
+  "id": "access-granted",
+  "type": "write-code",
+  "title": "Access Granted",
+  "difficulty": 1,
+  "minutes": 6,
+  "skills": ["py.strings", "py.syntax"],
+  "objective": "Read input, clean it up and print a formatted greeting.",
+  "briefing": "Write a program that reads the operator's name with `input()` and prints exactly two lines.\n\nFor the input `Nova` the output must be:\n\n```text\nACCESS GRANTED\nWelcome, Nova. Your terminal is ready.\n```\n\n- Call `input()` **without** a prompt text — the tests compare the output character for character.\n- Names may arrive with extra spaces around them. Remove them.",
+  "story": "A new operator is at the terminal. The welcome protocol is missing. Write it.",
+  "hints": [
+    "`name = input()` stores what the user typed. What string method removes surrounding spaces?",
+    "Print the first line as plain text. For the second, an f-string lets you place `name` inside the sentence.",
+    "`name = input().strip()` then `print(f\"Welcome, {name}. Your terminal is ready.\")`."
+  ],
+  "explanation": "`input()` returns the typed text as a string, and `.strip()` removes leading and trailing whitespace. An f-string drops the cleaned name into the sentence. A prompt like `input(\"Name: \")` would also be printed and change the output — that is why the briefing asks for none.",
+  "starter": "starter.py",
+  "solution": "solution.py",
+  "tests": [
+    { "id": "nova", "name": "greets Nova", "kind": "stdout", "stdin": "Nova\n", "expected": "ACCESS GRANTED\nWelcome, Nova. Your terminal is ready.\n" },
+    { "id": "kai", "name": "greets Kai", "kind": "stdout", "stdin": "Kai\n", "expected": "ACCESS GRANTED\nWelcome, Kai. Your terminal is ready.\n" },
+    { "id": "spaces", "name": "strips surrounding spaces", "hidden": true, "kind": "stdout", "stdin": "   Zed Shaw  \n", "expected": "ACCESS GRANTED\nWelcome, Zed Shaw. Your terminal is ready.\n", "hint": "Some operators type extra spaces around their name." }
+  ],
+  "followUp": ["signal-formatter"]
+}

@@ -1,0 +1,30 @@
+{
+  "id": "drone-registry",
+  "type": "write-code",
+  "title": "Drone Registry",
+  "difficulty": 2,
+  "minutes": 9,
+  "skills": ["ts.objects", "ts.null-safety"],
+  "objective": "Work with an interface, including an optional property the type checker makes you handle.",
+  "briefing": "The registry stores drones as `Drone` objects (see the interface in your file). Write:\n\n- `describeDrone(drone)` → `'D-7 [82%] scout,relay'` — tags joined with `,`; a drone without tags (missing **or** empty) is `'untagged'`\n- `lowBattery(drones, threshold)` → the ids of all drones with `battery` **below** `threshold`, in order\n\n`tags` is optional — strict mode will not let you use it without checking.",
+  "story": "Fleet control wants one readable line per drone, and a list of who needs charging before the night shift.",
+  "hints": [
+    "`drone.tags` has the type `string[] | undefined`. Check it before calling `.join` or reading `.length`.",
+    "`const tags = drone.tags && drone.tags.length > 0 ? drone.tags.join(',') : 'untagged';` then build the line with a template literal.",
+    "`lowBattery` is `filter` by battery, then `map` to the id."
+  ],
+  "explanation": "The interface documents the data, and the optional `tags?` turns into `string[] | undefined` — so the checker forces you to handle drones without tags before using them. Checking `drone.tags && drone.tags.length > 0` narrows the type inside the condition. `filter` + `map` keep `lowBattery` fully typed: the result is inferred as `string[]` without a single annotation inside.",
+  "starter": "starter.ts",
+  "solution": "solution.ts",
+  "examples": [{ "call": "describeDrone({ id: 'D-7', battery: 82, tags: ['scout'] })", "result": "'D-7 [82%] scout'" }],
+  "quality": [{ "rule": "no-any" }],
+  "tests": [
+    { "id": "tags", "name": "joins tags", "kind": "call", "function": "describeDrone", "args": [{ "id": "D-7", "battery": 82, "tags": ["scout", "relay"] }], "expected": "D-7 [82%] scout,relay" },
+    { "id": "untagged", "name": "drone without tags", "kind": "call", "function": "describeDrone", "args": [{ "id": "D-9", "battery": 40 }], "expected": "D-9 [40%] untagged" },
+    { "id": "low", "name": "drones below the threshold", "kind": "call", "function": "lowBattery", "args": [[{ "id": "D-7", "battery": 82 }, { "id": "D-9", "battery": 40 }, { "id": "D-2", "battery": 12 }], 50], "expected": ["D-9", "D-2"] },
+    { "id": "empty-tags", "name": "empty tag list", "hidden": true, "kind": "call", "function": "describeDrone", "args": [{ "id": "D-3", "battery": 100, "tags": [] }], "expected": "D-3 [100%] untagged", "hint": "An empty tag list counts as untagged too." },
+    { "id": "none-low", "name": "everyone is charged", "hidden": true, "kind": "call", "function": "lowBattery", "args": [[{ "id": "D-7", "battery": 82 }], 50], "expected": [], "hint": "No drone below the threshold → empty list." },
+    { "id": "boundary", "name": "exactly at the threshold", "hidden": true, "kind": "call", "function": "lowBattery", "args": [[{ "id": "D-5", "battery": 50 }], 50], "expected": [], "hint": "Below means strictly less than." }
+  ],
+  "followUp": ["status-light"]
+}

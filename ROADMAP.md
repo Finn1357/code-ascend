@@ -1,0 +1,78 @@
+# CODE//ASCEND — Roadmap & honest status
+
+Last updated: 2026-11-28 · Version 0.3.0
+
+Legend: ✅ done and verified · 🟡 implemented, partially verified · ⏳ planned · ❌ not started
+
+## Phase 1 — Genesis (vertical slice) — **✅ complete, with the limitations listed below**
+
+| Requirement | Status | Evidence |
+|---|---|---|
+| Installable VS Code extension | ✅ | `npm run package` → `code-ascend-0.1.0.vsix`; integration tests activate it in VS Code stable |
+| Command Center | ✅ | `src/webview/views/CommandCenter.tsx`; visually checked in 4 themes, EN/DE, 640 px width |
+| Own design system | ✅ | `src/webview/design/*`, [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md), 8 themes |
+| Onboarding (cinematic intro + profile + personalised path) | ✅ | `Boot.tsx`, `Onboarding.tsx`; skip-able (Esc), reduced-motion aware |
+| Local profile, persistent progress | ✅ | `FileStore` (atomic write + backup + corrupt-file recovery), unit + integration tests |
+| Python introduction course | ✅ | `content/packs/python-core`: 6 modules, 14 lessons |
+| Interactive tutorials | ✅ | runnable lesson code (real execution) + retrieval checks; every block verified by `test:content` |
+| ≥ 20 verified challenges, multiple types | ✅ | 27 missions, 10 types; every solution passes, every starter fails, every predicted output matches real execution |
+| Real code execution and tests | ✅ | `ascend_harness.py` + `PythonExecutor`; 13 harness tests + 4 runner tests + integration test |
+| Tiered hints | ✅ | 3 tiers per mission (enforced by schema test), reveal-solution flow |
+| XP and levels | ✅ | idempotent ledger, unit-tested anti-farming |
+| First achievements | ✅ | 21 achievable (4 hidden), rule-based, unit-tested |
+| Interactive skill tree | ✅ | zoom/pan/keyboard, 5 node states, details panel |
+| ≥ 1 boss battle | ✅ | *The Corrupted Core*, 3 stages, HP from real results |
+| First small capstone project | ✅ | *Neon Market*, 4 sequential milestones, CLI, export to folder |
+| Documentation set | ✅ | all 10 files from the brief + ADRs |
+
+### Known limitations (Phase 1)
+
+- **Docker sandbox** — implemented and unit-tested at argument level; *not verified live* because no Docker daemon was running on the build machine. 🟡
+- **Platforms** — developed and tested on Windows 11. POSIX paths (process-group kill, `resource` limits in the harness) are implemented but not yet run on macOS/Linux. 🟡
+- **Course language** — UI in English and German; course content is English only.
+- **Platforms** apply to the Node harness as well (developed and tested on Windows 11).
+- **Mission files** live in VS Code's global storage (not user-configurable yet). Project export copies them to a chosen folder.
+- **Accessibility** — keyboard navigation, focus styles, reduced motion, live regions and a VS Code-native theme are built in; no formal WCAG audit yet (Phase 5).
+- **Sound** — synthesised effects are implemented but off by default and not covered by automated tests.
+- **No ESLint** yet; `tsc` strict mode is the static gate.
+- Ranks above *Architect* need a lot of content; *Cyber Overlord* (bosses in two languages) became reachable with the JavaScript boss in 0.2.0.
+
+## Phase 2 — Expansion — 🟡 in progress (milestones 2.1 and 2.2 done)
+
+| Milestone | Scope | Status |
+|---|---|---|
+| **2.1 Polyglot** (v0.2.0) | Language-agnostic execution pipeline, Node.js harness, host-side JS analysis, Node detection with VS Code's built-in runtime as fallback, JavaScript course *Neon Runtime* (4 modules, 6 lessons, 13 missions incl. boss), course switching, per-language sandbox and runtime status | ✅ 269 Vitest tests (144 real-execution content checks across both packs), 6 VS Code integration tests incl. a JavaScript mission, VSIX built ([ADR 0007](docs/adr/0007-polyglot-runtime.md)) |
+| **2.2 TypeScript** (v0.3.0) | Strict type check in the host as a required quality result, position-preserving type erasure (ts-blank-space) on the Node harness, lazily loaded compiler bundle, editor parity via per-mission `tsconfig.json`; TypeScript course *Type Grid* (3 modules, 4 lessons, 10 missions incl. boss) | ✅ 329 Vitest tests (191 real-execution content checks across three packs), 7 VS Code integration tests incl. a TypeScript mission, VSIX built ([ADR 0008](docs/adr/0008-typescript-missions.md)) |
+| 2.3 Modes | Speed Run, Debugging Detective, Code Review, Test Writing, Broken System, Legacy Code, Nightmare | ⏳ |
+| 2.4 Weekly & specialisation | Weekly missions, more skill trees, specialisation choice in the tree view | ⏳ |
+| 2.5 Practice & stats | Review sessions mixing code challenges; time on task and per-skill history | ⏳ |
+| 2.6 Projects & tooling | Guided / semi-guided / independent project tiers, multi-file projects, a JavaScript capstone project, configurable mission folder, ESLint + design-token lint | ⏳ |
+
+### Known limitations (2.1 / 2.2)
+
+- TypeScript missions use erasable syntax only: `enum`, `namespace` and constructor parameter properties are rejected with a hint (by design, ADR 0008).
+- The TypeScript course has no capstone project yet either; both JS and TS projects come with the project tiers in 2.6.
+- The compiler bundle makes the VSIX ~1.8 MB (was ~0.6 MB); it is loaded only on the first TypeScript run.
+
+- The JavaScript course has no capstone project yet (the Python course does) — planned with the project tiers in 2.6.
+- JavaScript missions run as plain scripts (no `import` / `export`); ES modules come with multi-file projects.
+- The Docker sandbox for JavaScript (`node:22-alpine`) is implemented like the Python one but, like it, not verified against a live Docker daemon.
+- Course content is English only; the UI is English and German.
+
+## Phase 3 — NEXUS Protocol — ⏳
+
+- `AIProvider` interface (Anthropic, OpenAI, Ollama, OpenAI-compatible) with keys in SecretStorage
+- Socratic tutoring policy, AI hints after built-in tiers, AI code review
+- Validated AI-generated exercises (must pass the harness with a reference solution before being shown)
+
+## Phase 4 — Multiverse — ⏳
+
+- More languages and technology paths; specialisations (Web, Backend, Game Dev, AI, Data, Systems…)
+- Content Creator SDK: documented schemas, CLI validator, example packs, pack import with trust levels
+- Extended portfolio; optional community sharing (no server required for core use)
+
+## Phase 5 — Ascension — ⏳
+
+- Accessibility and security audits, performance profiling, content QA pass
+- Optional prestige levels
+- Marketplace preparation (license decision, publisher, screenshots), signed VSIX releases

@@ -1,0 +1,34 @@
+{
+  "id": "data-drone",
+  "type": "write-code",
+  "title": "Data Drone",
+  "difficulty": 3,
+  "minutes": 12,
+  "skills": ["py.classes", "py.exceptions"],
+  "objective": "Design a small class with an initialiser, state-changing methods and validation.",
+  "briefing": "Implement the class `Drone`.\n\n- `Drone(name, battery=100)` — starts at `position` 0 with the given battery.\n- `fly(distance)` — moves the drone forward. Each unit of distance costs 1 battery. If the battery is not enough, the drone flies **as far as it can**. Returns the distance actually flown. A distance of 0 or less raises `ValueError`.\n- `status()` — returns e.g. `\"Hawk @ 30 [70%]\"` (name, position, battery).",
+  "story": "Courier drones carry data shards between the market towers. The firmware team needs a clean model before they flash a thousand units.",
+  "examples": [
+    { "call": "d = Drone(\"Hawk\"); d.fly(30)", "result": "30" },
+    { "call": "d.status()", "result": "'Hawk @ 30 [70%]'" }
+  ],
+  "hints": [
+    "`__init__` stores `name`, `battery` and `position` on `self`.",
+    "In `fly`, validate first. The distance actually flown is the smaller of `distance` and the remaining battery — `min()` does exactly that.",
+    "`flown = min(distance, self.battery)`, then `self.position += flown`, `self.battery -= flown`, `return flown`."
+  ],
+  "explanation": "The class keeps position and battery consistent by only changing them inside `fly`, which validates its input and caps the distance with `min()`. Because each `Drone` object has its own attributes, two drones never interfere. `status()` is a small formatting method — keeping presentation separate from logic makes both easier to test.",
+  "starter": "starter.py",
+  "solution": "solution.py",
+  "tests": [
+    { "id": "defaults", "name": "default battery and position", "kind": "expr", "setup": "d = Drone(\"Hawk\")", "expr": "[d.name, d.battery, d.position]", "expected": ["Hawk", 100, 0] },
+    { "id": "fly", "name": "flying uses battery", "kind": "expr", "setup": "d = Drone(\"Hawk\")\nflown = d.fly(30)", "expr": "[flown, d.position, d.battery]", "expected": [30, 30, 70] },
+    { "id": "status", "name": "status line", "kind": "expr", "setup": "d = Drone(\"Hawk\")\nd.fly(30)", "expr": "d.status()", "expected": "Hawk @ 30 [70%]" },
+    { "id": "low-battery", "name": "flies only as far as the battery allows", "kind": "expr", "setup": "d = Drone(\"Low\", 10)", "expr": "d.fly(25)", "expected": 10 },
+    { "id": "invalid", "name": "rejects non-positive distances", "kind": "raises", "expr": "Drone(\"X\").fly(0)", "exception": "ValueError" },
+    { "id": "low-state", "name": "state after running out", "hidden": true, "kind": "expr", "setup": "d = Drone(\"Low\", 10)\nd.fly(25)", "expr": "[d.position, d.battery, d.fly(5)]", "expected": [10, 0, 0], "hint": "An empty battery means the drone flies 0 units — no error, no negative battery." },
+    { "id": "independent", "name": "drones are independent", "hidden": true, "kind": "expr", "setup": "a = Drone(\"A\")\nb = Drone(\"B\", 50)\na.fly(5)", "expr": "[b.position, b.battery]", "expected": [0, 50], "hint": "Each drone needs its own attributes." },
+    { "id": "negative", "name": "rejects negative distances", "hidden": true, "kind": "raises", "expr": "Drone(\"X\").fly(-3)", "exception": "ValueError", "hint": "Drones do not fly backwards." }
+  ],
+  "followUp": ["neon-market"]
+}

@@ -1,0 +1,39 @@
+/**
+ * Supported learning languages. Zod-free so the webview and the shared protocol can import it.
+ * Adding a language means: an entry here, a runtime + executor in core/execution, a harness in
+ * runtime/<lang>, and quality-rule support (see QUALITY_RULES_BY_LANGUAGE in schema.ts).
+ */
+export const LANGUAGES = ['python', 'javascript', 'typescript'] as const;
+export type LanguageId = (typeof LANGUAGES)[number];
+
+export interface LanguageInfo {
+  title: string;
+  /** file extension for mission, sandbox and scratch files */
+  extension: string;
+  /** Markdown fence names that count as this language in lessons */
+  fences: string[];
+  /** command shown in exported project READMEs */
+  runCommand: string;
+  /** prompt prefix used when showing REPL-style examples */
+  replPrompt: string;
+}
+
+export const LANGUAGE_INFO: Record<LanguageId, LanguageInfo> = {
+  python: { title: 'Python', extension: '.py', fences: ['python', 'py'], runCommand: 'python', replPrompt: '>>> ' },
+  javascript: { title: 'JavaScript', extension: '.js', fences: ['javascript', 'js'], runCommand: 'node', replPrompt: '> ' },
+  // Node ≥ 22.18 runs erasable TypeScript directly; missions use erasable syntax only (ADR 0008).
+  typescript: { title: 'TypeScript', extension: '.ts', fences: ['typescript', 'ts'], runCommand: 'node', replPrompt: '> ' },
+};
+
+/** Which runtime executes a language (TypeScript runs on Node after type erasure). */
+export const RUNTIME_OF: Record<LanguageId, 'python' | 'node'> = { python: 'python', javascript: 'node', typescript: 'node' };
+
+export function isLanguage(value: string): value is LanguageId {
+  return (LANGUAGES as readonly string[]).includes(value);
+}
+
+/** Maps a lesson fence name (```js) to a language, if it is one we can execute. */
+export function languageForFence(fence: string): LanguageId | undefined {
+  const lower = fence.toLowerCase();
+  return LANGUAGES.find((l) => LANGUAGE_INFO[l].fences.includes(lower));
+}

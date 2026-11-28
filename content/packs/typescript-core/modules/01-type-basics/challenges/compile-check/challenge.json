@@ -1,0 +1,51 @@
+{
+  "id": "compile-check",
+  "type": "quiz",
+  "title": "Compile Check",
+  "difficulty": 1,
+  "minutes": 4,
+  "skills": ["ts.annotations", "ts.unions"],
+  "objective": "Predict what the type checker accepts and what it rejects.",
+  "briefing": "You are the type checker. Decide for each snippet whether it compiles — before you look at the explanations.",
+  "story": "The build gate runs the type checker on every commit. Learn to think like it, and it will never surprise you.",
+  "hints": [
+    "A variable keeps the type it was declared (or inferred) with. Reassigning a different type is an error.",
+    "Literal unions allow exactly their members. Types are erased before the code runs.",
+    "Answers: type error · erased · type error · the second and third lines."
+  ],
+  "explanation": "The checker compares every value with the type its name was given. `let n = 5` infers `number`, so a string is rejected. Literal unions list the only allowed values. `string | undefined` must be narrowed before calling string methods — that is exactly the class of bug strict mode exists to catch. None of this costs anything at runtime: types are erased.",
+  "questions": [
+    {
+      "id": "reassign",
+      "code": "let n = 5;\nn = 'five';",
+      "prompt": "Does this compile?",
+      "options": ["Yes — `n` becomes a string", "No — type error, `n` is a number", "Yes, but it throws at runtime", "Yes, `n` becomes `NaN`"],
+      "answer": [1],
+      "explanation": "`n` is inferred as `number`. Assigning a string is TS2322."
+    },
+    {
+      "id": "erasure",
+      "prompt": "What happens to type annotations when the program runs?",
+      "options": ["They are checked again", "They are erased", "They convert values", "They become comments"],
+      "answer": [1],
+      "explanation": "Types exist only at compile time. The code that runs is plain JavaScript."
+    },
+    {
+      "id": "literal",
+      "code": "type Dir = 'up' | 'down';\nconst d: Dir = 'left';",
+      "prompt": "Does this compile?",
+      "options": ["Yes", "No — `'left'` is not a `Dir`", "Yes, `d` becomes `'up'`", "Only with `as Dir`"],
+      "answer": [1],
+      "explanation": "A union of literals allows exactly its members."
+    },
+    {
+      "id": "strict-null",
+      "code": "function shout(text: string | undefined) {\n  const a = text.toUpperCase();\n  const b = text?.toUpperCase();\n  const c = (text ?? '').toUpperCase();\n}",
+      "prompt": "Which of the three lines inside the function compile in strict mode? Select all that apply.",
+      "options": ["`const a = text.toUpperCase();`", "`const b = text?.toUpperCase();`", "`const c = (text ?? '').toUpperCase();`"],
+      "answer": [1, 2],
+      "explanation": "`text` may be `undefined`, so calling a method directly is TS18048. Optional chaining and a `??` fallback both handle the missing case."
+    }
+  ],
+  "followUp": []
+}

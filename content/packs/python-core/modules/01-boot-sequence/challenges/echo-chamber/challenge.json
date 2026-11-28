@@ -1,0 +1,20 @@
+{
+  "id": "echo-chamber",
+  "type": "predict-output",
+  "title": "Echo Chamber",
+  "difficulty": 1,
+  "minutes": 3,
+  "skills": ["py.syntax"],
+  "objective": "Predict exactly what print() shows for text, numbers and expressions.",
+  "briefing": "Read the program carefully and type **exactly** what it prints — one line per `print()` call. Remember: quotes mean text, no quotes means Python evaluates first.",
+  "story": "The relay station repeats every message it receives. Before we trust it, confirm you can predict its echo character for character.",
+  "hints": [
+    "There are four `print()` calls that actually run. How many lines will the output have?",
+    "One print call has two values separated by a comma — `print()` puts a single space between them.",
+    "Line 3 is evaluated (multiplication before addition). Line 4 is text in quotes and printed as written. The commented line never runs."
+  ],
+  "explanation": "`print(\"ECHO\", \"ECHO\")` joins its two values with one space. `2 * 3 + 1` is evaluated (7) because it is not in quotes, while `\"2 * 3 + 1\"` is a string and printed literally. The last line is a comment, so Python ignores it.",
+  "snippet": "snippet.py",
+  "expected": "ECHO\nECHO ECHO\n7\n2 * 3 + 1\n",
+  "followUp": ["type-check"]
+}

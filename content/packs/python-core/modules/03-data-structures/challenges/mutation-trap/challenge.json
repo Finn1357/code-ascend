@@ -1,0 +1,20 @@
+{
+  "id": "mutation-trap",
+  "type": "predict-output",
+  "title": "Mutation Trap",
+  "difficulty": 3,
+  "minutes": 5,
+  "skills": ["py.lists"],
+  "objective": "Predict how aliases and copies react when a list changes.",
+  "briefing": "Three names, but how many lists? Predict the four lines this program prints.",
+  "story": "Two backups of the signal registry were made before the purge. One of them is a lie.",
+  "hints": [
+    "Count the lists that actually exist. Does `backup = signals` create a new list?",
+    "`signals[:]` is a slice — slicing always builds a new list. `backup` is just another name for `signals`.",
+    "`signals` and `backup` are the same list: append gamma, remove alpha → ['beta', 'gamma']. The copy still has the original two elements."
+  ],
+  "explanation": "`backup = signals` creates an alias — two names for one list — so `append` via `signals` and `remove` via `backup` both change the same object. `signals[:]` made an independent copy *before* those changes, so it still holds `['alpha', 'beta']`. The total length is 2 + 2 = 4.",
+  "snippet": "snippet.py",
+  "expected": "['beta', 'gamma']\n['beta', 'gamma']\n['alpha', 'beta']\n4\n",
+  "followUp": ["ghost-in-the-machine"]
+}

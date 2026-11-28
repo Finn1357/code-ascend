@@ -1,0 +1,54 @@
+# CODE//ASCEND — Testing
+
+## 1. Test pyramid
+
+| Layer | Tool | Location | What it proves |
+|---|---|---|---|
+| Unit | Vitest | `test/unit/**/*.test.ts` | Core engines: XP ledger idempotency, level/rank math, competence & spaced repetition, skill-tree states, achievements, recommendations, evaluator, lesson parser, schemas, save migrations, protocol validation, layering rules |
+| Execution | Vitest + real Python / Node | `test/unit/execution/*.test.ts` | Process runner (timeouts, kill, output cap, env scrubbing) and both harnesses (every test kind, compare modes, async functions, syntax/runtime errors, quality rules, per-test timeouts, partial results) |
+| Content | Vitest + real Python / Node | `test/content/*.test.ts` | Every built-in pack validates; every **reference solution passes** all its tests and quality rules; every starter **fails** (unless `starterMustFail: false`); every predict-output snippet produces exactly the stored output; every lesson `run` block executes and matches its `output` block; quiz answer indices are valid |
+| Integration | @vscode/test-cli + Mocha | `test/integration/**/*.test.ts` | Extension activates, commands are registered, the Command Center panel opens, a challenge file is materialised, the run-tests command executes the harness end-to-end |
+| Visual / UX | Browser preview (`npm run preview`, `?fixture=progress&theme=…&lang=de`) | `src/webview/preview` | Manual visual QA with real core engines and real content. Phase 1 was checked with headless-Edge screenshots of all main views (4 themes, EN/DE, 640 px) and zero console errors; this is not yet an automated suite (roadmap) |
+
+Python-dependent tests are skipped with a clear message when no Python ≥ 3.9 is found (`ASCEND_PYTHON` env var overrides detection). Node tests use `node` from the PATH (`ASCEND_NODE` overrides).
+
+## 2. Commands
+
+```bash
+npm test                  # unit + execution + content tests (vitest run)
+npm run test:unit         # unit tests only
+npm run test:content      # content verification (requires Python)
+npm run test:integration  # VS Code integration tests (downloads VS Code on first run)
+npm run typecheck         # tsc for host+core and webview projects
+npm run validate:content  # schema validation of all packs (fast, no Python)
+npm run build             # production build (extension + webview)
+npm run package           # build + VSIX
+```
+
+### Current numbers (0.3.0)
+
+- Vitest: **329 tests** in 13 files — unit (progression, parser, game service, engines, storage, protocol, architecture, i18n, JavaScript static analysis), execution (process runner, Python harness, Node harness + Node detection, TypeScript type check / erasure / execution) and content (**191 checks**: Python — 20 reference solutions, 20 starters, 5 predict-output snippets, 45 lesson blocks; JavaScript — 9 / 9 / 3 / 24; TypeScript — 8 / 8 / 1 / 14 plus 15 "shown as correct code has no type errors" checks; 10 schema rules).
+- VS Code integration: **7 tests** (activation, commands, panel, mission file, real Python run with XP idempotency and persistence, real JavaScript run, real TypeScript run with the lazily loaded compiler bundle, VS Code built-in Node runtime). The test profile's CODE//ASCEND storage is wiped before every run (`.vscode-test.mjs`).
+
+## 3. Rules
+
+- No faked test results anywhere — the harness result is the only source for pass/fail.
+- A content change is not done until `npm run test:content` passes.
+- Bugs get a regression test first.
+- Timing-based tests use generous thresholds (≥ 10× headroom) to avoid flakiness.
+- Unit tests never touch the real user profile; storage tests use temp directories.
+
+## 4. Manual QA checklist (per release)
+
+- [ ] Fresh install: intro plays, can be skipped with `Esc`, onboarding creates profile, path summary appears.
+- [ ] Reduced motion on: no animation, intro lines appear instantly.
+- [ ] Lesson: run a code block, answer a check wrong then right, complete lesson → XP once.
+- [ ] Challenge: open → file in editor, ▶ button visible, run failing → diagnostics, hint tiers, solve → reward, re-run → no extra XP.
+- [ ] Predict-output: wrong + right answers, real execution output shown.
+- [ ] Boss: HP decreases with real passing tests, stage clear, victory, analysis.
+- [ ] Project: milestones unlock sequentially, export to folder works.
+- [ ] Skill tree: mouse zoom/pan, keyboard navigation, states correct.
+- [ ] Restricted Mode: execution disabled with explanation; lessons still work.
+- [ ] No Python: clear guidance, recheck works after install.
+- [ ] Export → Delete → Import restores progress.
+- [ ] Minimal Professional theme in a light VS Code theme and in High Contrast.

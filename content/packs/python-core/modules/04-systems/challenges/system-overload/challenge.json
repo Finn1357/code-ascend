@@ -1,0 +1,37 @@
+{
+  "id": "system-overload",
+  "type": "optimize",
+  "title": "System Overload",
+  "difficulty": 4,
+  "minutes": 15,
+  "skills": ["core.algorithms", "py.dicts"],
+  "objective": "Replace a quadratic algorithm with a linear one and measure the difference.",
+  "briefing": "`find_duplicates(ids)` returns the IDs that appear more than once, sorted. It is **correct** — but it compares every ID with every other ID. On the live stream of 20 000 IDs it never finishes in time.\n\n1. Run the tests with the original code and look at the runtime of the large-stream test (it times out).\n2. Optimise `find_duplicates` so it handles 20 000 IDs in well under a second.\n3. Run again and compare the timings shown next to each test.\n\nThe result must stay exactly the same: a **sorted list**, each duplicate listed **once**. You can also use **Run program** to see the built-in benchmark in the `__main__` block.",
+  "story": "The intrusion detector flags duplicate session IDs — the classic sign of a replay attack. Tonight the traffic tripled and the detector melted. Every second it lags, attackers walk through the gate.",
+  "hints": [
+    "The nested loop does about n × n comparisons. What data structure can answer \"have I seen this ID before?\" instantly?",
+    "Walk through the IDs **once**. Keep a set of IDs you have seen and a second set for duplicates. A set also makes \"listed once\" automatic.",
+    "`seen = set()` and `duplicates = set()`; in the loop: `if item in seen: duplicates.add(item)` else `seen.add(item)`. Return `sorted(duplicates)`."
+  ],
+  "explanation": "The original algorithm is O(n²): for 20 000 IDs that is 400 million comparisons, plus a linear `not in duplicates` scan on top. Using sets turns each membership check into a constant-time lookup, so the whole function becomes O(n) — about 20 000 steps. Same result, thousands of times faster. The lesson generalises: when you see a loop inside a loop doing lookups, reach for a set or dict.",
+  "starter": "starter.py",
+  "solution": "solution.py",
+  "transfer": true,
+  "bonus": [
+    {
+      "id": "use-set",
+      "title": "Use a set for constant-time membership checks",
+      "xp": 30,
+      "rule": { "rule": "require-call", "name": "set" }
+    }
+  ],
+  "tests": [
+    { "id": "small", "name": "finds duplicates", "kind": "call", "function": "find_duplicates", "args": [[3, 1, 3, 2, 1]], "expected": [1, 3] },
+    { "id": "unique", "name": "no duplicates", "kind": "call", "function": "find_duplicates", "args": [[5, 6, 7]], "expected": [] },
+    { "id": "strings", "name": "works with string IDs", "kind": "call", "function": "find_duplicates", "args": [["a", "b", "a"]], "expected": ["a"] },
+    { "id": "stream", "name": "handles a 20 000-ID stream in under 0.8 s", "kind": "expr", "setup": "stream = list(range(20000)) + [5, 17, 19999]", "expr": "find_duplicates(stream)", "expected": [5, 17, 19999], "maxMs": 800 },
+    { "id": "triple", "name": "an ID seen three times is listed once", "hidden": true, "kind": "call", "function": "find_duplicates", "args": [[7, 7, 7, 2]], "expected": [7], "hint": "Each duplicate appears only once in the result." },
+    { "id": "empty", "name": "empty stream", "hidden": true, "kind": "call", "function": "find_duplicates", "args": [[]], "expected": [], "hint": "Nothing to compare, nothing duplicated." }
+  ],
+  "followUp": ["burst-detector"]
+}

@@ -1,0 +1,65 @@
+# CODE//ASCEND — Security
+
+## 1. Threat model
+
+| Asset | Threat | Mitigation |
+|---|---|---|
+| Host machine | Learner code (or code from content) runs with too many rights | Isolated execution (§2), Workspace Trust gate, optional Docker sandbox |
+| Host machine | A malicious **workspace** points the extension at a malicious interpreter | Execution settings are `machine`-scoped (cannot be set by workspace settings) and declared as `restrictedConfigurations`; execution disabled in Restricted Mode |
+| Host machine | A malicious **content pack** smuggles executable code | Content is declarative; built-in packs only in Phase 1; external packs (Phase 4) restricted to declarative tests unless sandboxed and consented (§4) |
+| Webview | XSS via content or test output | Strict CSP with nonce, no `innerHTML`/`dangerouslySetInnerHTML`, Markdown rendered to React elements, output rendered as text |
+| Extension host | Forged/malformed webview messages | Every incoming message validated with zod (`src/shared/protocol.ts`); unknown messages dropped |
+| User data | Leakage of progress/profile | Local only, no telemetry, no network calls; export/delete commands |
+| API keys (Phase 3) | Disclosure | `SecretStorage` only, never in settings, logs or save data |
+
+**Out of scope:** defending against the learner themselves. The learner is the author of the code they run; tests measure learning, not adversarial integrity.
+
+## 2. Code execution
+
+### 2.1 Local process runner (default)
+- `child_process.spawn` with `shell: false` and an argument array — no shell interpolation.
+- Interpreter flags: `python -I -X utf8` (isolated mode: ignores `PYTHON*` env vars, user site-packages and the script directory on `sys.path`).
+- **Minimal environment**: only `PATH`, `SYSTEMROOT`/`WINDIR`/`COMSPEC` (Windows), `TEMP`/`TMP`, `HOME`/`USERPROFILE`, `LANG`, plus `PYTHONIOENCODING=utf-8`, `PYTHONDONTWRITEBYTECODE=1`. Secrets in the parent environment (tokens, keys) are **not** passed through.
+- `cwd` = the challenge's sandbox directory inside the extension's global storage.
+- **Timeout** (default 10 s, max 60 s) → process tree killed (`taskkill /T /F` on Windows, process-group `SIGKILL` on POSIX).
+- **Output cap** (1 MiB) → process killed, result marked truncated. The harness additionally caps captured output per test.
+- **POSIX resource limits** inside the harness: `RLIMIT_AS` 1 GiB, `RLIMIT_CPU`, `RLIMIT_FSIZE` 16 MiB, `RLIMIT_NPROC` where supported. (Windows has no equivalent without native code — documented limitation; use Docker for strong isolation.)
+- Cancellation: a new run or the Stop button aborts the previous run.
+
+> The local runner gives the code the same rights as running it in your terminal. That is appropriate for **your own** learning code; it is *not* a sandbox for untrusted code.
+
+**JavaScript (since 0.2.0)** uses the same runner and the same rules:
+- Command: `<node> --max-old-space-size=512 runtime/node/ascend_harness.cjs --spec … --out …`. `<node>` is the configured `codeAscend.execution.nodePath` (machine scope), else `node` from the PATH, else VS Code's own executable with `ELECTRON_RUN_AS_NODE=1` (the only variable added to the minimal environment).
+- `NODE_OPTIONS`, `NODE_PATH` and all other variables outside the allow-list are **not** passed, so nothing can inject `--require` hooks into the learner process.
+- Syntax and quality checks run in the extension host by **parsing** (`acorn`) — learner code is never evaluated in the host.
+- **TypeScript (since 0.3.0)** is type-checked in the host by the bundled TypeScript compiler and type-erased with ts-blank-space — both only *parse and analyse* source text; nothing is evaluated in the host. The erased JavaScript is written to a private temp folder and runs through exactly the same Node harness and process limits as JavaScript.
+- The harness runs every test in a fresh `node:vm` context with a per-test timeout. `vm` provides state isolation and timeouts, **not** security; the process boundary above (or Docker) is the security boundary. Learner timers are tracked and cleared, and the harness exits explicitly so open handles cannot keep it alive.
+
+### 2.2 Docker runner (optional, `codeAscend.execution.sandbox = "docker"`)
+`docker run --rm -i --network none --read-only --tmpfs /tmp:size=16m --memory 256m --memory-swap 256m --cpus 1 --pids-limit 64 --cap-drop ALL --security-opt no-new-privileges --user 65534:65534 -v <code>:/work:ro -v <harness>:/harness:ro -v <out>:/out <image> python -I -X utf8 /harness/ascend_harness.py …`
+- Image configurable (`codeAscend.execution.dockerImage`, default `python:3.12-alpine`; for JavaScript `codeAscend.execution.nodeDockerImage`, default `node:22-alpine`, command `node --max-old-space-size=512 /harness/ascend_harness.cjs …`), never pulled silently: the user is told when a pull happens.
+- Container killed on timeout (`docker kill`), named per run for cleanup.
+- Status: implemented and unit-tested at the argument level; live verification requires a running Docker daemon (see ROADMAP).
+
+### 2.3 Workspace Trust
+- `capabilities.untrustedWorkspaces.supported = "limited"`. In Restricted Mode, lessons, quizzes and progress work; **code execution is disabled** with an explanation and a "Manage Workspace Trust" action.
+- Execution-related settings are `machine` scope **and** listed in `restrictedConfigurations`.
+
+## 3. Webview hardening
+- CSP: `default-src 'none'; script-src 'nonce-…'; style-src ${cspSource}; font-src ${cspSource}; img-src ${cspSource} data:`.
+- `localResourceRoots` limited to `dist/webview` and `media`.
+- No remote resources; fonts are bundled.
+- `enableCommandUris: false`; external links only through a host-side allow-list (`python.org`, `docs.python.org`, `code.visualstudio.com`).
+
+## 4. Content packs
+- Phase 1 loads only packs shipped inside the extension (`builtin` trust).
+- The harness is part of the extension, not of content. Content supplies JSON data and (for built-in packs) Python expressions evaluated inside the learner's process.
+- Phase 4 import design: packs are validated with the same schema; `external` trust forbids `setup`/`expr` test kinds unless the user explicitly consents **and** Docker sandboxing is active; packs can never ship extension code, webview code or harness code.
+
+## 5. Data & privacy
+- Save file: `globalStorage/save.json` (atomic write via temp file + rename, backup of the previous version as `save.backup.json`).
+- No telemetry, no network requests in Phase 1.
+- Commands: **Export Progress** (JSON), **Import Progress** (validated, confirmation), **Delete All Data** (modal confirmation; removes save file and challenge workspaces).
+
+## 6. Reporting
+Please report vulnerabilities privately to the maintainers (see repository contact) instead of opening a public issue.

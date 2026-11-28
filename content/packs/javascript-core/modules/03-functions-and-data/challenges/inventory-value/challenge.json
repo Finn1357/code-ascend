@@ -1,0 +1,30 @@
+{
+  "id": "inventory-value",
+  "type": "write-code",
+  "title": "Inventory Value",
+  "difficulty": 2,
+  "minutes": 10,
+  "skills": ["js.arrays", "js.objects"],
+  "objective": "Read object properties inside array methods to compute totals and build sorted lists.",
+  "briefing": "The stockroom stores items as objects: `{ name: 'chip', price: 12, qty: 3 }`. Write two functions:\n\n- `inventoryValue(items)` → the total value: the sum of `price * qty` over all items (`0` for an empty inventory)\n- `restockList(items, threshold)` → the names of all items with `qty` **below** `threshold`, sorted alphabetically\n\nNeither function may change the `items` array.",
+  "story": "Audit day at the Neon Market stockroom. The spreadsheet died, the auditors did not.",
+  "hints": [
+    "For the value, every item contributes `item.price * item.qty`. Which array method combines many values into one?",
+    "`items.reduce((sum, item) => sum + item.price * item.qty, 0)`. For the restock list: `filter` by quantity, `map` to the name, then `sort()`.",
+    "`filter` and `map` return a new array, so calling `.sort()` at the end of the chain does not touch `items`."
+  ],
+  "explanation": "Array methods compose: `filter` → `map` → `sort` reads like the requirement itself. `sort()` sorts in place, which is safe here only because `map` already produced a new array — calling `items.sort()` directly would reorder the caller's data. Prices with decimals produce floating-point sums such as `0.30000000000000004`, which is why money is often stored in cents; the hidden test compares approximately.",
+  "starter": "starter.js",
+  "solution": "solution.js",
+  "examples": [{ "call": "inventoryValue([{ name: 'chip', price: 12, qty: 3 }])", "result": "36" }],
+  "bonus": [{ "id": "reduce", "title": "Total the value with reduce", "xp": 25, "rule": { "rule": "require-call", "name": "reduce" } }],
+  "tests": [
+    { "id": "value", "name": "total value of two items", "kind": "call", "function": "inventoryValue", "args": [[{ "name": "chip", "price": 12, "qty": 3 }, { "name": "cable", "price": 2.5, "qty": 4 }]], "expected": 46 },
+    { "id": "value-empty", "name": "empty inventory", "kind": "call", "function": "inventoryValue", "args": [[]], "expected": 0 },
+    { "id": "restock", "name": "items below the threshold", "kind": "call", "function": "restockList", "args": [[{ "name": "chip", "price": 12, "qty": 3 }, { "name": "cable", "price": 2.5, "qty": 4 }], 4], "expected": ["chip"] },
+    { "id": "restock-sorted", "name": "sorted alphabetically", "hidden": true, "kind": "call", "function": "restockList", "args": [[{ "name": "fan", "price": 9, "qty": 0 }, { "name": "chip", "price": 12, "qty": 1 }, { "name": "lens", "price": 30, "qty": 8 }, { "name": "cable", "price": 2.5, "qty": 2 }], 5], "expected": ["cable", "chip", "fan"], "hint": "Sort the names A → Z." },
+    { "id": "value-cents", "name": "decimal prices", "hidden": true, "kind": "call", "function": "inventoryValue", "args": [[{ "name": "screw", "price": 0.1, "qty": 3 }]], "expected": 0.3, "compare": "approx", "hint": "0.1 * 3 is 0.30000000000000004 in floating point — that is fine." },
+    { "id": "pure", "name": "does not reorder the inventory", "hidden": true, "kind": "expr", "setup": "const stock = [{ name: 'b', price: 1, qty: 0 }, { name: 'a', price: 1, qty: 0 }];\nrestockList(stock, 1);", "expr": "stock.map((item) => item.name)", "expected": ["b", "a"], "hint": "Sort a new array, not the caller's inventory." }
+  ],
+  "followUp": ["safe-config"]
+}

@@ -1,0 +1,31 @@
+{
+  "id": "safe-config",
+  "type": "write-code",
+  "title": "Safe Config",
+  "difficulty": 3,
+  "minutes": 14,
+  "skills": ["js.errors", "js.objects", "js.conditionals"],
+  "objective": "Parse untrusted JSON, validate it and report problems with a custom error type.",
+  "briefing": "`parseConfig(text)` receives the raw text of a config file and returns `{ host, port, secure }`.\n\nRules:\n\n- invalid JSON → throw a `ConfigError` (the class is already in your file)\n- the JSON must be an object (not an array, not `null`)\n- `host` must be a non-empty string; return it trimmed\n- `port` must be a whole **number** from 1 to 65535 — `\"80\"` as text is invalid\n- `secure` is `true` only if the file says exactly `true`; otherwise `false`\n\nEvery problem throws a `ConfigError` with a helpful message — never a raw `SyntaxError` or `TypeError`.",
+  "story": "A malformed config file took down the east relay last week. The postmortem said: validate at the boundary.",
+  "hints": [
+    "Wrap only `JSON.parse` in `try / catch`, and throw a `new ConfigError(...)` inside the `catch`. Then check the fields one by one.",
+    "`Number.isInteger(data.port)` is false for `'80'`, `80.5` and `undefined`. For the host: `typeof data.host !== 'string' || data.host.trim() === ''`.",
+    "Object check: `data === null || typeof data !== 'object' || Array.isArray(data)`. Return `{ host: data.host.trim(), port: data.port, secure: data.secure === true }`."
+  ],
+  "explanation": "Validating at the boundary turns unpredictable input into either a clean, fully-typed object or one well-defined error type. Callers can then write `catch (err) { if (err instanceof ConfigError) … }` and know they are not hiding real bugs. Re-throwing `JSON.parse`'s `SyntaxError` as a `ConfigError` keeps the original message for debugging while hiding the implementation detail. `secure: data.secure === true` normalises a missing or odd value to `false` instead of letting `undefined` leak into the rest of the system.",
+  "starter": "starter.js",
+  "solution": "solution.js",
+  "quality": [{ "rule": "no-empty-catch" }, { "rule": "strict-equality" }],
+  "tests": [
+    { "id": "valid", "name": "parses a valid config", "kind": "call", "function": "parseConfig", "args": ["{\"host\": \"grid.local\", \"port\": 8080}"], "expected": { "host": "grid.local", "port": 8080, "secure": false } },
+    { "id": "bad-json", "name": "invalid JSON throws a ConfigError", "kind": "raises", "function": "parseConfig", "args": ["{host: grid.local}"], "exception": "ConfigError" },
+    { "id": "secure", "name": "keeps secure: true", "hidden": true, "kind": "call", "function": "parseConfig", "args": ["{\"host\": \" core \", \"port\": 443, \"secure\": true}"], "expected": { "host": "core", "port": 443, "secure": true }, "hint": "Trim the host and keep secure only when it is exactly true." },
+    { "id": "missing-host", "name": "missing host", "hidden": true, "kind": "raises", "function": "parseConfig", "args": ["{\"port\": 80}"], "exception": "ConfigError", "hint": "host is required." },
+    { "id": "port-range", "name": "port out of range", "hidden": true, "kind": "raises", "function": "parseConfig", "args": ["{\"host\": \"a\", \"port\": 70000}"], "exception": "ConfigError", "hint": "Ports go from 1 to 65535." },
+    { "id": "port-text", "name": "port given as text", "hidden": true, "kind": "raises", "function": "parseConfig", "args": ["{\"host\": \"a\", \"port\": \"80\"}"], "exception": "ConfigError", "hint": "'80' is a string, not a number." },
+    { "id": "array", "name": "an array is not a config", "hidden": true, "kind": "raises", "function": "parseConfig", "args": ["[1, 2]"], "exception": "ConfigError", "hint": "Arrays are objects too — check with Array.isArray." },
+    { "id": "null", "name": "null is not a config", "hidden": true, "kind": "raises", "function": "parseConfig", "args": ["null"], "exception": "ConfigError", "hint": "typeof null is 'object' — check for null explicitly." }
+  ],
+  "followUp": []
+}

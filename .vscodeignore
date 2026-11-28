@@ -1,0 +1,13 @@
+**
+!package.json
+!README.md
+!CHANGELOG.md
+!THIRD_PARTY_NOTICES.md
+!dist/**
+!content/**
+!runtime/**
+!media/**
+dist/**/*.map
+runtime/**/__pycache__/**
+dist/webview/index.html
+content/**/.markdownlint.json

@@ -1,0 +1,28 @@
+{
+  "id": "callsign-format",
+  "type": "write-code",
+  "title": "Callsign Format",
+  "difficulty": 1,
+  "minutes": 7,
+  "skills": ["js.strings"],
+  "objective": "Combine trim, toUpperCase and padStart into a function that returns a formatted label.",
+  "briefing": "Write `formatCallsign(name, level)`. It returns `\"<NAME> // LV <level>\"`:\n\n- the name without surrounding spaces, in upper case\n- the level with at least two digits — `7` becomes `\"07\"`, `12` stays `\"12\"`, `100` stays `\"100\"`\n\n`formatCallsign('ada', 7)` → `'ADA // LV 07'`",
+  "story": "The badge printer is back online — and it only accepts perfectly formatted labels.",
+  "hints": [
+    "Work in small steps: first clean the name, then format the level, then put both together.",
+    "`name.trim().toUpperCase()` cleans the name. `String(level).padStart(2, '0')` makes the level at least two characters long.",
+    "`return `${label} // LV ${lv}`;` — with a template literal you also earn the bonus."
+  ],
+  "explanation": "String methods return new strings, so they chain naturally: `name.trim().toUpperCase()`. `padStart(2, '0')` only adds characters when the string is shorter than 2, which is why `100` stays untouched. A template literal makes the final format readable at a glance compared with `label + ' // LV ' + lv`.",
+  "starter": "starter.js",
+  "solution": "solution.js",
+  "examples": [{ "call": "formatCallsign('ada', 7)", "result": "'ADA // LV 07'" }],
+  "bonus": [{ "id": "template-literal", "title": "Build the label with a template literal", "xp": 20, "rule": { "rule": "require-node", "node": "TemplateLiteral" } }],
+  "tests": [
+    { "id": "basic", "name": "pads a one-digit level", "kind": "call", "function": "formatCallsign", "args": ["ada", 7], "expected": "ADA // LV 07" },
+    { "id": "trim", "name": "trims the name", "kind": "call", "function": "formatCallsign", "args": ["  Nyx ", 12], "expected": "NYX // LV 12" },
+    { "id": "zero", "name": "level zero", "hidden": true, "kind": "call", "function": "formatCallsign", "args": ["zero", 0], "expected": "ZERO // LV 00", "hint": "0 still needs two digits." },
+    { "id": "three-digits", "name": "three-digit level", "hidden": true, "kind": "call", "function": "formatCallsign", "args": ["max", 100], "expected": "MAX // LV 100", "hint": "Never cut a level — padding only adds characters." }
+  ],
+  "followUp": ["type-scan"]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "type-basics",
+  "title": "Type Basics",
+  "summary": "Annotations, inference, type errors, interfaces, type aliases and union types.",
+  "items": [
+    "lesson:types-and-annotations",
+    "challenge:type-leak",
+    "challenge:compile-check",
+    "lesson:interfaces-and-unions",
+    "challenge:drone-registry",
+    "challenge:status-light"
+  ],
+  "placement": ["challenge:type-leak", "challenge:status-light"]
+}

@@ -1,0 +1,20 @@
+{
+  "id": "dict-trace",
+  "type": "predict-output",
+  "title": "Stock Trace",
+  "difficulty": 2,
+  "minutes": 4,
+  "skills": ["py.dicts"],
+  "objective": "Trace updates, get() with defaults and sorted iteration over a dictionary.",
+  "briefing": "Follow every change to `stock`, then type the exact output — five lines.",
+  "story": "The warehouse ledger was edited three times overnight. Reconstruct its final state before the auditors arrive.",
+  "hints": [
+    "Track the dictionary after each line. Which keys exist at the end?",
+    "`stock.get(\"drone\", 0)` returns 0 because the key does not exist yet, so drone becomes 1. `len()` counts keys.",
+    "Final state: chip 5, cable 5, drone 1. `sorted(stock)` visits the keys alphabetically: cable, chip, drone."
+  ],
+  "explanation": "`+=` updates an existing key, `get` with a default safely reads a missing key, and assigning to a new key adds it. `len` counts the three keys. Iterating over `sorted(stock)` yields the keys in alphabetical order regardless of insertion order.",
+  "snippet": "snippet.py",
+  "expected": "5 1\n3\ncable 5\nchip 5\ndrone 1\n",
+  "followUp": ["inventory-count"]
+}

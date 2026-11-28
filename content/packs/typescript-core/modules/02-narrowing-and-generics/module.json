@@ -1,0 +1,15 @@
+{
+  "id": "narrowing-and-generics",
+  "title": "Narrowing & Generics",
+  "summary": "typeof and discriminated unions, null safety, removing any, and generic functions.",
+  "items": [
+    "lesson:narrowing",
+    "challenge:shape-shift",
+    "challenge:narrow-trace",
+    "challenge:null-route",
+    "challenge:any-purge",
+    "lesson:generics",
+    "challenge:first-match"
+  ],
+  "placement": ["challenge:null-route", "challenge:first-match"]
+}

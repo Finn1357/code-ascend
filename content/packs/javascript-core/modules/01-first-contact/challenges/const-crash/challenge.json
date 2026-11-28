@@ -1,0 +1,28 @@
+{
+  "id": "const-crash",
+  "type": "fix-bug",
+  "title": "Const Crash",
+  "difficulty": 1,
+  "minutes": 6,
+  "skills": ["js.variables", "js.loops"],
+  "objective": "Read a TypeError, find the line that causes it and choose the right declaration.",
+  "briefing": "`countActive(signals)` should return how many signals have the status `'active'`, for example `countActive([{ status: 'active' }, { status: 'idle' }])` → `1`.\n\nIt crashes as soon as it finds the first active signal. Run the tests, read the error and its line number, then fix the cause.",
+  "story": "The relay counter dies on the first live signal. The night shift has been counting by hand for an hour.",
+  "hints": [
+    "The test output shows a TypeError and the line where it happened. Which variable is changed on that line?",
+    "`count` is declared with `const`, so it can never be reassigned — but `count += 1` reassigns it.",
+    "Declare it with `let count = 0;`."
+  ],
+  "explanation": "`const` creates a binding that can never be reassigned, so `count += 1` throws `TypeError: Assignment to constant variable`. A counter changes by definition, so it needs `let`. Note what did *not* need changing: `signal` in `for (const signal of signals)` is a fresh binding in every round, so `const` is right there.",
+  "starter": "starter.js",
+  "solution": "solution.js",
+  "bugCount": 1,
+  "quality": [{ "rule": "no-var", "message": "Fix it with `let`, not `var`." }],
+  "tests": [
+    { "id": "one-active", "name": "one active signal", "kind": "call", "function": "countActive", "args": [[{ "status": "active" }, { "status": "idle" }]], "expected": 1 },
+    { "id": "none", "name": "no signals", "kind": "call", "function": "countActive", "args": [[]], "expected": 0 },
+    { "id": "all-active", "name": "all signals active", "hidden": true, "kind": "call", "function": "countActive", "args": [[{ "status": "active" }, { "status": "active" }, { "status": "active" }]], "expected": 3, "hint": "Every signal counts once." },
+    { "id": "mixed", "name": "mixed statuses", "hidden": true, "kind": "call", "function": "countActive", "args": [[{ "status": "idle" }, { "status": "active" }, { "status": "ACTIVE" }, { "status": "lost" }, { "status": "active" }]], "expected": 2, "hint": "Only the exact status 'active' counts." }
+  ],
+  "followUp": ["callsign-format"]
+}

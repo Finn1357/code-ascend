@@ -1,0 +1,29 @@
+{
+  "id": "signal-formatter",
+  "type": "complete-code",
+  "title": "Signal Formatter",
+  "difficulty": 2,
+  "minutes": 8,
+  "skills": ["py.strings"],
+  "objective": "Use f-string format specifiers for decimals and zero padding.",
+  "briefing": "Complete `format_signal(name, strength, channel)` so it returns a status line such as:\n\n```text\nNOVA | 87.5% | CH-07\n```\n\n- the name in upper case\n- the strength with **exactly one** decimal place, followed by `%`\n- the channel as **two digits** with a leading zero, prefixed with `CH-`",
+  "story": "The signal monitor prints raw floats like 87.45612 and channels like 7. Nobody can read that at speed. Clean up the display.",
+  "examples": [
+    { "call": "format_signal(\"nova\", 87.456, 7)", "result": "'NOVA | 87.5% | CH-07'" },
+    { "call": "format_signal(\"kai\", 100, 12)", "result": "'KAI | 100.0% | CH-12'" }
+  ],
+  "hints": [
+    "Only the two `...` lines need work. Both can be f-strings.",
+    "`:.1f` formats a number with one decimal place. `:02d` pads an integer to two digits with zeros.",
+    "`strength_text = f\"{strength:.1f}%\"` and `channel_text = f\"CH-{channel:02d}\"`."
+  ],
+  "explanation": "Format specifiers go after a colon inside the braces. `{strength:.1f}` rounds to one decimal and always shows it (so 100 becomes `100.0`). `{channel:02d}` pads with zeros to width 2. Building small pieces and joining them at the end keeps the function readable.",
+  "starter": "starter.py",
+  "solution": "solution.py",
+  "tests": [
+    { "id": "nova", "name": "rounds strength to one decimal", "kind": "call", "function": "format_signal", "args": ["nova", 87.456, 7], "expected": "NOVA | 87.5% | CH-07" },
+    { "id": "kai", "name": "shows .0 for whole numbers", "kind": "call", "function": "format_signal", "args": ["kai", 100, 12], "expected": "KAI | 100.0% | CH-12" },
+    { "id": "zero", "name": "pads channel zero", "hidden": true, "kind": "call", "function": "format_signal", "args": ["Zed", 3.04, 0], "expected": "ZED | 3.0% | CH-00", "hint": "Channel 0 still needs two digits." }
+  ],
+  "followUp": ["access-granted"]
+}

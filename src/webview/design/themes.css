@@ -1,0 +1,175 @@
+/* Theme token sets. Each theme defines the same colour roles (see DESIGN_SYSTEM.md §2.1). */
+
+:root,
+[data-theme='void'] {
+  --ca-bg: #000000;
+  --ca-surface-1: #07080b;
+  --ca-surface-2: #0d0f14;
+  --ca-surface-3: #151923;
+  --ca-border: #1c2130;
+  --ca-border-strong: #2b3245;
+  --ca-text: #e8ecf4;
+  --ca-text-muted: #8f98ad;
+  --ca-text-faint: #586176;
+  --ca-accent: #39ff88;
+  --ca-accent-2: #b46bff;
+  --ca-accent-3: #22e5ff;
+  --ca-danger: #ff4070;
+  --ca-warning: #ffb547;
+  --ca-on-accent: #00140a;
+  --ca-grid-line: rgba(57, 255, 136, 0.045);
+  --ca-glow-strength: 1;
+  --ca-scanlines: 0;
+}
+
+[data-theme='neon-district'] {
+  --ca-bg: #06030f;
+  --ca-surface-1: #0c0718;
+  --ca-surface-2: #130b22;
+  --ca-surface-3: #1c1130;
+  --ca-border: #2a1a44;
+  --ca-border-strong: #3d2862;
+  --ca-text: #f4eaff;
+  --ca-text-muted: #ae9ccc;
+  --ca-text-faint: #6c5a8a;
+  --ca-accent: #ff2bd6;
+  --ca-accent-2: #22e5ff;
+  --ca-accent-3: #ffe14d;
+  --ca-danger: #ff4d6d;
+  --ca-warning: #ffb547;
+  --ca-on-accent: #1a0016;
+  --ca-grid-line: rgba(255, 43, 214, 0.06);
+  --ca-glow-strength: 1;
+  --ca-scanlines: 0;
+}
+
+[data-theme='midnight-protocol'] {
+  --ca-bg: #03050d;
+  --ca-surface-1: #070b18;
+  --ca-surface-2: #0c1224;
+  --ca-surface-3: #131b33;
+  --ca-border: #1c2747;
+  --ca-border-strong: #2a3a66;
+  --ca-text: #e6ecff;
+  --ca-text-muted: #94a3cc;
+  --ca-text-faint: #56638a;
+  --ca-accent: #6b8cff;
+  --ca-accent-2: #a67bff;
+  --ca-accent-3: #38e1ff;
+  --ca-danger: #ff5577;
+  --ca-warning: #ffc266;
+  --ca-on-accent: #020617;
+  --ca-grid-line: rgba(107, 140, 255, 0.06);
+  --ca-glow-strength: 0.8;
+  --ca-scanlines: 0;
+}
+
+[data-theme='retro-terminal'] {
+  --ca-bg: #0a0600;
+  --ca-surface-1: #120b02;
+  --ca-surface-2: #1a1104;
+  --ca-surface-3: #241806;
+  --ca-border: #3a2608;
+  --ca-border-strong: #5a3b0c;
+  --ca-text: #ffd9a0;
+  --ca-text-muted: #c49a5c;
+  --ca-text-faint: #7a5a2c;
+  --ca-accent: #ffb000;
+  --ca-accent-2: #ff7a00;
+  --ca-accent-3: #ffd27a;
+  --ca-danger: #ff5a36;
+  --ca-warning: #ffd27a;
+  --ca-on-accent: #1a0f00;
+  --ca-grid-line: rgba(255, 176, 0, 0.05);
+  --ca-glow-strength: 0.9;
+  --ca-scanlines: 1;
+  --ca-font-display: 'JetBrains Mono Variable', monospace;
+}
+
+[data-theme='matrix'] {
+  --ca-bg: #000000;
+  --ca-surface-1: #010a03;
+  --ca-surface-2: #031206;
+  --ca-surface-3: #061c0b;
+  --ca-border: #0b2e14;
+  --ca-border-strong: #12471f;
+  --ca-text: #c8ffd4;
+  --ca-text-muted: #6fcf86;
+  --ca-text-faint: #2f7a43;
+  --ca-accent: #00ff41;
+  --ca-accent-2: #0aff9d;
+  --ca-accent-3: #b6ffb0;
+  --ca-danger: #ff3b3b;
+  --ca-warning: #e6ff4d;
+  --ca-on-accent: #001a06;
+  --ca-grid-line: rgba(0, 255, 65, 0.06);
+  --ca-glow-strength: 1;
+  --ca-scanlines: 0.6;
+}
+
+[data-theme='arctic'] {
+  --ca-bg: #02070a;
+  --ca-surface-1: #061015;
+  --ca-surface-2: #0a1820;
+  --ca-surface-3: #10222c;
+  --ca-border: #18323f;
+  --ca-border-strong: #244859;
+  --ca-text: #eafcff;
+  --ca-text-muted: #9cc4d0;
+  --ca-text-faint: #557a86;
+  --ca-accent: #7ff0ff;
+  --ca-accent-2: #b8c7ff;
+  --ca-accent-3: #e9fbff;
+  --ca-danger: #ff6b8b;
+  --ca-warning: #ffd88a;
+  --ca-on-accent: #001218;
+  --ca-grid-line: rgba(127, 240, 255, 0.05);
+  --ca-glow-strength: 0.7;
+  --ca-scanlines: 0;
+}
+
+[data-theme='blood-moon'] {
+  --ca-bg: #080203;
+  --ca-surface-1: #110406;
+  --ca-surface-2: #19070a;
+  --ca-surface-3: #240b10;
+  --ca-border: #3a1219;
+  --ca-border-strong: #5a1c26;
+  --ca-text: #ffe8ea;
+  --ca-text-muted: #d09aa2;
+  --ca-text-faint: #85505a;
+  --ca-accent: #ff3355;
+  --ca-accent-2: #ff8a3d;
+  --ca-accent-3: #ffd166;
+  --ca-danger: #ff6b6b;
+  --ca-warning: #ffd166;
+  --ca-on-accent: #1a0006;
+  --ca-grid-line: rgba(255, 51, 85, 0.05);
+  --ca-glow-strength: 1;
+  --ca-scanlines: 0;
+}
+
+/* Minimal Professional: inherits VS Code's colours (light, dark and high-contrast themes). No glow, no glitch. */
+[data-theme='minimal'] {
+  --ca-bg: var(--vscode-editor-background, #1e1e1e);
+  --ca-surface-1: var(--vscode-sideBar-background, var(--vscode-editor-background));
+  --ca-surface-2: var(--vscode-editorWidget-background, var(--vscode-editor-background));
+  --ca-surface-3: var(--vscode-input-background, var(--vscode-editor-background));
+  --ca-border: var(--vscode-widget-border, var(--vscode-panel-border, rgba(128, 128, 128, 0.35)));
+  --ca-border-strong: var(--vscode-contrastBorder, var(--vscode-focusBorder, rgba(128, 128, 128, 0.6)));
+  --ca-text: var(--vscode-foreground, #cccccc);
+  --ca-text-muted: var(--vscode-descriptionForeground, #9d9d9d);
+  --ca-text-faint: var(--vscode-disabledForeground, #6b6b6b);
+  --ca-accent: var(--vscode-button-background, #0e639c);
+  --ca-accent-2: var(--vscode-textLink-foreground, #3794ff);
+  --ca-accent-3: var(--vscode-focusBorder, #007fd4);
+  --ca-danger: var(--vscode-errorForeground, #f48771);
+  --ca-warning: var(--vscode-editorWarning-foreground, #cca700);
+  --ca-on-accent: var(--vscode-button-foreground, #ffffff);
+  --ca-grid-line: transparent;
+  --ca-glow-strength: 0;
+  --ca-scanlines: 0;
+  --ca-font-display: var(--vscode-font-family, system-ui, sans-serif);
+  --ca-chamfer: 0px;
+  --ca-chamfer-sm: 0px;
+}

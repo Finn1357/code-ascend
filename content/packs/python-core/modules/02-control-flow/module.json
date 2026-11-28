@@ -1,0 +1,15 @@
+{
+  "id": "control-flow",
+  "title": "Control Flow",
+  "summary": "Make decisions with if/elif/else and repeat work with for and while loops.",
+  "items": [
+    "lesson:decisions",
+    "challenge:clearance-level",
+    "lesson:loops",
+    "challenge:loop-trace",
+    "challenge:off-by-one",
+    "challenge:neon-buzz",
+    "challenge:burst-detector"
+  ],
+  "placement": ["challenge:off-by-one", "challenge:neon-buzz"]
+}

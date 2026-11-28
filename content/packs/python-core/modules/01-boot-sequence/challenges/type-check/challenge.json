@@ -1,0 +1,48 @@
+{
+  "id": "type-check",
+  "type": "quiz",
+  "title": "Type Check",
+  "difficulty": 1,
+  "minutes": 4,
+  "skills": ["py.variables"],
+  "objective": "Recognise Python's basic types and how conversion works.",
+  "briefing": "Four quick scans of the type system. Answer from memory first — the explanations will tell you why.",
+  "story": "Security scanners classify every value that crosses the firewall. Calibrate yours.",
+  "hints": [
+    "Quotes always mean `str`, no matter what is inside them.",
+    "`/` is never integer division in Python 3, and `int(\"12\")` turns text into a number before adding.",
+    "Answers: float · the two quoted values · 15 · the string \"25\"."
+  ],
+  "explanation": "Types decide what operations are allowed. `/` always returns a float, quotes always make a string, and `input()` always hands you text that you must convert yourself.",
+  "questions": [
+    {
+      "id": "division",
+      "prompt": "What is the type of `7 / 7`?",
+      "options": ["int", "float", "str", "bool"],
+      "answer": [1],
+      "explanation": "`/` always produces a float in Python 3, even when the result is a whole number: `7 / 7` is `1.0`."
+    },
+    {
+      "id": "strings",
+      "prompt": "Which of these values are strings? Select all that apply.",
+      "options": ["`\"42\"`", "`42`", "`'True'`", "`True`"],
+      "answer": [0, 2],
+      "explanation": "Anything in quotes is a string — single or double quotes both work. `42` is an int and `True` is a bool."
+    },
+    {
+      "id": "convert",
+      "prompt": "What does `int(\"12\") + int(\"3\")` evaluate to?",
+      "options": ["\"123\"", "15", "\"15\"", "An error"],
+      "answer": [1],
+      "explanation": "Both strings are converted to integers first, so this is 12 + 3 = 15."
+    },
+    {
+      "id": "input",
+      "prompt": "A user types `25` when your program calls `input()`. What do you get back?",
+      "options": ["The integer 25", "The string \"25\"", "The float 25.0", "Nothing until you convert it"],
+      "answer": [1],
+      "explanation": "`input()` always returns a string. Use `int(input())` if you need a number."
+    }
+  ],
+  "followUp": ["type-mismatch"]
+}

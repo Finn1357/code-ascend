@@ -1,0 +1,6 @@
+{
+  "id": "the-warden",
+  "title": "The Warden",
+  "summary": "Boss battle. Type errors, untrusted data, type guards and generics — one corrupted access gate.",
+  "items": ["challenge:type-warden"]
+}

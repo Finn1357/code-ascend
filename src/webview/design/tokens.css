@@ -1,0 +1,52 @@
+/* CODE//ASCEND — design tokens ("SIGNAL"). Theme-independent scales live here; colours live in themes.css. */
+:root {
+  --ca-font-display: 'Space Grotesk Variable', 'Segoe UI', system-ui, sans-serif;
+  --ca-font-mono: 'JetBrains Mono Variable', var(--vscode-editor-font-family, 'Cascadia Code'), Consolas, monospace;
+
+  --ca-fs-xs: 11px;
+  --ca-fs-sm: 12px;
+  --ca-fs-md: 13px;
+  --ca-fs-base: 14px;
+  --ca-fs-lg: 16px;
+  --ca-fs-xl: 20px;
+  --ca-fs-2xl: 26px;
+  --ca-fs-3xl: 34px;
+  --ca-fs-hero: 46px;
+
+  --ca-s-1: 4px;
+  --ca-s-2: 8px;
+  --ca-s-3: 12px;
+  --ca-s-4: 16px;
+  --ca-s-5: 20px;
+  --ca-s-6: 24px;
+  --ca-s-7: 32px;
+  --ca-s-8: 40px;
+  --ca-s-9: 56px;
+  --ca-s-10: 72px;
+
+  --ca-radius-sm: 3px;
+  --ca-radius: 6px;
+  --ca-chamfer: 10px;
+  --ca-chamfer-sm: 6px;
+
+  --ca-dur-1: 120ms;
+  --ca-dur-2: 220ms;
+  --ca-dur-3: 380ms;
+  --ca-dur-4: 640ms;
+  --ca-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ca-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --ca-z-header: 20;
+  --ca-z-overlay: 50;
+  --ca-z-toast: 60;
+
+  --ca-max-width: 1280px;
+  --ca-reading-width: 760px;
+}
+
+[data-motion='reduce'] {
+  --ca-dur-1: 1ms;
+  --ca-dur-2: 1ms;
+  --ca-dur-3: 1ms;
+  --ca-dur-4: 1ms;
+}

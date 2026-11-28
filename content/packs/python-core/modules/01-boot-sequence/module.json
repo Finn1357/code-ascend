@@ -1,0 +1,17 @@
+{
+  "id": "boot-sequence",
+  "title": "Boot Sequence",
+  "summary": "Run your first code, store values in variables and bend text with strings and f-strings.",
+  "items": [
+    "lesson:hello-operator",
+    "challenge:echo-chamber",
+    "lesson:variables-and-types",
+    "challenge:type-check",
+    "challenge:type-mismatch",
+    "lesson:strings-and-fstrings",
+    "challenge:string-slicer",
+    "challenge:access-granted",
+    "challenge:signal-formatter"
+  ],
+  "placement": ["challenge:type-mismatch", "challenge:signal-formatter"]
+}

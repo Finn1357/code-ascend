@@ -1,0 +1,33 @@
+{
+  "id": "spaghetti-protocol",
+  "type": "refactor",
+  "title": "Spaghetti Protocol",
+  "difficulty": 3,
+  "minutes": 15,
+  "skills": ["core.clean-code", "py.functions"],
+  "objective": "Remove duplication and deep nesting from legacy code while keeping every test green.",
+  "briefing": "`describe_transactions(d)` turns a list of transactions into report lines. It **works** — all behaviour tests pass — but it is a five-level-deep tangle with duplicated branches and meaningless names.\n\nRefactor it until the quality checks pass:\n- block nesting depth **at most 2**\n- every function **at most 12 lines**\n\nRules the code implements (do not change them):\n- only `\"credit\"` and `\"debit\"` transactions with a **positive** amount produce a line\n- the line is `\"CREDIT 250\"` / `\"DEBIT 40\"`; amounts **above 1000** get the prefix `\"BIG \"`\n- everything else is skipped",
+  "story": "Finance Bureau legacy code. The original author left in 2071 and took the documentation with them. Before anyone dares to add features, someone has to untangle this.",
+  "hints": [
+    "Start by reading the code and writing down the rules in your own words. Then run the tests — they are your safety net.",
+    "Extract a helper that describes **one** transaction and returns `None` when it should be skipped. Return early for the skip cases. The credit and debit branches differ only in the label — `kind.upper()` removes the duplication.",
+    "Helper: `if kind not in (\"credit\", \"debit\") or amount <= 0: return None`, then `label = kind.upper()`, `if amount > 1000: label = \"BIG \" + label`, `return f\"{label} {amount}\"`. The main function loops and appends every non-`None` line."
+  ],
+  "explanation": "The two branches were identical except for the label, so deriving the label from the data (`kind.upper()`) removes the duplication — and with it the chance of fixing a bug in one branch but not the other. A helper that handles one transaction and returns early for skip cases replaces five levels of nesting with two. Naming the magic number `1000` makes the business rule visible. The behaviour tests never changed, which proves the refactoring is safe.",
+  "starter": "starter.py",
+  "solution": "solution.py",
+  "quality": [
+    { "rule": "max-nesting", "max": 2 },
+    { "rule": "max-function-lines", "max": 12 }
+  ],
+  "tests": [
+    { "id": "credit", "name": "credit line", "kind": "call", "function": "describe_transactions", "args": [[{ "type": "credit", "amount": 250 }]], "expected": ["CREDIT 250"] },
+    { "id": "debit", "name": "debit line", "kind": "call", "function": "describe_transactions", "args": [[{ "type": "debit", "amount": 40 }]], "expected": ["DEBIT 40"] },
+    { "id": "big", "name": "big amounts", "kind": "call", "function": "describe_transactions", "args": [[{ "type": "credit", "amount": 5000 }, { "type": "debit", "amount": 1200 }]], "expected": ["BIG CREDIT 5000", "BIG DEBIT 1200"] },
+    { "id": "skips", "name": "skips unknown types and non-positive amounts", "kind": "call", "function": "describe_transactions", "args": [[{ "type": "refund", "amount": 30 }, { "type": "credit", "amount": 0 }, { "type": "debit", "amount": -5 }]], "expected": [] },
+    { "id": "boundary", "name": "exactly 1000 is not big", "hidden": true, "kind": "call", "function": "describe_transactions", "args": [[{ "type": "debit", "amount": 1000 }]], "expected": ["DEBIT 1000"], "hint": "Only amounts *above* 1000 are big." },
+    { "id": "order", "name": "keeps the original order", "hidden": true, "kind": "call", "function": "describe_transactions", "args": [[{ "type": "debit", "amount": 1 }, { "type": "x", "amount": 1 }, { "type": "credit", "amount": 2 }]], "expected": ["DEBIT 1", "CREDIT 2"], "hint": "Skipped transactions must not change the order of the others." },
+    { "id": "empty", "name": "no transactions", "hidden": true, "kind": "call", "function": "describe_transactions", "args": [[]], "expected": [], "hint": "Nothing in, nothing out." }
+  ],
+  "followUp": ["system-overload"]
+}

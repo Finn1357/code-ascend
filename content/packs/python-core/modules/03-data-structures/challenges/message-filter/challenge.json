@@ -1,0 +1,30 @@
+{
+  "id": "message-filter",
+  "type": "complete-code",
+  "title": "Message Filter",
+  "difficulty": 2,
+  "minutes": 8,
+  "skills": ["py.lists", "py.strings"],
+  "objective": "Build a new list from an existing one by cleaning and filtering elements.",
+  "briefing": "Complete `filter_messages(messages, keyword)`. It returns a **new list** with the messages that contain `keyword`, ignoring upper and lower case.\n\n- Each kept message is returned **stripped** of surrounding spaces.\n- Empty messages (after stripping) are always dropped.\n- The original list must not be changed.",
+  "story": "The comms channel is drowning in chatter. Operators only want messages about one topic — and no blank pings.",
+  "examples": [
+    { "call": "filter_messages([\"Grid online\", \"core breach\", \"  GRID down  \", \"\"], \"grid\")", "result": "['Grid online', 'GRID down']" }
+  ],
+  "hints": [
+    "The loop and the cleaned message are already there. You need two `if` decisions inside the loop.",
+    "To compare case-insensitively, lower-case both sides: `keyword.lower() in cleaned.lower()`.",
+    "`if cleaned == \"\": continue` then `if keyword.lower() in cleaned.lower(): result.append(cleaned)`."
+  ],
+  "explanation": "Building a fresh `result` list and appending to it leaves the input untouched. Lower-casing *both* the message and the keyword makes the comparison case-insensitive without changing what you return. Note that an empty keyword is contained in every string, so all non-empty messages are kept — the hidden test checks you did not special-case that incorrectly.",
+  "starter": "starter.py",
+  "solution": "solution.py",
+  "tests": [
+    { "id": "basic", "name": "keeps matching messages", "kind": "call", "function": "filter_messages", "args": [["Grid online", "core breach", "  GRID down  ", ""], "grid"], "expected": ["Grid online", "GRID down"] },
+    { "id": "none", "name": "returns an empty list when nothing matches", "kind": "call", "function": "filter_messages", "args": [["alpha", "beta"], "gamma"], "expected": [] },
+    { "id": "not-mutated", "name": "does not change the input list", "kind": "expr", "setup": "msgs = [\" a \", \"b\"]\nfilter_messages(msgs, \"a\")", "expr": "msgs", "expected": [" a ", "b"] },
+    { "id": "mixed-case-keyword", "name": "keyword case does not matter", "hidden": true, "kind": "call", "function": "filter_messages", "args": [["NeOn sign", "neon", "dark"], "NEON"], "expected": ["NeOn sign", "neon"], "hint": "Lower-case the keyword too, not only the message." },
+    { "id": "empty-keyword", "name": "empty keyword keeps every non-empty message", "hidden": true, "kind": "call", "function": "filter_messages", "args": [["a", "   ", "b"], ""], "expected": ["a", "b"], "hint": "An empty string is contained in every string — but blank messages are still dropped." }
+  ],
+  "followUp": ["ghost-in-the-machine"]
+}

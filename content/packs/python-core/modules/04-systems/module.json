@@ -1,0 +1,18 @@
+{
+  "id": "systems",
+  "title": "Systems",
+  "summary": "Debug like a professional, handle errors on purpose, write cleaner and faster code.",
+  "items": [
+    "lesson:reading-tracebacks",
+    "challenge:signal-lost",
+    "lesson:exceptions",
+    "challenge:exception-flow",
+    "challenge:safe-parse",
+    "lesson:comprehensions",
+    "challenge:comprehension-upgrade",
+    "lesson:clean-code",
+    "challenge:spaghetti-protocol",
+    "lesson:thinking-in-complexity",
+    "challenge:system-overload"
+  ]
+}

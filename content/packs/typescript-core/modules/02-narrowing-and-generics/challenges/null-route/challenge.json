@@ -1,0 +1,29 @@
+{
+  "id": "null-route",
+  "type": "fix-bug",
+  "title": "Null Route",
+  "difficulty": 2,
+  "minutes": 8,
+  "skills": ["ts.null-safety", "ts.narrowing"],
+  "objective": "Handle 'maybe' results from find and at() instead of assuming they exist.",
+  "briefing": "Two routing helpers assume that data is always there:\n\n- `hopCount(routes, id)` must return the number of hops of the route with that id — or `-1` when there is no such route. It currently crashes.\n- `lastHop(route)` must return the final hop — or `'direct'` when the route has no hops. It currently returns `undefined`.\n\nOne of the bugs is already a type error in the editor. The other one hides — until you use the right array method.",
+  "story": "A request for an unknown route took down the whole router. The postmortem has one line: \"assumed it exists\".",
+  "hints": [
+    "`routes.find(...)` returns `Route | undefined` — the red squiggle on `route.hops` says exactly that. What should happen when nothing is found?",
+    "Check `if (route === undefined) return -1;` before using it. For `lastHop`, `route.hops[route.hops.length - 1]` is `undefined` for an empty array — but its type claims `string`.",
+    "`return route.hops.at(-1) ?? 'direct';` — `at()` is honestly typed as `string | undefined`, and `??` supplies the fallback."
+  ],
+  "explanation": "`find` is typed `Route | undefined`, so strict mode rejects `route.hops` until you narrow — the type error *was* the crash, found before running. The second bug is a reminder that types are only as honest as the API: plain index access `arr[i]` is typed as the element type even when the index is out of range (unless the `noUncheckedIndexedAccess` option is on), while `at(-1)` returns `T | undefined` and forces the fallback. Choosing APIs whose types tell the truth is half of null safety.",
+  "starter": "starter.ts",
+  "solution": "solution.ts",
+  "bugCount": 2,
+  "quality": [{ "rule": "no-any" }],
+  "tests": [
+    { "id": "count", "name": "hops of an existing route", "kind": "call", "function": "hopCount", "args": [[{ "id": "r1", "hops": ["a", "b", "c"] }, { "id": "r2", "hops": [] }], "r1"], "expected": 3 },
+    { "id": "missing", "name": "unknown route", "kind": "call", "function": "hopCount", "args": [[{ "id": "r1", "hops": ["a"] }], "r9"], "expected": -1 },
+    { "id": "last", "name": "final hop", "kind": "call", "function": "lastHop", "args": [{ "id": "r1", "hops": ["a", "b"] }], "expected": "b" },
+    { "id": "direct", "name": "route without hops", "hidden": true, "kind": "call", "function": "lastHop", "args": [{ "id": "r2", "hops": [] }], "expected": "direct", "hint": "No hops → 'direct'." },
+    { "id": "no-routes", "name": "no routes at all", "hidden": true, "kind": "call", "function": "hopCount", "args": [[], "r1"], "expected": -1, "hint": "An empty table has no routes to count." }
+  ],
+  "followUp": ["any-purge"]
+}

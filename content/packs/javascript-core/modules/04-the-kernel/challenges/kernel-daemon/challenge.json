@@ -1,0 +1,46 @@
+{
+  "id": "kernel-daemon",
+  "type": "boss",
+  "title": "The Kernel Daemon",
+  "difficulty": 4,
+  "minutes": 35,
+  "skills": ["js.boss.kernel-daemon", "js.objects", "js.errors", "js.arrays", "js.conditionals"],
+  "objective": "Combine debugging, objects, array methods and error handling to restore a corrupted system.",
+  "briefing": "The kernel's log daemon processes lines of the form `\"LEVEL|UNIT|MESSAGE\"`, e.g. `\"WARN|reactor|temp high\"`. The message itself may contain more `|` characters. Every requirement is written in the comments of the mission file.\n\n**Stage 1 — Stabilize.** Three planted bugs in `parseLine`, `severity` and `latestFirst`. Two of them compute wrong values silently, one damages data it should only read.\n\n**Stage 2 — Rebuild.** `countByUnit` and `alerts` were wiped. Re-implement them.\n\n**Stage 3 — Purge.** Hidden tests attack the edge cases: whitespace, malformed lines, unknown levels and the full `diagnose()` pipeline — which you should not need to change.\n\nThe daemon's integrity drops with every test you get passing. Every run is real.",
+  "story": "02:47. The kernel daemon started rewriting history: debug events vanish, alerts arrive in random order, one malformed line crashes the whole report. Every operator on the grid reads these logs. Tonight, you are the only one awake.",
+  "hints": [
+    "Fight one stage at a time. In Stabilize, compare expected and actual values: one bug loses part of the message, one treats DEBUG as unknown, one reorders the caller's array.",
+    "Stabilize: split into all parts and re-join the rest of the message (`const [level, unit, ...rest] = parts`); `LEVELS[level] || -1` turns the valid value 0 into -1 — use `??` or `Object.hasOwn`; `sort` sorts in place — copy first. Rebuild: counting is the object-of-counts pattern; alerts are `filter` + `map`.",
+    "parseLine must throw a `KernelError` when there are fewer than 3 parts, and trim/upper-case its fields. `alerts` keeps entries with `severity(entry.level) >= severity(minLevel)` and a known level (>= 0), formatted as `[LEVEL] unit: message`."
+  ],
+  "explanation": "The boss mirrors real maintenance work. Stabilize trains reading results instead of guessing: `split('|')` with destructuring silently drops everything after the third field, `|| -1` treats the legitimate value `0` as missing (a classic falsy bug that `??` fixes), and `sort` mutates its array, so a function that promises a *new* array must copy first. Rebuild applies counting and filter/map. Purge rewards validating at the boundary: once `parseLine` trims its input and throws `KernelError` for malformed lines, the untouched `diagnose()` pipeline suddenly reports correctly — one validation fix flips several hidden tests at once.",
+  "starter": "starter.js",
+  "solution": "solution.js",
+  "boss": { "name": "THE KERNEL DAEMON", "hp": 1000 },
+  "stages": [
+    { "id": "stabilize", "title": "Stabilize", "briefing": "Fix the three planted bugs in `parseLine`, `severity` and `latestFirst`.", "weight": 40, "bugs": 3 },
+    { "id": "rebuild", "title": "Rebuild", "briefing": "Re-implement `countByUnit` and `alerts`.", "weight": 35 },
+    { "id": "purge", "title": "Purge", "briefing": "Survive the hidden edge-case tests and the full `diagnose()` run.", "weight": 25 }
+  ],
+  "quality": [{ "rule": "strict-equality" }, { "rule": "no-var" }],
+  "tests": [
+    { "id": "parse-basic", "stage": "stabilize", "name": "parses a line", "kind": "call", "function": "parseLine", "args": ["WARN|reactor|temp high"], "expected": { "level": "WARN", "unit": "reactor", "message": "temp high" } },
+    { "id": "parse-pipe", "stage": "stabilize", "name": "keeps | inside the message", "kind": "call", "function": "parseLine", "args": ["INFO|net|route a|b"], "expected": { "level": "INFO", "unit": "net", "message": "route a|b" } },
+    { "id": "severity-warn", "stage": "stabilize", "name": "severity of WARN", "kind": "call", "function": "severity", "args": ["WARN"], "expected": 2 },
+    { "id": "severity-debug", "stage": "stabilize", "name": "severity of DEBUG", "kind": "call", "function": "severity", "args": ["DEBUG"], "expected": 0 },
+    { "id": "latest-order", "stage": "stabilize", "name": "newest entries first", "kind": "call", "function": "latestFirst", "args": [[{ "time": 1 }, { "time": 3 }, { "time": 2 }]], "expected": [{ "time": 3 }, { "time": 2 }, { "time": 1 }] },
+    { "id": "latest-pure", "stage": "stabilize", "name": "does not reorder its input", "kind": "expr", "setup": "const log = [{ time: 1 }, { time: 2 }];\nlatestFirst(log);", "expr": "log.map((entry) => entry.time)", "expected": [1, 2] },
+
+    { "id": "count-basic", "stage": "rebuild", "name": "counts entries per unit", "kind": "call", "function": "countByUnit", "args": [[{ "level": "INFO", "unit": "reactor", "message": "a" }, { "level": "WARN", "unit": "coolant", "message": "b" }, { "level": "INFO", "unit": "reactor", "message": "c" }]], "expected": { "reactor": 2, "coolant": 1 } },
+    { "id": "count-empty", "stage": "rebuild", "name": "counting nothing", "kind": "call", "function": "countByUnit", "args": [[]], "expected": {} },
+    { "id": "alerts-basic", "stage": "rebuild", "name": "alerts at WARN and above", "kind": "call", "function": "alerts", "args": [[{ "level": "INFO", "unit": "net", "message": "up" }, { "level": "ERROR", "unit": "reactor", "message": "core breach" }, { "level": "WARN", "unit": "coolant", "message": "low" }], "WARN"], "expected": ["[ERROR] reactor: core breach", "[WARN] coolant: low"] },
+    { "id": "alerts-none", "stage": "rebuild", "name": "nothing reaches FATAL", "kind": "call", "function": "alerts", "args": [[{ "level": "ERROR", "unit": "reactor", "message": "core breach" }], "FATAL"], "expected": [] },
+
+    { "id": "purge-trim", "stage": "purge", "name": "whitespace and lower-case levels", "hidden": true, "kind": "call", "function": "parseLine", "args": ["  error | reactor |  core breach "], "expected": { "level": "ERROR", "unit": "reactor", "message": "core breach" }, "hint": "Trim every field, and levels are always upper case." },
+    { "id": "purge-malformed", "stage": "purge", "name": "rejects a malformed line", "hidden": true, "kind": "raises", "function": "parseLine", "args": ["WARN|reactor"], "exception": "KernelError", "hint": "Fewer than three fields is malformed — throw the daemon's own error type." },
+    { "id": "purge-unknown", "stage": "purge", "name": "unknown levels are never alerts", "hidden": true, "kind": "call", "function": "alerts", "args": [[{ "level": "PANIC", "unit": "x", "message": "?" }], "DEBUG"], "expected": [], "hint": "An unknown level has severity -1." },
+    { "id": "purge-diagnose", "stage": "purge", "name": "full diagnose() run", "hidden": true, "kind": "call", "function": "diagnose", "args": [["INFO|net|up", "bad line", "debug|probe|ping", "ERROR|reactor|core breach|code 7", "PANIC|x|?"]], "expected": { "total": 4, "rejected": 1, "worst": "ERROR", "units": { "net": 1, "probe": 1, "reactor": 1, "x": 1 } }, "hint": "diagnose relies on parseLine throwing KernelError for malformed lines." },
+    { "id": "purge-diagnose-empty", "stage": "purge", "name": "diagnose() on an empty log", "hidden": true, "kind": "call", "function": "diagnose", "args": [[]], "expected": { "total": 0, "rejected": 0, "worst": null, "units": {} }, "hint": "No lines, no worst level." }
+  ],
+  "followUp": []
+}

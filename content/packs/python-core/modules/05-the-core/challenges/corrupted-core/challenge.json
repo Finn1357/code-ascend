@@ -1,0 +1,49 @@
+{
+  "id": "corrupted-core",
+  "type": "boss",
+  "title": "The Corrupted Core",
+  "difficulty": 4,
+  "minutes": 40,
+  "skills": ["py.boss.corrupted-core", "core.debugging", "py.functions", "py.dicts", "py.exceptions", "py.lists"],
+  "objective": "Combine debugging, functions, dictionaries, sorting and exceptions to restore a broken system.",
+  "briefing": "The core diagnostics module processes packets of the form `\"SECTOR:ID:PAYLOAD\"`, e.g. `\"N7:42:status ok\"`. It is corrupted in three ways. All requirements are written in the docstrings of the mission file — read them carefully.\n\n**Stage 1 — Stabilize.** Three planted bugs in `parse_packet`, `checksum` and `merge_logs`.\n\n**Stage 2 — Rebuild.** `group_by_sector` and `top_sectors` were wiped. Re-implement them.\n\n**Stage 3 — Purge.** Hidden tests attack the edge cases: whitespace, empty sectors, ties, oversized requests and the full `diagnose()` pipeline.\n\nTool you may need: `sorted(pairs, key=lambda pair: (-pair[1], pair[0]))` sorts `(name, count)` pairs by count (highest first), then by name (A → Z).\n\nThe core's integrity drops with every test you get passing. Run the tests often — every run is real.",
+  "story": "03:14. The central core started returning nonsense. Sector reports contradict each other, logs rewrite themselves, half the diagnostics module is simply gone. Every system on the grid depends on it. You are the last operator on shift.",
+  "hints": [
+    "Fight one stage at a time. Run the tests, pick the first failing Stabilize test and read its error carefully — two of the three bugs crash, one silently computes the wrong value.",
+    "Stabilize: the payload may contain `:` (look at `split`'s second argument), a loop skips a character, and a function modifies a list it promised not to touch. Rebuild: grouping is the dict-of-lists pattern; for `top_sectors`, count first, then sort the `(sector, count)` pairs with the tool from the briefing and slice `[:n]`.",
+    "`raw.strip().split(\":\", 2)`, `range(len(payload))`, `return base + extra`. For Purge, `parse_packet` must also reject an empty sector: `if sector.strip() == \"\": raise ValueError(...)`."
+  ],
+  "explanation": "The boss mirrors real maintenance work. Stabilize trains reading errors and fixing causes: `split(\":\", 2)` keeps colons inside the payload, `range(len(payload))` stops skipping the first character, and `base + extra` builds a new list instead of mutating the input. Rebuild applies the grouping and counting patterns, plus sorting with a compound key. Purge rewards defensive thinking — validating input at the boundary (`parse_packet`) makes the whole pipeline (`diagnose`) correct, which is why one validation fix flips several hidden tests at once.",
+  "starter": "starter.py",
+  "solution": "solution.py",
+  "boss": { "name": "THE CORRUPTED CORE", "hp": 1000 },
+  "stages": [
+    { "id": "stabilize", "title": "Stabilize", "briefing": "Fix the three planted bugs in `parse_packet`, `checksum` and `merge_logs`.", "weight": 40, "bugs": 3 },
+    { "id": "rebuild", "title": "Rebuild", "briefing": "Re-implement `group_by_sector` and `top_sectors`.", "weight": 35 },
+    { "id": "purge", "title": "Purge", "briefing": "Survive the hidden edge-case tests and the full `diagnose()` run.", "weight": 25 }
+  ],
+  "quality": [{ "rule": "no-bare-except" }],
+  "tests": [
+    { "id": "parse-basic", "stage": "stabilize", "name": "parses a packet", "kind": "call", "function": "parse_packet", "args": ["N7:42:status ok"], "expected": { "sector": "N7", "id": 42, "payload": "status ok" } },
+    { "id": "parse-colon", "stage": "stabilize", "name": "keeps colons inside the payload", "kind": "call", "function": "parse_packet", "args": ["S1:7:time=03:14"], "expected": { "sector": "S1", "id": 7, "payload": "time=03:14" } },
+    { "id": "checksum-abc", "stage": "stabilize", "name": "checksum of ABC", "kind": "call", "function": "checksum", "args": ["ABC"], "expected": 198 },
+    { "id": "checksum-wrap", "stage": "stabilize", "name": "checksum wraps at 256", "kind": "call", "function": "checksum", "args": ["~~~"], "expected": 122 },
+    { "id": "merge-result", "stage": "stabilize", "name": "merges two logs", "kind": "call", "function": "merge_logs", "args": [["boot"], ["scan", "halt"]], "expected": ["boot", "scan", "halt"] },
+    { "id": "merge-pure", "stage": "stabilize", "name": "does not modify its inputs", "kind": "expr", "setup": "base = ['boot']\nextra = ['scan']\nmerge_logs(base, extra)", "expr": "[base, extra]", "expected": [["boot"], ["scan"]] },
+
+    { "id": "group-basic", "stage": "rebuild", "name": "groups ids by sector", "kind": "call", "function": "group_by_sector", "args": [[{ "sector": "N7", "id": 1, "payload": "a" }, { "sector": "S1", "id": 2, "payload": "b" }, { "sector": "N7", "id": 3, "payload": "c" }]], "expected": { "N7": [1, 3], "S1": [2] } },
+    { "id": "group-empty", "stage": "rebuild", "name": "grouping nothing", "kind": "call", "function": "group_by_sector", "args": [[]], "expected": {} },
+    { "id": "top-basic", "stage": "rebuild", "name": "ranks sectors by packet count", "kind": "call", "function": "top_sectors", "args": [[{ "sector": "N7", "id": 1, "payload": "" }, { "sector": "S1", "id": 2, "payload": "" }, { "sector": "N7", "id": 3, "payload": "" }], 2], "expected": [["N7", 2], ["S1", 1]] },
+    { "id": "top-limit", "stage": "rebuild", "name": "returns only n sectors", "kind": "call", "function": "top_sectors", "args": [[{ "sector": "A", "id": 1, "payload": "" }, { "sector": "B", "id": 2, "payload": "" }, { "sector": "B", "id": 3, "payload": "" }], 1], "expected": [["B", 2]] },
+
+    { "id": "purge-whitespace", "stage": "purge", "name": "whitespace and lower-case sectors", "hidden": true, "kind": "call", "function": "parse_packet", "args": ["  n7:12:ok  "], "expected": { "sector": "N7", "id": 12, "payload": "ok" }, "hint": "Surrounding spaces must not end up in the payload, and sectors are always upper case." },
+    { "id": "purge-empty-sector", "stage": "purge", "name": "rejects an empty sector", "hidden": true, "kind": "raises", "function": "parse_packet", "args": [":12:ok"], "exception": "ValueError", "hint": "A packet without a sector is malformed." },
+    { "id": "purge-bad-id", "stage": "purge", "name": "rejects a non-numeric id", "hidden": true, "kind": "raises", "function": "parse_packet", "args": ["N7:x1:ok"], "exception": "ValueError", "hint": "IDs are whole numbers." },
+    { "id": "purge-short", "stage": "purge", "name": "rejects packets with missing parts", "hidden": true, "kind": "raises", "function": "parse_packet", "args": ["N7:12"], "exception": "ValueError", "hint": "Three parts are required." },
+    { "id": "purge-checksum-empty", "stage": "purge", "name": "checksum of an empty payload", "hidden": true, "kind": "call", "function": "checksum", "args": [""], "expected": 0, "hint": "Nothing to add up." },
+    { "id": "purge-tie", "stage": "purge", "name": "ties are ordered alphabetically", "hidden": true, "kind": "call", "function": "top_sectors", "args": [[{ "sector": "B", "id": 1, "payload": "" }, { "sector": "A", "id": 2, "payload": "" }, { "sector": "B", "id": 3, "payload": "" }, { "sector": "A", "id": 4, "payload": "" }, { "sector": "C", "id": 5, "payload": "" }], 2], "expected": [["A", 2], ["B", 2]], "hint": "Equal counts are ordered by sector name." },
+    { "id": "purge-oversized", "stage": "purge", "name": "asking for more sectors than exist", "hidden": true, "kind": "call", "function": "top_sectors", "args": [[{ "sector": "N7", "id": 1, "payload": "" }], 5], "expected": [["N7", 1]], "hint": "Return what exists, without crashing." },
+    { "id": "purge-diagnose", "stage": "purge", "name": "full diagnose() run", "hidden": true, "kind": "call", "function": "diagnose", "args": [["n7:1:ok", "S1:2:ping", "N7:3:a:b", ":4:x", "S1:y:z"]], "expected": { "valid": 3, "invalid": 2, "top": [["N7", 2], ["S1", 1]] }, "hint": "diagnose() depends on everything else: parsing, validation and ranking." }
+  ],
+  "followUp": ["data-drone"]
+}

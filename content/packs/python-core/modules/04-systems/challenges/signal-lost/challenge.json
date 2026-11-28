@@ -1,0 +1,35 @@
+{
+  "id": "signal-lost",
+  "type": "fix-bug",
+  "title": "Signal Lost",
+  "difficulty": 3,
+  "minutes": 15,
+  "skills": ["core.debugging", "py.strings", "py.lists"],
+  "objective": "Debug a multi-function pipeline by isolating which stage corrupts the data.",
+  "briefing": "Encrypted frames arrive as one stream separated by `#`. Each letter was shifted **3 positions forward** in the alphabet (`a → d`, `x → a`). The decoder must undo that.\n\n- `decode_char(\"d\")` → `\"a\"`, `decode_char(\"a\")` → `\"x\"`, non-letters stay unchanged\n- `decode_message(\"KHOOR ZRUOG\")` → `\"hello world\"` (the message is lower-cased first)\n- `split_frames(\"khoor#zruog\")` → `[\"hello\", \"world\"]` — empty frames are dropped\n\nThe pipeline has **three** bugs, one per function. Use the failing tests to find out which stage breaks first. `ALPHABET.index(ch)` returns the position of a letter.",
+  "story": "The communication array is online, but every message comes through as garbage. Somewhere between the antenna and the screen, the signal gets mangled — three times. Restore communication.",
+  "examples": [
+    { "call": "decode_message(\"khoor\")", "result": "'hello'" },
+    { "call": "split_frames(\"khoor#zruog\")", "result": "['hello', 'world']" }
+  ],
+  "hints": [
+    "Debug bottom-up: make the `decode_char` tests pass first — the other functions depend on it.",
+    "Decoding must reverse the encoding: encoding moved letters forward. `decode_message` must lower-case before looking letters up. And check the `if` in `split_frames`: which frames does it currently keep?",
+    "`ALPHABET[(index - SHIFT) % 26]`, `for ch in cipher.lower():` and `if raw != \"\":`."
+  ],
+  "explanation": "Pipelines fail in layers: a wrong shift direction in `decode_char` corrupts everything downstream, so testing the smallest unit first isolates the cause quickly. The missing `.lower()` is a classic input-normalisation bug — upper-case letters are not in `ALPHABET` and pass through untouched. The inverted condition in `split_frames` kept exactly the frames it should drop. Fixing in order and re-running the tests after each fix shows each repair working.",
+  "starter": "starter.py",
+  "solution": "solution.py",
+  "bugCount": 3,
+  "tests": [
+    { "id": "char-basic", "name": "decodes a single letter", "kind": "call", "function": "decode_char", "args": ["d"], "expected": "a" },
+    { "id": "char-wrap", "name": "wraps around the alphabet", "kind": "call", "function": "decode_char", "args": ["a"], "expected": "x" },
+    { "id": "char-symbol", "name": "leaves symbols unchanged", "kind": "call", "function": "decode_char", "args": ["!"], "expected": "!" },
+    { "id": "message", "name": "decodes a lower-case message", "kind": "call", "function": "decode_message", "args": ["khoor"], "expected": "hello" },
+    { "id": "message-upper", "name": "decodes an upper-case message", "kind": "call", "function": "decode_message", "args": ["KHOOR ZRUOG"], "expected": "hello world" },
+    { "id": "frames", "name": "splits and decodes frames", "kind": "call", "function": "split_frames", "args": ["khoor#zruog"], "expected": ["hello", "world"] },
+    { "id": "frames-empty", "name": "drops empty frames", "hidden": true, "kind": "call", "function": "split_frames", "args": ["##khoor#"], "expected": ["hello"], "hint": "Separators at the start, end or doubled produce empty frames." },
+    { "id": "full", "name": "decodes a full distress call", "hidden": true, "kind": "call", "function": "decode_message", "args": ["Vljqdo orvw!"], "expected": "signal lost!", "hint": "Mixed case and punctuation in one message." }
+  ],
+  "followUp": ["safe-parse"]
+}

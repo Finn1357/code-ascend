@@ -1,0 +1,33 @@
+{
+  "id": "access-level",
+  "type": "write-code",
+  "title": "Access Level",
+  "difficulty": 2,
+  "minutes": 8,
+  "skills": ["js.conditionals"],
+  "objective": "Use an if / else if chain and strict comparisons to map inputs to access levels.",
+  "briefing": "Write `accessLevel(clearance, revoked)` for the door controller:\n\n| situation | result |\n|---|---|\n| `revoked` is `true` | `'DENIED'` |\n| `clearance` is not a number | `'DENIED'` |\n| clearance ≥ 5 | `'CORE'` |\n| clearance ≥ 2 | `'LAB'` |\n| otherwise | `'LOBBY'` |\n\nThe checks happen in this order. Badges sometimes arrive as text like `'5'` — those must be denied.",
+  "story": "Someone walked into the reactor hall with a badge that said \"5\" in marker pen. Security wants the controller fixed tonight.",
+  "hints": [
+    "Handle the denial cases first and return early. Then check the clearance from the highest level down.",
+    "`typeof clearance !== 'number'` detects text badges. Comparisons like `clearance >= 5` belong in an `else if` chain.",
+    "if (revoked || typeof clearance !== 'number') return 'DENIED'; then >= 5 → 'CORE', >= 2 → 'LAB', else 'LOBBY'."
+  ],
+  "explanation": "Order matters in an if / else if chain: the first matching branch wins, so the most restrictive checks come first (early return for denials) and the clearance levels go from high to low. `typeof clearance !== 'number'` rejects the string `'5'` — note that `'5' >= 5` would be `true`, because relational operators convert strings to numbers. Explicit type checks prevent that kind of silent conversion.",
+  "starter": "starter.js",
+  "solution": "solution.js",
+  "examples": [
+    { "call": "accessLevel(5, false)", "result": "'CORE'" },
+    { "call": "accessLevel(3, false)", "result": "'LAB'" }
+  ],
+  "quality": [{ "rule": "strict-equality" }],
+  "tests": [
+    { "id": "core", "name": "clearance 5 opens the core", "kind": "call", "function": "accessLevel", "args": [5, false], "expected": "CORE" },
+    { "id": "lab", "name": "clearance 3 opens the lab", "kind": "call", "function": "accessLevel", "args": [3, false], "expected": "LAB" },
+    { "id": "lobby", "name": "clearance 1 stays in the lobby", "kind": "call", "function": "accessLevel", "args": [1, false], "expected": "LOBBY" },
+    { "id": "revoked", "name": "a revoked badge is denied", "hidden": true, "kind": "call", "function": "accessLevel", "args": [9, true], "expected": "DENIED", "hint": "Revocation beats any clearance." },
+    { "id": "text-badge", "name": "a text badge is denied", "hidden": true, "kind": "call", "function": "accessLevel", "args": ["5", false], "expected": "DENIED", "hint": "'5' is a string, not a number — check the type." },
+    { "id": "boundary", "name": "clearance exactly 2", "hidden": true, "kind": "call", "function": "accessLevel", "args": [2, false], "expected": "LAB", "hint": "At least 2 means 2 counts." }
+  ],
+  "followUp": ["loose-equality"]
+}

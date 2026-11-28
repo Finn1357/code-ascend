@@ -1,0 +1,13 @@
+{
+  "id": "typescript-foundations",
+  "title": "TypeScript Foundations",
+  "nodes": [
+    { "id": "ts.annotations", "title": "Types & Annotations", "description": "Annotate values and functions, read type errors, understand erasure.", "icon": "variable", "position": { "x": 2, "y": 0 }, "requires": [] },
+    { "id": "ts.objects", "title": "Interfaces & Aliases", "description": "Describe object shapes with interfaces, optional and readonly properties.", "icon": "dict", "position": { "x": 1, "y": 1 }, "requires": ["ts.annotations"] },
+    { "id": "ts.unions", "title": "Unions & Literals", "description": "Allow exactly the values that make sense: 'online' | 'offline'.", "icon": "decision", "position": { "x": 3, "y": 1 }, "requires": ["ts.annotations"] },
+    { "id": "ts.narrowing", "title": "Narrowing", "description": "typeof, discriminated unions, type guards and exhaustive switches.", "icon": "filter", "position": { "x": 2, "y": 2 }, "requires": ["ts.objects", "ts.unions"] },
+    { "id": "ts.generics", "title": "Generics", "description": "Functions that work for any type without losing type information.", "icon": "function", "position": { "x": 1, "y": 3 }, "requires": ["ts.narrowing"] },
+    { "id": "ts.null-safety", "title": "Null Safety", "description": "Handle undefined and null before they crash at runtime.", "icon": "shield", "position": { "x": 3, "y": 3 }, "requires": ["ts.narrowing"] },
+    { "id": "ts.boss.type-warden", "kind": "boss", "title": "The Type Warden", "description": "Boss battle: validate untrusted data and restore a broken access gate.", "icon": "skull", "position": { "x": 2, "y": 4 }, "requires": ["ts.generics", "ts.null-safety"] }
+  ]
+}

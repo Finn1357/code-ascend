@@ -1,0 +1,248 @@
+{
+  "name": "code-ascend",
+  "displayName": "CODE//ASCEND",
+  "description": "Don't just learn to code. Become a developer. A developer RPG with real code, real tests and a cyberpunk soul.",
+  "version": "0.3.0",
+  "publisher": "code-ascend",
+  "private": true,
+  "license": "UNLICENSED",
+  "icon": "media/icon.png",
+  "galleryBanner": {
+    "color": "#000000",
+    "theme": "dark"
+  },
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "categories": [
+    "Education",
+    "Programming Languages",
+    "Other"
+  ],
+  "keywords": [
+    "learn",
+    "python",
+    "javascript",
+    "typescript",
+    "education",
+    "gamification",
+    "challenges",
+    "tutorial",
+    "rpg"
+  ],
+  "activationEvents": [
+    "onStartupFinished",
+    "onWebviewPanel:codeAscend.commandCenter"
+  ],
+  "main": "./dist/extension.js",
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "Lessons, quizzes and progress work in Restricted Mode. Running code and tests requires a trusted workspace.",
+      "restrictedConfigurations": [
+        "codeAscend.execution.pythonPath",
+        "codeAscend.execution.sandbox",
+        "codeAscend.execution.dockerImage",
+        "codeAscend.execution.timeoutSeconds",
+        "codeAscend.execution.nodePath",
+        "codeAscend.execution.nodeDockerImage"
+      ]
+    },
+    "virtualWorkspaces": {
+      "supported": "limited",
+      "description": "Code execution needs a local file system."
+    }
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "codeAscend.openCommandCenter",
+        "title": "Open Command Center",
+        "category": "CODE//ASCEND",
+        "icon": "$(rocket)"
+      },
+      {
+        "command": "codeAscend.runTests",
+        "title": "Run Mission Tests",
+        "category": "CODE//ASCEND",
+        "icon": "$(play)",
+        "enablement": "codeAscend.isChallengeFile"
+      },
+      {
+        "command": "codeAscend.runFile",
+        "title": "Run Mission File (no tests)",
+        "category": "CODE//ASCEND",
+        "icon": "$(debug-start)",
+        "enablement": "codeAscend.isChallengeFile"
+      },
+      {
+        "command": "codeAscend.openSkillTree",
+        "title": "Open Skill Tree",
+        "category": "CODE//ASCEND"
+      },
+      {
+        "command": "codeAscend.openSandbox",
+        "title": "Open Sandbox",
+        "category": "CODE//ASCEND"
+      },
+      {
+        "command": "codeAscend.exportProgress",
+        "title": "Export Progress…",
+        "category": "CODE//ASCEND"
+      },
+      {
+        "command": "codeAscend.importProgress",
+        "title": "Import Progress…",
+        "category": "CODE//ASCEND"
+      },
+      {
+        "command": "codeAscend.deleteAllData",
+        "title": "Delete All Local Data…",
+        "category": "CODE//ASCEND"
+      },
+      {
+        "command": "codeAscend.recheckRuntime",
+        "title": "Re-detect Runtimes (Python, Node.js for JavaScript/TypeScript)",
+        "category": "CODE//ASCEND"
+      },
+      {
+        "command": "codeAscend.replayIntro",
+        "title": "Replay Boot Sequence",
+        "category": "CODE//ASCEND"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "codeAscend.runTests",
+        "key": "ctrl+alt+enter",
+        "mac": "cmd+alt+enter",
+        "when": "editorTextFocus && codeAscend.isChallengeFile"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "codeAscend.runTests",
+          "when": "codeAscend.isChallengeFile",
+          "group": "navigation@1"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "codeAscend.runTests",
+          "when": "codeAscend.isChallengeFile"
+        },
+        {
+          "command": "codeAscend.runFile",
+          "when": "codeAscend.isChallengeFile"
+        }
+      ]
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "codeAscend",
+          "title": "CODE//ASCEND",
+          "icon": "media/activity.svg"
+        }
+      ]
+    },
+    "views": {
+      "codeAscend": [
+        {
+          "type": "webview",
+          "id": "codeAscend.sidebar",
+          "name": "Operator"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "CODE//ASCEND",
+      "properties": {
+        "codeAscend.execution.pythonPath": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "markdownDescription": "Absolute path to a Python ≥ 3.9 interpreter. Leave empty for auto-detection (`py -3`, `python3`, `python`). Machine-scoped: cannot be set by workspace settings."
+        },
+        "codeAscend.execution.nodePath": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "markdownDescription": "Absolute path to a Node.js ≥ 18 executable for JavaScript and TypeScript missions. Leave empty for auto-detection: `node` on the PATH, otherwise the Node.js runtime built into VS Code. Machine-scoped: cannot be set by workspace settings."
+        },
+        "codeAscend.execution.sandbox": {
+          "type": "string",
+          "enum": [
+            "process",
+            "docker"
+          ],
+          "enumDescriptions": [
+            "Run code as a restricted local process (isolated interpreter, minimal environment, timeouts, output caps).",
+            "Run code inside a locked-down Docker container (no network, read-only, memory/CPU/PID limits). Requires Docker."
+          ],
+          "default": "process",
+          "scope": "machine",
+          "description": "Where learner code is executed."
+        },
+        "codeAscend.execution.dockerImage": {
+          "type": "string",
+          "default": "python:3.12-alpine",
+          "scope": "machine",
+          "description": "Docker image for Python missions when the sandbox is set to docker."
+        },
+        "codeAscend.execution.nodeDockerImage": {
+          "type": "string",
+          "default": "node:22-alpine",
+          "scope": "machine",
+          "description": "Docker image for JavaScript and TypeScript missions when the sandbox is set to docker."
+        },
+        "codeAscend.execution.timeoutSeconds": {
+          "type": "number",
+          "default": 10,
+          "minimum": 2,
+          "maximum": 60,
+          "scope": "machine",
+          "description": "Maximum run time for a single test run or program run."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs --production",
+    "build:dev": "node scripts/build.mjs",
+    "watch": "node scripts/build.mjs --watch",
+    "typecheck": "tsc -p tsconfig.json && tsc -p src/webview/tsconfig.json",
+    "test": "vitest run",
+    "test:unit": "vitest run test/unit",
+    "test:content": "vitest run test/content",
+    "validate:content": "vitest run test/content/schema.test.ts",
+    "test:integration": "node scripts/build.mjs && node scripts/build-integration-tests.mjs && vscode-test",
+    "preview": "vite --config vite.config.mts --mode preview",
+    "package": "npm run typecheck && npm run build && vsce package --no-dependencies --skip-license --no-rewrite-relative-links",
+    "vscode:prepublish": "npm run build"
+  },
+  "devDependencies": {
+    "@fontsource-variable/jetbrains-mono": "^5.3.0",
+    "@fontsource-variable/space-grotesk": "^5.3.0",
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@types/vscode": "~1.100.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "@vscode/test-cli": "^0.0.15",
+    "@vscode/test-electron": "^3.1.0",
+    "@vscode/vsce": "^4.1.1",
+    "acorn": "^8.19.0",
+    "esbuild": "^0.28.2",
+    "mocha": "^12.0.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "ts-blank-space": "^0.9.0",
+    "typescript": "~6.0.3",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2",
+    "zod": "^4.6.7"
+  }
+}

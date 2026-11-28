@@ -1,0 +1,29 @@
+{
+  "id": "off-by-one",
+  "type": "fix-bug",
+  "title": "Off By One",
+  "difficulty": 2,
+  "minutes": 8,
+  "skills": ["py.loops", "core.debugging"],
+  "objective": "Find and fix the classic off-by-one error in range().",
+  "briefing": "Two launch utilities each lose exactly one number:\n\n- `countdown(3)` must return `\"3 2 1 LIFTOFF\"` — it currently forgets the 1.\n- `sum_range(1, 4)` must return `10` (1 + 2 + 3 + 4) — it currently forgets the last number.\n\nThe code runs without errors; the logic is wrong. Compare expected and actual values in the test results.",
+  "story": "Launch control counted down three, two — and launched. Nobody got hurt, but the review board wants the countdown fixed.",
+  "hints": [
+    "Both bugs are in the `range(...)` calls. Remember: the stop value is never included.",
+    "When counting down with step -1, the loop stops before the stop value. To include 1, where must it stop? To include `last` when counting up, what must the stop value be?",
+    "`range(start, 0, -1)` and `range(first, last + 1)`."
+  ],
+  "explanation": "`range` never includes its stop value. Counting down to 1 therefore needs `range(start, 0, -1)`, and summing up to and including `last` needs `range(first, last + 1)`. Off-by-one errors are silent — the program runs fine and produces almost-correct results — which is why boundary tests matter.",
+  "starter": "starter.py",
+  "solution": "solution.py",
+  "bugCount": 2,
+  "tests": [
+    { "id": "countdown-3", "name": "countdown from 3", "kind": "call", "function": "countdown", "args": [3], "expected": "3 2 1 LIFTOFF" },
+    { "id": "countdown-1", "name": "countdown from 1", "kind": "call", "function": "countdown", "args": [1], "expected": "1 LIFTOFF" },
+    { "id": "sum-1-4", "name": "sum 1..4", "kind": "call", "function": "sum_range", "args": [1, 4], "expected": 10 },
+    { "id": "countdown-0", "name": "countdown from 0", "hidden": true, "kind": "call", "function": "countdown", "args": [0], "expected": "LIFTOFF", "hint": "With nothing to count, only LIFTOFF remains." },
+    { "id": "sum-single", "name": "sum of a single number", "hidden": true, "kind": "call", "function": "sum_range", "args": [5, 5], "expected": 5, "hint": "When first and last are equal, that one number is the sum." },
+    { "id": "sum-negative", "name": "sum across zero", "hidden": true, "kind": "call", "function": "sum_range", "args": [-2, 2], "expected": 0, "hint": "-2 + -1 + 0 + 1 + 2" }
+  ],
+  "followUp": ["neon-buzz"]
+}

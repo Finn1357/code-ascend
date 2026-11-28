@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2023"],
+    "types": ["node", "vscode", "mocha"],
+    "rootDir": "."
+  },
+  "include": ["src/core/**/*.ts", "src/shared/**/*.ts", "src/extension/**/*.ts", "test/**/*.ts"],
+  "exclude": ["node_modules", "dist", "out"]
+}

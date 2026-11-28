@@ -1,0 +1,20 @@
+{
+  "id": "string-slicer",
+  "type": "predict-output",
+  "title": "String Slicer",
+  "difficulty": 2,
+  "minutes": 4,
+  "skills": ["py.strings"],
+  "objective": "Trace indexing, slicing, methods and len() on a string.",
+  "briefing": "Predict the five lines this program prints. Count index positions carefully — the first character has index `0`.",
+  "story": "An access code was intercepted: `ASCEND-2077`. Our decoder slices it apart. Predict every fragment before it runs.",
+  "hints": [
+    "Write the indexes under the characters: A=0, S=1, C=2 … the dash is at index 6.",
+    "`code[:6]` stops *before* index 6. `code[-4:]` takes the last four characters. `code[7]` is the character right after the dash.",
+    "`lower()` and `replace()` return a new string. `len()` counts every character, including the dash."
+  ],
+  "explanation": "`code[:6]` is `ASCEND`, `code[-4:]` is `2077`, `code[0] + code[7]` joins `A` and `2`. `lower()` then `replace(\"-\", \"_\")` gives `ascend_2077`, and the string has 11 characters in total.",
+  "snippet": "snippet.py",
+  "expected": "ASCEND\n2077\nA2\nascend_2077\n11\n",
+  "followUp": ["signal-formatter"]
+}

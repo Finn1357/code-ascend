@@ -1,0 +1,14 @@
+{
+  "id": "functions-and-data",
+  "title": "Functions & Data",
+  "summary": "Functions and arrow functions, map / filter / reduce, objects, references, errors and JSON.",
+  "items": [
+    "lesson:functions-and-arrays",
+    "challenge:array-upgrade",
+    "lesson:objects-and-errors",
+    "challenge:shared-reference",
+    "challenge:inventory-value",
+    "challenge:safe-config"
+  ],
+  "placement": ["challenge:array-upgrade", "challenge:safe-config"]
+}

@@ -1,0 +1,42 @@
+{
+  "id": "neon-buzz",
+  "type": "write-code",
+  "title": "Neon Buzz",
+  "difficulty": 2,
+  "minutes": 10,
+  "skills": ["py.loops", "py.conditionals"],
+  "objective": "Combine a loop, the modulo operator and ordered conditions.",
+  "briefing": "Implement two functions.\n\n**`neon_word(n)`** returns:\n- `\"NEONBUZZ\"` if `n` is divisible by both 3 and 5\n- `\"NEON\"` if divisible by 3\n- `\"BUZZ\"` if divisible by 5\n- otherwise the number as a string, e.g. `\"7\"`\n\n**`neon_buzz(n)`** returns the words for `1` to `n` (inclusive) joined by single spaces — no trailing space.\n\n`n % 3 == 0` is `True` when `n` is divisible by 3.",
+  "story": "The district's advertising boards blink in a rhythm every hacker knows by heart. Recreate the pattern so we can sync our signal to it.",
+  "examples": [
+    { "call": "neon_word(9)", "result": "'NEON'" },
+    { "call": "neon_buzz(5)", "result": "'1 2 NEON 4 BUZZ'" }
+  ],
+  "hints": [
+    "Which check must come first so 15 does not stop at \"NEON\"?",
+    "In `neon_buzz`, loop over `range(1, n + 1)`, add each word plus a space to a string, and remove the final space with `.strip()`.",
+    "`if n % 15 == 0: return \"NEONBUZZ\"` comes before the `% 3` and `% 5` checks. Then `text += neon_word(i) + \" \"` in the loop and `return text.strip()`."
+  ],
+  "explanation": "Numbers divisible by both 3 and 5 are divisible by 15, so that check has to come first — otherwise the `% 3` branch catches 15 and returns too early. Splitting the work into `neon_word` (one number) and `neon_buzz` (the sequence) keeps each function simple and testable on its own, and lets `neon_buzz` reuse `neon_word`.",
+  "starter": "starter.py",
+  "solution": "solution.py",
+  "bonus": [
+    {
+      "id": "reuse",
+      "title": "Reuse neon_word inside neon_buzz instead of duplicating the logic",
+      "xp": 25,
+      "rule": { "rule": "require-call", "name": "neon_word" }
+    }
+  ],
+  "tests": [
+    { "id": "three", "name": "3 is NEON", "kind": "call", "function": "neon_word", "args": [3], "expected": "NEON" },
+    { "id": "five", "name": "5 is BUZZ", "kind": "call", "function": "neon_word", "args": [5], "expected": "BUZZ" },
+    { "id": "fifteen", "name": "15 is NEONBUZZ", "kind": "call", "function": "neon_word", "args": [15], "expected": "NEONBUZZ" },
+    { "id": "seven", "name": "7 stays a number", "kind": "call", "function": "neon_word", "args": [7], "expected": "7" },
+    { "id": "line-5", "name": "sequence up to 5", "kind": "call", "function": "neon_buzz", "args": [5], "expected": "1 2 NEON 4 BUZZ" },
+    { "id": "line-15", "name": "full sequence up to 15", "hidden": true, "kind": "call", "function": "neon_buzz", "args": [15], "expected": "1 2 NEON 4 BUZZ NEON 7 8 NEON BUZZ 11 NEON 13 14 NEONBUZZ", "hint": "Check the order of your conditions and that n itself is included." },
+    { "id": "thirty", "name": "30 is NEONBUZZ", "hidden": true, "kind": "call", "function": "neon_word", "args": [30], "expected": "NEONBUZZ", "hint": "Any multiple of 15 counts." },
+    { "id": "line-1", "name": "sequence of one", "hidden": true, "kind": "call", "function": "neon_buzz", "args": [1], "expected": "1", "hint": "No leading or trailing spaces." }
+  ],
+  "followUp": ["burst-detector"]
+}

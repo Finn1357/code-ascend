@@ -1,0 +1,41 @@
+{
+  "id": "last-transmission",
+  "type": "write-code",
+  "title": "Last Transmission",
+  "difficulty": 3,
+  "minutes": 15,
+  "skills": ["py.dicts", "py.strings", "py.lists"],
+  "objective": "Parse raw data, reject invalid records and reconstruct the original order.",
+  "briefing": "A message arrived as scrambled packets in the form `\"<sequence>|<fragment>\"`, e.g. `\"2|the core\"`. Implement `restore_transmission(packets)` and return the fragments in **sequence order**, joined by single spaces.\n\nDrop invalid packets:\n- no `|`, or more than one `|`\n- a sequence that is not a whole number (`\"12\".isdigit()` is `True`, `\"x\".isdigit()` is `False`)\n- an empty fragment (after stripping spaces)\n\nIf a sequence number appears more than once, keep the **first valid** packet. Strip spaces around sequence numbers and fragments.",
+  "story": "The last transmission from the outpost came through broken: packets out of order, some corrupted, some duplicated by a failing relay. Restore what they tried to tell us.",
+  "examples": [
+    { "call": "restore_transmission([\"2|the core\", \"1|meet at\", \"x|noise\", \"3|at dawn\"])", "result": "'meet at the core at dawn'" }
+  ],
+  "hints": [
+    "Split each packet with `packet.split(\"|\")` and check that you got exactly two parts before using them.",
+    "Store valid fragments in a dict that maps the sequence number (as an `int`!) to the fragment — only if that number is not in the dict yet. Then visit the keys with `sorted()`.",
+    "After validating: `seq = int(seq_text)`; `if seq not in fragments: fragments[seq] = fragment`. Finally build a list via `for seq in sorted(fragments)` and `\" \".join(...)` it."
+  ],
+  "explanation": "A dict keyed by sequence number does three jobs at once: it de-duplicates (first one wins via the `not in` check), it lets you look fragments up directly, and with `sorted()` it gives you the right order. Converting the sequence to `int` matters: as strings, `\"10\"` sorts before `\"9\"`. Validating input *before* using it is the core habit of every data pipeline.",
+  "starter": "starter.py",
+  "solution": "solution.py",
+  "transfer": true,
+  "bonus": [
+    {
+      "id": "sorted",
+      "title": "Order the fragments with sorted()",
+      "xp": 20,
+      "rule": { "rule": "require-call", "name": "sorted" }
+    }
+  ],
+  "tests": [
+    { "id": "basic", "name": "restores order and drops a bad sequence", "kind": "call", "function": "restore_transmission", "args": [["2|the core", "1|meet at", "x|noise", "3|at dawn"]], "expected": "meet at the core at dawn" },
+    { "id": "malformed", "name": "drops packets without exactly one separator", "kind": "call", "function": "restore_transmission", "args": [["1|signal", "garbage", "2|a|b", "2|restored"]], "expected": "signal restored" },
+    { "id": "empty-fragment", "name": "drops empty fragments", "kind": "call", "function": "restore_transmission", "args": [["1|hello", "2|   ", "3|world"]], "expected": "hello world" },
+    { "id": "duplicates", "name": "keeps the first valid duplicate", "hidden": true, "kind": "call", "function": "restore_transmission", "args": [["1|first", "1|second", "2|end"]], "expected": "first end", "hint": "When a sequence number repeats, the earlier valid packet wins." },
+    { "id": "numeric-order", "name": "orders sequence numbers numerically", "hidden": true, "kind": "call", "function": "restore_transmission", "args": [["10|ten", "9|nine", "2|two"]], "expected": "two nine ten", "hint": "Sequence numbers are numbers, not text. As strings, \"10\" sorts before \"9\"." },
+    { "id": "whitespace", "name": "strips spaces around parts", "hidden": true, "kind": "call", "function": "restore_transmission", "args": [[" 2 | world ", "1|hello  "]], "expected": "hello world", "hint": "Spaces may surround both the sequence and the fragment." },
+    { "id": "nothing", "name": "all packets invalid", "hidden": true, "kind": "call", "function": "restore_transmission", "args": [["x|a", "|b", "c"]], "expected": "", "hint": "With nothing valid, the transmission is an empty string." }
+  ],
+  "followUp": ["inventory-count"]
+}

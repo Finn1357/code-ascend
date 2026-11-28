@@ -1,0 +1,361 @@
+/**
+ * Content schemas (v1). Executable source of truth for CONTENT_SCHEMA.md.
+ * Pure: no Node or VS Code APIs.
+ */
+import { z } from 'zod';
+import { LANGUAGES, type LanguageId } from './languages';
+
+export const CONTENT_SCHEMA_VERSION = 1;
+
+const kebabId = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'must be kebab-case');
+const skillId = z.string().regex(/^[a-z0-9]+(?:\.[a-z0-9-]+)+$/, 'must look like "py.loops" or "core.debugging"');
+const markdown = z.string().min(1);
+
+export const PackManifestSchema = z.object({
+  schemaVersion: z.literal(CONTENT_SCHEMA_VERSION),
+  id: kebabId,
+  version: z.string().regex(/^\d+\.\d+\.\d+$/),
+  title: z.string().min(1),
+  description: z.string().min(1),
+  language: z.enum(LANGUAGES),
+  locale: z.string().min(2).default('en'),
+  runtime: z.record(z.string(), z.string()).default({}),
+  modules: z.array(z.string().min(1)).min(1),
+  skillTree: z.string().min(1),
+});
+export type PackManifest = z.infer<typeof PackManifestSchema>;
+
+export const SkillNodeSchema = z.object({
+  id: skillId,
+  title: z.string().min(1),
+  description: z.string().min(1),
+  kind: z.enum(['skill', 'boss', 'project']).default('skill'),
+  icon: z.string().default('node'),
+  position: z.object({ x: z.number(), y: z.number() }),
+  requires: z.array(skillId).default([]),
+});
+export type SkillNodeDef = z.infer<typeof SkillNodeSchema>;
+
+export const SkillTreeSchema = z.object({
+  id: kebabId,
+  title: z.string().min(1),
+  nodes: z.array(SkillNodeSchema).min(1),
+});
+export type SkillTreeDef = z.infer<typeof SkillTreeSchema>;
+
+const itemRef = z.string().regex(/^(lesson|challenge):[a-z0-9]+(?:-[a-z0-9]+)*$/, 'must be "lesson:<id>" or "challenge:<id>"');
+
+export const ModuleSchema = z.object({
+  id: kebabId,
+  title: z.string().min(1),
+  summary: z.string().min(1),
+  items: z.array(itemRef).min(1),
+  placement: z.array(itemRef).default([]),
+});
+export type ModuleDef = z.infer<typeof ModuleSchema>;
+
+// ------------------------------------------------------------------ lessons
+
+export const LessonFrontmatterSchema = z.object({
+  id: kebabId,
+  title: z.string().min(1),
+  skills: z.array(skillId).min(1),
+  minutes: z.number().positive(),
+  summary: z.string().min(1),
+});
+
+export const LessonBlockSchema = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('markdown'), id: z.string(), text: z.string() }),
+  z.object({
+    type: z.literal('code'),
+    id: z.string(),
+    language: z.string(),
+    code: z.string(),
+    runnable: z.boolean(),
+    expectedOutput: z.string().optional(),
+  }),
+  z.object({
+    type: z.literal('callout'),
+    id: z.string(),
+    variant: z.enum(['tip', 'warning', 'nexus', 'info']),
+    text: z.string(),
+  }),
+  z.object({
+    type: z.literal('check'),
+    id: z.string(),
+    prompt: z.string().min(1),
+    options: z.array(z.string().min(1)).min(2),
+    answer: z.array(z.number().int().nonnegative()).min(1),
+    explanation: z.string().min(1),
+  }),
+]);
+export type LessonBlock = z.infer<typeof LessonBlockSchema>;
+export type CheckBlock = Extract<LessonBlock, { type: 'check' }>;
+
+// ------------------------------------------------------------------ challenges
+
+const jsonValue: z.ZodType<unknown> = z.unknown();
+
+const testBase = {
+  id: z.string().min(1),
+  name: z.string().min(1),
+  hidden: z.boolean().default(false),
+  stage: z.string().optional(),
+  hint: z.string().optional(),
+  maxMs: z.number().positive().optional(),
+  timeoutMs: z.number().positive().max(20000).optional(),
+};
+
+const compare = z.enum(['exact', 'approx', 'unordered', 'text']).default('exact');
+
+export const TestCaseSchema = z.discriminatedUnion('kind', [
+  z.object({
+    ...testBase,
+    kind: z.literal('call'),
+    function: z.string().min(1),
+    args: z.array(jsonValue).default([]),
+    kwargs: z.record(z.string(), jsonValue).default({}),
+    expected: jsonValue,
+    compare,
+    tolerance: z.number().positive().optional(),
+  }),
+  z.object({
+    ...testBase,
+    kind: z.literal('expr'),
+    setup: z.string().optional(),
+    expr: z.string().min(1),
+    expected: jsonValue,
+    compare,
+    tolerance: z.number().positive().optional(),
+  }),
+  z.object({
+    ...testBase,
+    kind: z.literal('stdout'),
+    stdin: z.string().optional(),
+    expected: z.string(),
+  }),
+  z.object({
+    ...testBase,
+    kind: z.literal('raises'),
+    function: z.string().optional(),
+    args: z.array(jsonValue).default([]),
+    kwargs: z.record(z.string(), jsonValue).default({}),
+    setup: z.string().optional(),
+    expr: z.string().optional(),
+    exception: z.string().min(1),
+  }),
+]);
+export type TestCase = z.infer<typeof TestCaseSchema>;
+
+export const QualityRuleSchema = z.discriminatedUnion('rule', [
+  z.object({ rule: z.literal('forbid-node'), node: z.string().min(1), message: z.string().optional() }),
+  z.object({ rule: z.literal('require-node'), node: z.string().min(1), message: z.string().optional() }),
+  z.object({ rule: z.literal('forbid-call'), name: z.string().min(1), message: z.string().optional() }),
+  z.object({ rule: z.literal('require-call'), name: z.string().min(1), message: z.string().optional() }),
+  z.object({ rule: z.literal('require-function'), name: z.string().min(1), message: z.string().optional() }),
+  z.object({
+    rule: z.literal('max-function-lines'),
+    max: z.number().int().positive(),
+    function: z.string().optional(),
+    message: z.string().optional(),
+  }),
+  z.object({ rule: z.literal('max-nesting'), max: z.number().int().nonnegative(), message: z.string().optional() }),
+  z.object({ rule: z.literal('no-bare-except'), message: z.string().optional() }),
+  z.object({ rule: z.literal('no-var'), message: z.string().optional() }),
+  z.object({ rule: z.literal('strict-equality'), message: z.string().optional() }),
+  z.object({ rule: z.literal('no-empty-catch'), message: z.string().optional() }),
+  z.object({ rule: z.literal('no-any'), message: z.string().optional() }),
+]);
+export type QualityRule = z.infer<typeof QualityRuleSchema>;
+export type QualityRuleId = QualityRule['rule'];
+
+/** Which quality rules each language's analyser understands (checked when a pack loads). */
+export const QUALITY_RULES_BY_LANGUAGE: Record<LanguageId, readonly QualityRuleId[]> = {
+  python: ['forbid-node', 'require-node', 'forbid-call', 'require-call', 'require-function', 'max-function-lines', 'max-nesting', 'no-bare-except'],
+  javascript: [
+    'forbid-node',
+    'require-node',
+    'forbid-call',
+    'require-call',
+    'require-function',
+    'max-function-lines',
+    'max-nesting',
+    'no-var',
+    'strict-equality',
+    'no-empty-catch',
+  ],
+  typescript: [
+    'forbid-node',
+    'require-node',
+    'forbid-call',
+    'require-call',
+    'require-function',
+    'max-function-lines',
+    'max-nesting',
+    'no-var',
+    'strict-equality',
+    'no-empty-catch',
+    'no-any',
+  ],
+};
+
+export const BonusObjectiveSchema = z.object({
+  id: kebabId,
+  title: z.string().min(1),
+  xp: z.number().int().positive().default(25),
+  rule: QualityRuleSchema,
+});
+export type BonusObjective = z.infer<typeof BonusObjectiveSchema>;
+
+export const StageSchema = z.object({
+  id: kebabId,
+  title: z.string().min(1),
+  briefing: z.string().min(1),
+  weight: z.number().positive().default(1),
+  bugs: z.number().int().nonnegative().default(0),
+});
+export type StageDef = z.infer<typeof StageSchema>;
+
+const challengeBase = {
+  id: kebabId,
+  title: z.string().min(1),
+  difficulty: z.number().int().min(1).max(5),
+  minutes: z.number().positive(),
+  skills: z.array(skillId).min(1),
+  objective: z.string().min(1),
+  briefing: markdown,
+  story: z.string().optional(),
+  hints: z.array(z.string().min(1)).max(3).default([]),
+  explanation: markdown,
+  transfer: z.boolean().default(false),
+  followUp: z.array(kebabId).default([]),
+  xp: z.number().int().positive().optional(),
+};
+
+export const CODE_CHALLENGE_TYPES = [
+  'write-code',
+  'complete-code',
+  'fix-bug',
+  'refactor',
+  'algorithm',
+  'optimize',
+  'boss',
+  'project',
+] as const;
+export type CodeChallengeType = (typeof CODE_CHALLENGE_TYPES)[number];
+
+const ExampleSchema = z.object({ call: z.string().min(1), result: z.string() });
+
+export const CodeChallengeFileSchema = z.object({
+  ...challengeBase,
+  type: z.enum(CODE_CHALLENGE_TYPES),
+  starter: z.string().min(1),
+  solution: z.string().min(1),
+  examples: z.array(ExampleSchema).default([]),
+  tests: z.array(TestCaseSchema).min(1),
+  quality: z.array(QualityRuleSchema).default([]),
+  bonus: z.array(BonusObjectiveSchema).default([]),
+  bugCount: z.number().int().nonnegative().default(0),
+  stages: z.array(StageSchema).default([]),
+  sequential: z.boolean().default(false),
+  boss: z.object({ name: z.string().min(1), hp: z.number().int().positive().default(1000) }).optional(),
+  starterMustFail: z.boolean().default(true),
+});
+
+export const PredictChallengeFileSchema = z.object({
+  ...challengeBase,
+  type: z.literal('predict-output'),
+  snippet: z.string().min(1),
+  expected: z.string(),
+  accept: z.array(z.string()).default([]),
+});
+
+export const QuizQuestionSchema = z.object({
+  id: kebabId,
+  prompt: z.string().min(1),
+  code: z.string().optional(),
+  options: z.array(z.string().min(1)).min(2),
+  answer: z.array(z.number().int().nonnegative()).min(1),
+  explanation: z.string().min(1),
+});
+export type QuizQuestion = z.infer<typeof QuizQuestionSchema>;
+
+export const QuizChallengeFileSchema = z.object({
+  ...challengeBase,
+  type: z.literal('quiz'),
+  questions: z.array(QuizQuestionSchema).min(1),
+});
+
+export const ChallengeFileSchema = z.union([CodeChallengeFileSchema, PredictChallengeFileSchema, QuizChallengeFileSchema]);
+export type ChallengeFile = z.infer<typeof ChallengeFileSchema>;
+
+// ------------------------------------------------------------------ resolved (runtime) types
+
+export type Trust = 'builtin' | 'external';
+
+interface ResolvedBase {
+  /** Qualified id: `<pack>:<local>` */
+  id: string;
+  localId: string;
+  packId: string;
+  moduleId: string;
+  /** language of the pack this item belongs to */
+  language: LanguageId;
+  title: string;
+  skills: string[];
+}
+
+export interface Lesson extends ResolvedBase {
+  kind: 'lesson';
+  minutes: number;
+  summary: string;
+  blocks: LessonBlock[];
+}
+
+type ChallengeCommon = Omit<z.infer<typeof CodeChallengeFileSchema>, 'id' | 'starter' | 'solution'>;
+
+export interface CodeChallenge extends ResolvedBase, Omit<ChallengeCommon, 'title' | 'skills'> {
+  kind: 'challenge';
+  starterCode: string;
+  solutionCode: string;
+  starterFile: string;
+}
+
+export interface PredictChallenge extends ResolvedBase, Omit<z.infer<typeof PredictChallengeFileSchema>, 'id' | 'title' | 'skills' | 'snippet'> {
+  kind: 'challenge';
+  snippetCode: string;
+}
+
+export interface QuizChallenge extends ResolvedBase, Omit<z.infer<typeof QuizChallengeFileSchema>, 'id' | 'title' | 'skills'> {
+  kind: 'challenge';
+}
+
+export type Challenge = CodeChallenge | PredictChallenge | QuizChallenge;
+export type ContentItem = Lesson | Challenge;
+
+export function isCodeChallenge(c: Challenge): c is CodeChallenge {
+  return c.type !== 'predict-output' && c.type !== 'quiz';
+}
+
+export interface ResolvedModule {
+  id: string;
+  packId: string;
+  title: string;
+  summary: string;
+  /** qualified item ids in order */
+  items: string[];
+  placement: string[];
+}
+
+export interface ResolvedPack {
+  manifest: PackManifest;
+  trust: Trust;
+  skillTree: SkillTreeDef;
+  modules: ResolvedModule[];
+  lessons: Lesson[];
+  challenges: Challenge[];
+}
+
+export function qualify(packId: string, localId: string): string {
+  return `${packId}:${localId}`;
+}

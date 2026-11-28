@@ -1,0 +1,20 @@
+{
+  "id": "signal-trace",
+  "type": "predict-output",
+  "title": "Signal Trace",
+  "difficulty": 2,
+  "minutes": 4,
+  "skills": ["js.loops"],
+  "objective": "Trace a for loop with a custom step and a while loop by hand.",
+  "briefing": "Trace both loops by hand — write down `i` and `total` after every round of the `for` loop — then type the exact output.",
+  "story": "The scanner replays its last sweep. Prove you can follow it without running it.",
+  "hints": [
+    "`i += 2` means the `for` loop visits positions 0 and 2 only. What is `signal[0]` and `signal[2]`?",
+    "The `for` loop prints twice: after adding 4 and after adding 6. The `while` loop counts `n` down to 0 and prints nothing.",
+    "Output: `0 4`, `2 10`, `done 0 10`."
+  ],
+  "explanation": "The `for` loop starts at 0 and steps by 2 while `i < 4`, so it visits positions 0 and 2: `total` grows to 4, then 10. The `while` loop decrements `n` until `n > 0` is false — it ends at exactly 0 and prints nothing. Only the final line runs after both loops.",
+  "snippet": "snippet.js",
+  "expected": "0 4\n2 10\ndone 0 10\n",
+  "followUp": ["loose-equality"]
+}

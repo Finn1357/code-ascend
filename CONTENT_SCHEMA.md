@@ -1,0 +1,235 @@
+# CODE//ASCEND — Content Schema (v1)
+
+Learning content is **data**, not code. Packs are validated with zod schemas in `src/core/content/schema.ts` (the executable source of truth; this document mirrors it). `npm run validate:content` validates every pack and `npm run test:content` additionally **executes** every reference solution, starter and snippet against the real harness.
+
+## 1. Pack layout
+
+```
+content/packs/<pack-id>/
+├─ pack.json              manifest
+├─ skilltree.json         skill tree for this pack
+└─ modules/<module-dir>/
+   ├─ module.json         ordered items of the module
+   ├─ lessons/<lesson-id>.md
+   └─ challenges/<challenge-id>/
+      ├─ challenge.json
+      ├─ starter.py       (code types)
+      ├─ solution.py      (code types)
+      └─ snippet.py       (predict-output)
+```
+
+IDs are lowercase kebab-case. Lesson and challenge IDs are **qualified by pack** at load time (`python-core:signal-lost`). Skill IDs are global (`py.loops`, `core.debugging`) so different trees can share a skill.
+
+## 2. `pack.json`
+
+```jsonc
+{
+  "schemaVersion": 1,
+  "id": "python-core",
+  "version": "1.0.0",
+  "title": "Python: Genesis Protocol",
+  "description": "…",
+  "language": "python",            // "python" | "javascript" | "typescript" — runtime for code challenges and runnable lesson blocks
+  "locale": "en",
+  "runtime": { "python": ">=3.9" },
+  "modules": ["01-boot-sequence", "02-control-flow"],   // folder names, in path order
+  "skillTree": "skilltree.json"
+}
+```
+
+## 3. `skilltree.json`
+
+```jsonc
+{
+  "id": "python-foundations",
+  "title": "Python Foundations",
+  "nodes": [
+    {
+      "id": "py.loops",               // global skill id
+      "title": "Loops",
+      "description": "for, while, range — repeat with intent.",
+      "kind": "skill",               // skill | boss | project
+      "icon": "loop",
+      "position": { "x": 2, "y": 1 }, // grid units, rendered by the tree view
+      "requires": ["py.conditionals"]
+    }
+  ]
+}
+```
+Node membership is implicit: a lesson or challenge belongs to the node of its **first** skill (`skills[0]`). Boss/project nodes belong to the challenge whose `skills[0]` equals the node id.
+
+## 4. `module.json`
+
+```jsonc
+{
+  "id": "boot-sequence",
+  "title": "Boot Sequence",
+  "summary": "Output, variables, strings.",
+  "items": ["lesson:hello-operator", "challenge:echo-chamber"],
+  "placement": ["challenge:hello-operator-io"]   // optional: solving all = module tested out
+}
+```
+
+## 5. Lessons (Markdown)
+
+```markdown
+---
+id: hello-operator
+title: Hello, Operator
+skills: [py.syntax]
+minutes: 5
+summary: Run your first Python code.
+---
+
+Text with **bold**, *italic* and `inline code`. Lists with `-` or `1.`. Headings with `##`/`###`.
+
+```python run
+print("SYSTEM ONLINE")
+```
+
+```output
+SYSTEM ONLINE
+```
+
+:::tip
+Callouts: tip | warning | nexus | info
+:::
+
+:::check
+? What does `print(1 + 1)` display?
+- 11
+- [x] 2
+- 1 + 1
+> `print` shows the value of the expression.
+:::
+```
+
+- A ` ```python run ` block gets a **Run** button (real execution). An immediately following ` ```output ` block is the expected output and is verified by content tests.
+- A `:::check` block is a retrieval-practice question: `?` prompt, `-` options, `[x]` marks correct ones (≥ 1), `>` explanation. Checks also feed **Memory Sync**.
+- Markdown subset only (no raw HTML, no links to remote images). Rendered to React elements, never via `innerHTML`.
+
+## 6. Challenges (`challenge.json`)
+
+### 6.1 Common fields
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | string | unique within pack |
+| `type` | enum | `write-code`, `complete-code`, `fix-bug`, `refactor`, `algorithm`, `optimize`, `predict-output`, `quiz`, `boss`, `project` |
+| `title` | string | mission title |
+| `difficulty` | 1–5 | T1–T5 |
+| `minutes` | number | estimated |
+| `skills` | string[] (≥1) | first = primary skill |
+| `objective` | string | learning goal, one sentence |
+| `briefing` | markdown | factual task (always shown) |
+| `story` | markdown? | narrative (story mode only) |
+| `hints` | string[3]? | nudge → approach → blueprint |
+| `explanation` | markdown | shown after solving / reveal |
+| `transfer` | boolean? | counts as transfer evidence |
+| `followUp` | string[]? | "One more challenge" candidates (local ids) |
+| `xp` | number? | override of the difficulty default |
+
+### 6.2 Code challenges (`write-code`, `complete-code`, `fix-bug`, `refactor`, `algorithm`, `optimize`, `boss`, `project`)
+
+| Field | Type | Notes |
+|---|---|---|
+| `starter` / `solution` | file names | `solution` is the reference, verified by tests |
+| `examples` | `{ call, result }[]`? | shown in briefing |
+| `tests` | TestCase[] (≥1) | see 6.4 |
+| `quality` | QualityRule[]? | **required** checks (part of passing) |
+| `bonus` | `{ id, title, xp?, rule }[]`? | optional objectives |
+| `bugCount` | number? | bugs counted for Bug Hunter (`fix-bug`, boss) |
+| `stages` | Stage[]? | **required** for boss/project |
+| `boss` | `{ name, hp }`? | boss presentation |
+| `starterMustFail` | boolean? (default true) | content test asserts the starter fails |
+
+### 6.3 Stages (boss / project)
+
+```jsonc
+"stages": [
+  { "id": "stabilize", "title": "Stabilize", "briefing": "Fix the three corrupted functions.", "weight": 40, "bugs": 3 }
+],
+"sequential": false     // true for projects: stage n+1 tested after stage n passes
+```
+Each test names its stage via `"stage": "<id>"`.
+
+### 6.4 TestCase
+
+```jsonc
+{ "id": "t1", "name": "decodes a clean signal", "hidden": false, "stage": "stabilize",
+  "kind": "call", "function": "decode", "args": ["…"], "kwargs": {}, "expected": "…",
+  "compare": "exact", "tolerance": 1e-6, "maxMs": 1500, "hint": "for hidden tests: non-spoiling hint" }
+```
+
+| `kind` | Fields | Semantics |
+|---|---|---|
+| `call` | `function`, `args`, `kwargs`, `expected` | call a function from the learner's module |
+| `expr` | `setup`?, `expr`, `expected` | `setup` statements then evaluate `expr` in the module namespace |
+| `stdout` | `stdin`?, `expected` | run the file as `__main__`, compare printed output |
+| `raises` | (`function`+`args`) or (`setup`?+`expr`), `exception` | expects an exception of that type (or subclass) |
+
+`compare`: `exact` (default; tuples ≡ lists, sets ≡ sorted lists), `approx` (floats within `tolerance`, recursive), `unordered` (lists compared as multisets), `text` (line endings normalised, trailing whitespace per line and final newline ignored).
+
+`maxMs` turns a test into a performance check (generous thresholds only).
+
+### 6.5 QualityRule (AST checks, evaluated by the harness)
+
+| `rule` | Params | Meaning |
+|---|---|---|
+| `forbid-node` | `node` (Python AST class, e.g. `For`, `While`, `Global`) | construct must not appear |
+| `require-node` | `node` | construct must appear (e.g. `ListComp`, `Try`) |
+| `forbid-call` | `name` | e.g. `eval`, `exec` |
+| `require-call` | `name` | e.g. `sorted` |
+| `require-function` | `name` | top-level function exists |
+| `max-function-lines` | `max`, `function`? | per function (or all) |
+| `max-nesting` | `max` | block nesting depth |
+| `no-bare-except` | — | `except:` without type is forbidden (Python only) |
+| `no-var` | — | no `var` declarations (JavaScript only) |
+| `strict-equality` | — | no `==` / `!=` (JavaScript only) |
+| `no-empty-catch` | — | no empty `catch {}` blocks (JavaScript, TypeScript) |
+| `no-any` | — | no `any` type annotations (TypeScript only) |
+
+All rules accept an optional `message`. Which rules a pack may use depends on its `language` (`QUALITY_RULES_BY_LANGUAGE` in `src/core/content/schema.ts`); using another language's rule is a load-time content issue.
+
+**JavaScript specifics** (pack `language: "javascript"`):
+
+- `forbid-node` / `require-node` use **ESTree** node types (`ForStatement`, `ForOfStatement`, `WhileStatement`, `ArrowFunctionExpression`, `TemplateLiteral`, `TryStatement`, …). Rules are evaluated in the extension host on the `acorn` AST; `max-nesting` resets inside functions and keeps `else if` chains on one level.
+- `require-call` / `forbid-call` match plain calls (`parseInt()`) and method calls (`items.map()`).
+- Tests must not use `kwargs` (Python only). `call` tests may name a top-level `function`, `const`/`let` arrow function or `module.exports` member; returned promises are awaited.
+- Mission files run as **scripts** (no `import` / `export`). Lesson blocks use the fences `js` or `javascript`; a runnable block in another language than the pack's is a content issue.
+- Values are compared as JSON-like data: `Set` → sorted array, `Map` → object, properties with `undefined` are dropped, `null` only equals `null`.
+
+**TypeScript specifics** (pack `language: "typescript"`, see [ADR 0008](docs/adr/0008-typescript-missions.md)):
+
+- Everything from the JavaScript section applies; quality rules run on the type-erased code (positions are preserved), and `no-any` is checked on the TypeScript AST.
+- Every run adds the implicit quality result `typecheck` (strict mode, `lib es2022`, harness globals from `src/core/analysis/tsEnv.ts`). A mission is solved only when it passes — so a `fix-bug` starter may fail through a type error alone.
+- Missions use erasable syntax only: no `enum`, `namespace` or constructor parameter properties.
+- Test `expr` strings are plain JavaScript (they run against the erased code); use `expr` tests to pass functions, e.g. `firstMatch([1, 2], (n) => n > 1)`.
+- Lesson fences `ts` / `typescript`. Runnable blocks and predict-output snippets must type-check cleanly (enforced by `test:content`); show type errors in non-runnable blocks.
+
+### 6.6 `predict-output`
+
+`snippet` (file name), `expected` (exact output), `accept`? (additional accepted outputs). Comparison is `text` mode.
+
+### 6.7 `quiz`
+
+```jsonc
+"questions": [
+  { "id": "q1", "prompt": "Which is immutable?", "code": "optional snippet",
+    "options": ["list", "tuple", "dict"], "answer": [1], "explanation": "…" }
+]
+```
+`answer` lists the correct option indices (multi-select when more than one).
+
+## 7. Trust levels
+
+| Pack origin | Trust | Allowed |
+|---|---|---|
+| Built-in (`content/packs`, shipped in the VSIX) | `builtin` | all test kinds incl. `setup`/`expr` strings |
+| Imported (Phase 4) | `external` | declarative `call`/`stdout` tests only by default; `setup`/`expr` require explicit consent **and** the Docker sandbox |
+
+See [SECURITY.md](SECURITY.md).
+
+## 8. Versioning
+
+`schemaVersion` is an integer. Loaders accept only versions they know; migrations convert older packs in memory. Breaking schema changes bump the version and add a migration plus a fixture test.

@@ -1,0 +1,14 @@
+# Architecture Decision Records
+
+| # | Decision | Status |
+|---|---|---|
+| [0001](0001-editor-first-missions.md) | Missions are solved in the real VS Code editor, not in an embedded editor | Accepted |
+| [0002](0002-declarative-tests-trusted-harness.md) | Declarative test specs + a trusted Python harness shipped with the extension | Accepted |
+| [0003](0003-idempotent-xp-ledger.md) | XP as an idempotent, keyed ledger; levels/ranks/node states derived | Accepted |
+| [0004](0004-token-design-system.md) | Hand-written CSS token design system instead of Tailwind | Accepted |
+| [0005](0005-toolchain.md) | TypeScript 6, esbuild for the host, Vite 8 + React 19 for the webview, Zod 4, Vitest 5 | Accepted |
+| [0006](0006-runtime-content-loading.md) | Content packs are loaded and validated at runtime (no compile step) | Accepted |
+| [0007](0007-polyglot-runtime.md) | Polyglot runtime: shared spec format, one harness per language, JavaScript static checks in the host, VS Code's built-in Node as fallback | Accepted |
+| [0008](0008-typescript-missions.md) | TypeScript missions: strict type check in the host as a quality result, erased code on the Node harness, lazily loaded compiler bundle | Accepted |
+
+Template: *Context → Decision → Consequences*. New ADRs get the next number and are never rewritten — superseded ones are marked as such.

@@ -1,0 +1,16 @@
+{
+  "id": "javascript-foundations",
+  "title": "JavaScript Foundations",
+  "nodes": [
+    { "id": "js.syntax", "title": "Console & Syntax", "description": "Run code, print with console.log and read JavaScript's basic grammar.", "icon": "terminal", "position": { "x": 2, "y": 0 }, "requires": [] },
+    { "id": "js.variables", "title": "Variables & Types", "description": "const, let, typeof and the single number type.", "icon": "variable", "position": { "x": 1, "y": 1 }, "requires": ["js.syntax"] },
+    { "id": "js.strings", "title": "Strings & Templates", "description": "String methods, template literals and implicit conversion.", "icon": "string", "position": { "x": 3, "y": 1 }, "requires": ["js.syntax"] },
+    { "id": "js.conditionals", "title": "Decisions & Equality", "description": "if / else, === versus ==, truthy and falsy values.", "icon": "decision", "position": { "x": 1, "y": 2 }, "requires": ["js.variables"] },
+    { "id": "js.loops", "title": "Loops", "description": "for, for...of and while — repeat with intent, stop on purpose.", "icon": "loop", "position": { "x": 3, "y": 2 }, "requires": ["js.conditionals", "js.strings"] },
+    { "id": "js.functions", "title": "Functions & Arrows", "description": "Declarations, arrow functions, default parameters and return values.", "icon": "function", "position": { "x": 1, "y": 3 }, "requires": ["js.loops"] },
+    { "id": "js.arrays", "title": "Array Methods", "description": "map, filter, reduce and friends — transform data without manual loops.", "icon": "list", "position": { "x": 3, "y": 3 }, "requires": ["js.loops"] },
+    { "id": "js.objects", "title": "Objects & References", "description": "Objects, destructuring, spread and why copies are not always copies.", "icon": "dict", "position": { "x": 2, "y": 4 }, "requires": ["js.functions", "js.arrays"] },
+    { "id": "js.errors", "title": "Errors & JSON", "description": "throw, try / catch / finally, custom errors and parsing untrusted text.", "icon": "shield", "position": { "x": 0.6, "y": 5 }, "requires": ["js.objects"] },
+    { "id": "js.boss.kernel-daemon", "kind": "boss", "title": "The Kernel Daemon", "description": "Boss battle: stabilize, rebuild and purge a corrupted log daemon.", "icon": "skull", "position": { "x": 2.4, "y": 6 }, "requires": ["js.errors", "js.objects"] }
+  ]
+}

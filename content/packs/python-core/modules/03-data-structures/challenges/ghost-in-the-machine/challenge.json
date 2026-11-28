@@ -1,0 +1,29 @@
+{
+  "id": "ghost-in-the-machine",
+  "type": "fix-bug",
+  "title": "Ghost in the Machine",
+  "difficulty": 3,
+  "minutes": 10,
+  "skills": ["py.functions", "py.lists", "core.debugging"],
+  "objective": "Diagnose and fix the mutable-default-argument bug.",
+  "briefing": "`log_event(event, log)` should append `event` to the given log and return it. When no log is passed, **every call must start a brand-new, empty log**.\n\nInstead, events from earlier calls keep appearing — as if a ghost were writing into the log. The bug is subtle: each line looks correct on its own.\n\n- `log_event(\"boot\")` → `[\"boot\"]`\n- a second call `log_event(\"scan\")` → `[\"scan\"]` (not `[\"boot\", \"scan\"]`)\n- `log_event(\"x\", [\"a\"])` → `[\"a\", \"x\"]`",
+  "story": "Session logs are leaking. Operator Kai's log contains events from Nova's shift — events Kai never triggered. Security calls it a ghost. You call it a bug.",
+  "hints": [
+    "The first call works. The *second* call returns something extra. What survives from one call to the next?",
+    "Default values are created once — when `def` runs — not each time the function is called. A list default is shared by every call that omits the argument.",
+    "Use `log=None` in the signature, then `if log is None: log = []` inside the function, so each call gets a fresh list."
+  ],
+  "explanation": "Python evaluates default values **once**, at definition time. `log=[]` therefore creates a single list that every call without a `log` argument reuses — and `append` mutates it, so events accumulate across calls. The fix is the standard idiom: default to `None` and create the list inside the function. `summarize` was never the problem; that is typical of real debugging — the symptom shows up far from the cause.",
+  "starter": "starter.py",
+  "solution": "solution.py",
+  "bugCount": 1,
+  "tests": [
+    { "id": "first", "name": "first call returns a fresh log", "kind": "expr", "expr": "log_event(\"boot\")", "expected": ["boot"] },
+    { "id": "second", "name": "second call does not see the first event", "kind": "expr", "setup": "log_event(\"boot\")", "expr": "log_event(\"scan\")", "expected": ["scan"] },
+    { "id": "given-log", "name": "appends to a given log", "kind": "call", "function": "log_event", "args": ["x", ["a"]], "expected": ["a", "x"] },
+    { "id": "summary", "name": "summarize describes a log", "kind": "call", "function": "summarize", "args": [["boot", "scan"]], "expected": "2 events: boot, scan" },
+    { "id": "independent", "name": "two default calls return different lists", "hidden": true, "kind": "expr", "setup": "a = log_event(\"one\")\nb = log_event(\"two\")", "expr": "a is b", "expected": false, "hint": "Each call without a log must create its own list object." },
+    { "id": "session", "name": "a full session after earlier calls", "hidden": true, "kind": "expr", "setup": "log_event(\"ghost\")\nlog = log_event(\"login\")\nlog_event(\"logout\", log)", "expr": "summarize(log)", "expected": "2 events: login, logout", "hint": "No event from an earlier call may leak into a new session." }
+  ],
+  "followUp": ["inventory-count"]
+}

@@ -1,0 +1,31 @@
+{
+  "id": "status-light",
+  "type": "write-code",
+  "title": "Status Light",
+  "difficulty": 2,
+  "minutes": 9,
+  "skills": ["ts.unions", "ts.narrowing"],
+  "objective": "Model a fixed set of states with literal unions and map between them exhaustively.",
+  "briefing": "Two union types are already in your file: `Status` (`'online' | 'degraded' | 'offline'`) and `Light` (`'green' | 'amber' | 'red'`). Write:\n\n- `statusLight(status)` → `'green'` for online, `'amber'` for degraded, `'red'` for offline\n- `worstStatus(statuses)` → the most severe status in the list (online < degraded < offline); an empty list counts as `'online'`\n\nThe return types are unions too — try returning `'blue'` once and watch the checker object.",
+  "story": "The status wall shows one light per subsystem. Ops wants the worst light of the whole grid at a glance.",
+  "hints": [
+    "A `switch (status)` with one `case` per member covers every value — and TypeScript knows it.",
+    "For `worstStatus`, give each status a number. `const SEVERITY: Record<Status, number> = { online: 0, degraded: 1, offline: 2 };` — `Record<Status, …>` forces you to list all three.",
+    "Start with `let worst: Status = 'online';` and replace it whenever a status has a higher severity."
+  ],
+  "explanation": "Literal unions turn \"stringly typed\" code into checked code: a misspelled status or an invalid light is a compile error. A `switch` over all members is exhaustive, so TypeScript accepts the function without a fallback `return`. `Record<Status, number>` is a lookup table the checker verifies: forget a status and it fails to compile — which keeps the severity order complete when someone adds a new status later.",
+  "starter": "starter.ts",
+  "solution": "solution.ts",
+  "examples": [{ "call": "statusLight('degraded')", "result": "'amber'" }],
+  "quality": [{ "rule": "no-any" }, { "rule": "strict-equality" }],
+  "bonus": [{ "id": "switch", "title": "Map the light with a switch", "xp": 20, "rule": { "rule": "require-node", "node": "SwitchStatement" } }],
+  "tests": [
+    { "id": "online", "name": "online is green", "kind": "call", "function": "statusLight", "args": ["online"], "expected": "green" },
+    { "id": "degraded", "name": "degraded is amber", "kind": "call", "function": "statusLight", "args": ["degraded"], "expected": "amber" },
+    { "id": "offline", "name": "offline is red", "kind": "call", "function": "statusLight", "args": ["offline"], "expected": "red" },
+    { "id": "worst", "name": "worst of three", "kind": "call", "function": "worstStatus", "args": [["online", "offline", "degraded"]], "expected": "offline" },
+    { "id": "worst-empty", "name": "empty grid", "hidden": true, "kind": "call", "function": "worstStatus", "args": [[]], "expected": "online", "hint": "No statuses count as online." },
+    { "id": "worst-degraded", "name": "degraded beats online", "hidden": true, "kind": "call", "function": "worstStatus", "args": [["degraded", "online"]], "expected": "degraded", "hint": "Order: online < degraded < offline." }
+  ],
+  "followUp": []
+}

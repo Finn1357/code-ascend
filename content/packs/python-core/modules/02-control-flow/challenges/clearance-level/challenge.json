@@ -1,0 +1,33 @@
+{
+  "id": "clearance-level",
+  "type": "write-code",
+  "title": "Clearance Level",
+  "difficulty": 2,
+  "minutes": 8,
+  "skills": ["py.conditionals"],
+  "objective": "Translate access rules into an ordered if / elif / else chain.",
+  "briefing": "Implement `access_level(clearance, has_badge)` and return one of `\"ROOT\"`, `\"OPERATOR\"`, `\"GUEST\"` or `\"DENIED\"`:\n\n1. Without a badge, access is always `\"DENIED\"`.\n2. Clearance 8 or higher → `\"ROOT\"`\n3. Clearance 5 or higher → `\"OPERATOR\"`\n4. Clearance 1 or higher → `\"GUEST\"`\n5. Anything else → `\"DENIED\"`",
+  "story": "The new data vault needs a gatekeeper. Security wrote the rules on a napkin. Turn the napkin into code.",
+  "examples": [
+    { "call": "access_level(9, True)", "result": "'ROOT'" },
+    { "call": "access_level(9, False)", "result": "'DENIED'" }
+  ],
+  "hints": [
+    "Rule 1 overrides everything else. Check it first.",
+    "Check the highest threshold first: `>= 8`, then `>= 5`, then `>= 1`. The first true branch wins.",
+    "`if not has_badge: return \"DENIED\"` — then an `if clearance >= 8` / `elif clearance >= 5` / `elif clearance >= 1` / `else` chain."
+  ],
+  "explanation": "The badge rule overrides the others, so it is handled first with an early return. The thresholds are then checked from highest to lowest — if you checked `>= 1` first, every valid clearance would become GUEST. Boundary values (8, 5, 1) are where these bugs hide, which is why the hidden tests check them.",
+  "starter": "starter.py",
+  "solution": "solution.py",
+  "tests": [
+    { "id": "root", "name": "high clearance is ROOT", "kind": "call", "function": "access_level", "args": [9, true], "expected": "ROOT" },
+    { "id": "operator", "name": "clearance 5 is OPERATOR", "kind": "call", "function": "access_level", "args": [5, true], "expected": "OPERATOR" },
+    { "id": "guest", "name": "clearance 1 is GUEST", "kind": "call", "function": "access_level", "args": [1, true], "expected": "GUEST" },
+    { "id": "zero", "name": "clearance 0 is DENIED", "kind": "call", "function": "access_level", "args": [0, true], "expected": "DENIED" },
+    { "id": "no-badge", "name": "no badge is always DENIED", "hidden": true, "kind": "call", "function": "access_level", "args": [9, false], "expected": "DENIED", "hint": "Even the highest clearance is useless without a badge." },
+    { "id": "boundary-8", "name": "boundary 8", "hidden": true, "kind": "call", "function": "access_level", "args": [8, true], "expected": "ROOT", "hint": "Check whether your comparisons include the boundary value itself (>= vs >)." },
+    { "id": "boundary-4", "name": "boundary 4", "hidden": true, "kind": "call", "function": "access_level", "args": [4, true], "expected": "GUEST", "hint": "4 is below OPERATOR but above zero." }
+  ],
+  "followUp": ["neon-buzz"]
+}

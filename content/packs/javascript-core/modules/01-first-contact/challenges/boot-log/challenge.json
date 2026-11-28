@@ -1,0 +1,20 @@
+{
+  "id": "boot-log",
+  "type": "predict-output",
+  "title": "Boot Log",
+  "difficulty": 1,
+  "minutes": 4,
+  "skills": ["js.syntax", "js.strings"],
+  "objective": "Predict console.log output, including template literals and left-to-right concatenation.",
+  "briefing": "Read the boot script line by line and type exactly what it prints. Watch the last two lines closely: `+` is evaluated from left to right.",
+  "story": "The relay rebooted and printed its boot log. Prove you can read it before the auditors ask.",
+  "hints": [
+    "`charge` is 42 after the reassignment. `console.log` separates its arguments with one space.",
+    "`'1' + 2` is the string `'12'`, and adding `3` to a string appends it. `1 + 2` is the number 3 before the string appears.",
+    "The last two lines print `123` and `33`."
+  ],
+  "explanation": "`console.log(a, b)` joins its arguments with a space, and `${...}` inserts evaluated expressions. The final two lines show that `+` works left to right: `'1' + 2 + 3` becomes `'12' + 3` = `'123'`, while `1 + 2 + '3'` becomes `3 + '3'` = `'33'`. As soon as a string is involved, `+` concatenates.",
+  "snippet": "snippet.js",
+  "expected": "relay 42\nRELAY:84\nnumber string\n123\n33\n",
+  "followUp": ["const-crash"]
+}
