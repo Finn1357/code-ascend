@@ -1,0 +1,97 @@
+{
+  "id": "truthy-scan",
+  "type": "quiz",
+  "title": "Truthy Scan",
+  "difficulty": 2,
+  "minutes": 4,
+  "skills": [
+    "js.coercion"
+  ],
+  "objective": "Recognise falsy values, nullish fallbacks and safe conversions at a glance.",
+  "briefing": "Five scans. Answer from memory first — the explanations say why.",
+  "story": "The gate opens for anything truthy. Make sure it only opens for what it should.",
+  "hints": [
+    "There are only a few falsy values: false, 0, -0, 0n, \"\", null, undefined and NaN.",
+    "`??` only reacts to null and undefined.",
+    "`NaN` is never equal to anything — and `Number(\"\")` is 0, not NaN."
+  ],
+  "explanation": "Truthiness is a short list of falsy values — everything else is truthy, including \"0\", \"false\", [] and {}. `??` and `Number.isNaN` exist because `||` and `=== NaN` do not do what they look like.",
+  "questions": [
+    {
+      "id": "falsy",
+      "prompt": "Which of these values are falsy? (choose all)",
+      "options": [
+        "`0`",
+        "`\"0\"`",
+        "`\"\"`",
+        "`[]`",
+        "`NaN`"
+      ],
+      "answer": [
+        0,
+        2,
+        4
+      ],
+      "explanation": "`0`, `\"\"` and `NaN` are falsy. `\"0\"` is a non-empty string and `[]` is an object — both truthy."
+    },
+    {
+      "id": "nullish",
+      "prompt": "`const port = config.port ?? 8080;` — `config.port` is `0`. What is `port`?",
+      "options": [
+        "`8080`",
+        "`0`",
+        "`undefined`",
+        "`NaN`"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "`??` only falls back for `null` and `undefined`; `0` is kept."
+    },
+    {
+      "id": "nan",
+      "prompt": "How do you test whether `x` is `NaN`?",
+      "options": [
+        "`x === NaN`",
+        "`x == NaN`",
+        "`Number.isNaN(x)`",
+        "`!x`"
+      ],
+      "answer": [
+        2
+      ],
+      "explanation": "`NaN` is not equal to anything, itself included. `Number.isNaN` is the reliable test (`!x` is also true for 0 and \"\")."
+    },
+    {
+      "id": "number",
+      "prompt": "What does `Number(\"\")` return?",
+      "options": [
+        "`NaN`",
+        "`0`",
+        "`undefined`",
+        "it throws"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "The empty string converts to `0` — a classic trap when a form field is left empty. Check for `\"\"` before you convert."
+    },
+    {
+      "id": "equal",
+      "prompt": "Which comparison is `true`?",
+      "options": [
+        "`0 === \"\"`",
+        "`null === undefined`",
+        "`null == undefined`",
+        "`\"1\" === 1`"
+      ],
+      "answer": [
+        2
+      ],
+      "explanation": "`==` treats `null` and `undefined` as equal (and nothing else). `===` never converts."
+    }
+  ],
+  "followUp": [
+    "form-reader"
+  ]
+}

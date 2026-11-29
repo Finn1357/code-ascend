@@ -1,0 +1,24 @@
+{
+  "id": "queue-order",
+  "type": "predict-output",
+  "title": "Queue Order",
+  "difficulty": 3,
+  "minutes": 6,
+  "skills": [
+    "js.async"
+  ],
+  "objective": "Predict the exact order of synchronous code, microtasks and timers.",
+  "briefing": "Nine log lines. Predict the exact order in which they print — one number per line. Think in three phases: synchronous code, microtasks, tasks (timers) — and microtasks again after every task.",
+  "story": "The station log claims the alarm sounded before the sensor fired. The log is not lying — it just runs things in an order nobody on the night shift understood.",
+  "hints": [
+    "First everything synchronous, top to bottom. The body of the async function runs synchronously until its first `await`.",
+    "Then the microtasks in the order they were queued: the first `.then`, the code after `await`, and a chained `.then` is only queued once the previous one ran.",
+    "Then the first timer — and the promise created inside it runs before the second timer."
+  ],
+  "explanation": "Synchronous first: `1`, the async function body up to its `await` (`7`), then `9`. Microtasks next, in queue order: `5` (first `.then`), `8` (the continuation after `await undefined`), and then `6` — the chained `.then` is queued only when `5` finished. Then the first timer task runs (`2`) and queues a microtask, which runs **before** the next task: `3`. Finally the second timer: `4`.",
+  "snippet": "snippet.js",
+  "expected": "1\n7\n9\n5\n8\n6\n2\n3\n4\n",
+  "followUp": [
+    "relay-retry"
+  ]
+}

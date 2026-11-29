@@ -1,0 +1,101 @@
+{
+  "id": "signal-throttle",
+  "type": "write-code",
+  "title": "Signal Throttle",
+  "difficulty": 3,
+  "minutes": 12,
+  "skills": [
+    "js.closures",
+    "js.arrays",
+    "js.functions"
+  ],
+  "objective": "Use a closure to give a function private memory: a sliding-window rate limiter.",
+  "briefing": "**`makeThrottle(limit, windowMs)`** returns a function **`send(now)`** (`now` = time in milliseconds, never decreasing):\n\n- `true` when fewer than `limit` messages were accepted in the last `windowMs` milliseconds — the message is accepted and counts from now on\n- `false` otherwise; a rejected message does **not** count\n- a message accepted at time `t` stops counting when `now - t >= windowMs`\n\nAlso give `send` a method **`send.pending()`** that returns how many accepted messages are currently in the window (as of the last call). Two throttles must never share their memory.",
+  "story": "Relay 9 repeats every alert forty times a second. The channel needs a valve that remembers what it let through.",
+  "examples": [
+    {
+      "call": "const send = makeThrottle(2, 1000); [0, 100, 200, 1100].map(send)",
+      "result": "[true, true, false, true]"
+    }
+  ],
+  "hints": [
+    "Keep an array of accepted times inside `makeThrottle` — the returned function can read and change it.",
+    "At every call, first drop the times that left the window (`now - times[0] >= windowMs`), then decide.",
+    "Functions are objects: `send.pending = () => accepted.length;` before `return send;`."
+  ],
+  "explanation": "The throttle needs memory that survives between calls but belongs to one throttle only. A closure gives exactly that: the `accepted` array is created per `makeThrottle` call and is reachable only through `send`. Dropping old entries from the front keeps the array as small as the window allows (the times only grow, so the oldest is always first). Because rejected messages are never stored, a flood cannot extend its own blockade — after `windowMs` the channel opens again.",
+  "starter": "starter.js",
+  "solution": "solution.js",
+  "tests": [
+    {
+      "id": "basic",
+      "name": "lets two through per second",
+      "kind": "expr",
+      "expected": [
+        true,
+        true,
+        false,
+        true
+      ],
+      "expr": "(() => { const send = makeThrottle(2, 1000); return [0, 100, 200, 1100].map((t) => send(t)); })()"
+    },
+    {
+      "id": "boundary",
+      "name": "exactly windowMs later the slot is free",
+      "kind": "expr",
+      "expected": [
+        true,
+        false,
+        true
+      ],
+      "expr": "(() => { const send = makeThrottle(1, 1000); return [0, 999, 1000].map((t) => send(t)); })()"
+    },
+    {
+      "id": "rejected",
+      "name": "rejected messages do not count",
+      "kind": "expr",
+      "expected": [
+        true,
+        false,
+        false,
+        true,
+        false
+      ],
+      "expr": "(() => { const send = makeThrottle(1, 1000); return [0, 500, 900, 1000, 1500].map((t) => send(t)); })()",
+      "hidden": true,
+      "hint": "Only accepted messages are remembered."
+    },
+    {
+      "id": "pending",
+      "name": "pending counts the window",
+      "kind": "expr",
+      "expected": 1,
+      "expr": "(() => { const send = makeThrottle(3, 100); send(0); send(10); send(150); return send.pending(); })()",
+      "hidden": true,
+      "hint": "At 150 the messages from 0 and 10 have left the window."
+    },
+    {
+      "id": "separate",
+      "name": "two throttles do not share memory",
+      "kind": "expr",
+      "expected": [
+        true,
+        true,
+        false,
+        false
+      ],
+      "expr": "(() => { const a = makeThrottle(1, 1000); const b = makeThrottle(1, 1000); return [a(0), b(0), a(1), b(1)]; })()",
+      "hidden": true,
+      "hint": "Create the memory inside makeThrottle."
+    }
+  ],
+  "quality": [
+    {
+      "rule": "strict-equality"
+    },
+    {
+      "rule": "no-var"
+    }
+  ],
+  "followUp": []
+}

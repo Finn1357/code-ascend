@@ -8,7 +8,14 @@
     "lesson:loops",
     "challenge:signal-trace",
     "challenge:loose-equality",
-    "challenge:longest-rise"
+    "challenge:longest-rise",
+    "lesson:coercion-and-truthiness",
+    "challenge:coercion-lab",
+    "challenge:truthy-scan",
+    "challenge:form-reader"
   ],
-  "placement": ["challenge:loose-equality", "challenge:longest-rise"]
+  "placement": [
+    "challenge:loose-equality",
+    "challenge:longest-rise"
+  ]
 }

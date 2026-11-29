@@ -16,7 +16,11 @@
     { "id": "js.testing", "title": "Testing", "description": "Write tests that accept correct code and catch broken code.", "icon": "flask", "position": { "x": 4, "y": 5 }, "requires": ["js.objects"] },
     { "id": "js.project.signal-archive", "kind": "project", "title": "Capstone: Signal Archive", "description": "A multi-file log analyser built from ES modules — parse, aggregate, alert, report.", "icon": "blueprint", "position": { "x": 2.4, "y": 7 }, "requires": ["js.boss.kernel-daemon"] },
     { "id": "js.modules", "title": "Modules", "description": "Split programs into files: import, export, named and default exports, live bindings.", "icon": "branch", "position": { "x": 3.6, "y": 6.2 }, "requires": ["js.functions"] },
-    { "id": "js.project.crew-ledger", "kind": "project", "title": "Independent: Crew Ledger", "description": "Build a tool from a specification alone — exact money, balances and settlements.", "icon": "blueprint", "position": { "x": 4, "y": 7 }, "requires": ["js.boss.kernel-daemon"] }
+    { "id": "js.project.crew-ledger", "kind": "project", "title": "Independent: Crew Ledger", "description": "Build a tool from a specification alone — exact money, balances and settlements.", "icon": "blueprint", "position": { "x": 4, "y": 7 }, "requires": ["js.boss.kernel-daemon"] },
+    { "id": "js.coercion", "title": "Coercion", "description": "Know when JavaScript converts values — and convert explicitly where it matters.", "icon": "sync", "position": { "x": 0, "y": 2 }, "requires": ["js.conditionals"] },
+    { "id": "js.destructuring", "title": "Destructuring & Spread", "description": "Unpack, copy and merge objects and arrays — and know what a shallow copy shares.", "icon": "dict", "position": { "x": 3.2, "y": 4.4 }, "requires": ["js.objects"] },
+    { "id": "js.closures", "title": "Closures", "description": "Scope, private state and functions that remember where they were created.", "icon": "function", "position": { "x": 0, "y": 3.5 }, "requires": ["js.functions"] },
+    { "id": "js.async", "title": "Async & Event Loop", "description": "Promises, async/await, parallel waiting and the order JavaScript runs things in.", "icon": "sync", "position": { "x": 4.6, "y": 3.6 }, "requires": ["js.functions", "js.errors"] }
   ],
   "specializations": [
     {"id": "bug-hunter", "title": "Bug Hunter", "description": "Handle errors on purpose, review code and test it.", "icon": "bug", "nodes": ["js.errors", "js.code-reading", "js.testing"]},

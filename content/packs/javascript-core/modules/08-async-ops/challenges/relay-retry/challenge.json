@@ -1,0 +1,109 @@
+{
+  "id": "relay-retry",
+  "type": "write-code",
+  "title": "Relay Retry",
+  "difficulty": 3,
+  "minutes": 12,
+  "skills": [
+    "js.async",
+    "js.errors"
+  ],
+  "objective": "Write async control flow: retry a failing task with try/catch, and run many tasks in parallel without losing one failure.",
+  "briefing": "A **task** is a function without arguments that returns a promise.\n\n- **`withRetry(task, attempts)`** — call `task()`; if its promise rejects, try again, at most `attempts` times in total. Resolve with `{ value, tries }` (the value and the number of calls). If every attempt fails, reject with the **last** error.\n- **`sweep(tasks)`** — start all tasks at the same time and wait for all of them. Resolve with `{ ok, failed }`: the values of the successful tasks in task order, and how many failed. A failure must not stop the sweep.",
+  "story": "The uplink drops every second packet. The old code gave up after the first failure — and the other code never stopped trying.",
+  "hints": [
+    "A `for` loop with `try { return { value: await task(), tries }; } catch (error) { … }` inside an `async function`. Remember the error for the end.",
+    "`Promise.allSettled` never rejects; each result has `status` `\"fulfilled\"` (with `value`) or `\"rejected\"`.",
+    "Start the tasks with `tasks.map((task) => task())` — that is what makes them run in parallel."
+  ],
+  "explanation": "Inside an async function, a rejected promise throws at the `await`, so retrying is an ordinary loop with `try/catch` — return on the first success, remember the error otherwise, and rethrow it when the attempts are used up. `sweep` must not use `Promise.all`, which rejects as soon as one task fails and throws away the other results. `Promise.allSettled` waits for every promise and reports each outcome, and because all tasks were started before the `await`, they run at the same time.",
+  "starter": "starter.js",
+  "solution": "solution.js",
+  "tests": [
+    {
+      "id": "third",
+      "name": "succeeds on the third attempt",
+      "kind": "expr",
+      "expected": [
+        "ok",
+        3,
+        3
+      ],
+      "expr": "(async () => { let n = 0; const r = await withRetry(async () => { n++; if (n < 3) throw new Error('down'); return 'ok'; }, 5); return [r.value, r.tries, n]; })()"
+    },
+    {
+      "id": "first",
+      "name": "a healthy task runs once",
+      "kind": "expr",
+      "expected": [
+        42,
+        1
+      ],
+      "expr": "(async () => { const r = await withRetry(async () => 42, 3); return [r.value, r.tries]; })()"
+    },
+    {
+      "id": "gives-up",
+      "name": "rejects with the last error after all attempts",
+      "kind": "expr",
+      "expected": [
+        "fail 2",
+        2
+      ],
+      "expr": "(async () => { let n = 0; try { await withRetry(async () => { n++; throw new Error(`fail ${n}`); }, 2); return 'no error'; } catch (e) { return [e.message, n]; } })()",
+      "hidden": true,
+      "hint": "Throw the error of the last attempt, and call the task exactly `attempts` times."
+    },
+    {
+      "id": "sweep",
+      "name": "sweeps every task and counts the failures",
+      "kind": "expr",
+      "expected": {
+        "ok": [
+          "a",
+          "c"
+        ],
+        "failed": 1
+      },
+      "expr": "sweep([async () => 'a', async () => { throw new Error('x'); }, async () => 'c'])"
+    },
+    {
+      "id": "parallel",
+      "name": "the sweep runs the tasks at the same time",
+      "kind": "expr",
+      "expected": [
+        [
+          1,
+          2,
+          3
+        ],
+        3
+      ],
+      "expr": "(async () => { let running = 0; let peak = 0; const job = (v) => async () => { running++; peak = Math.max(peak, running); await new Promise((r) => setTimeout(r, 10)); running--; return v; }; const r = await sweep([job(1), job(2), job(3)]); return [r.ok, peak]; })()",
+      "hidden": true,
+      "hint": "Start every task before you wait."
+    },
+    {
+      "id": "empty",
+      "name": "an empty sweep",
+      "kind": "expr",
+      "expected": {
+        "ok": [],
+        "failed": 0
+      },
+      "expr": "sweep([])",
+      "hidden": true,
+      "hint": "No tasks, nothing to wait for."
+    }
+  ],
+  "quality": [
+    {
+      "rule": "strict-equality"
+    },
+    {
+      "rule": "no-var"
+    }
+  ],
+  "followUp": [
+    "forgotten-await"
+  ]
+}

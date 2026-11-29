@@ -8,7 +8,16 @@
     "lesson:objects-and-errors",
     "challenge:shared-reference",
     "challenge:inventory-value",
-    "challenge:safe-config"
+    "challenge:safe-config",
+    "lesson:destructuring-and-spread",
+    "challenge:spread-trace",
+    "challenge:settings-merge",
+    "lesson:closures-and-scope",
+    "challenge:loop-capture",
+    "challenge:signal-throttle"
   ],
-  "placement": ["challenge:array-upgrade", "challenge:safe-config"]
+  "placement": [
+    "challenge:array-upgrade",
+    "challenge:safe-config"
+  ]
 }

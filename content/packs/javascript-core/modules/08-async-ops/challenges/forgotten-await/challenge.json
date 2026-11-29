@@ -1,0 +1,85 @@
+{
+  "id": "forgotten-await",
+  "type": "fix-bug",
+  "title": "Forgotten Await",
+  "difficulty": 3,
+  "minutes": 10,
+  "skills": [
+    "js.async",
+    "js.code-reading"
+  ],
+  "objective": "Fix two async bugs that never throw: a loop that does not wait, and a promise used as if it were a number.",
+  "briefing": "`report([\"A\", \"B\", \"C\"])` should resolve to `3 bays · 49 crates`. It resolves to something else, without a single error.\n\n- `inventory(bays)` must add up the crate counts of all bays (each count arrives asynchronously)\n- `report(bays)` must use the finished total\n\nRun the tests and read the actual values closely — they tell you which of the two functions does not wait.",
+  "story": "The warehouse is full. The nightly report says it is empty. Nobody lied; the report was simply written before anyone finished counting.",
+  "hints": [
+    "Look at what `report` prints: does it contain a number? What does an async function return when it is called without `await`?",
+    "`forEach` calls the async callback for every bay — and then returns immediately. When does `return total` run?",
+    "Replace `forEach` with `for (const bay of bays) total += await countCrates(bay);` and add `await` in front of `inventory(bays)`."
+  ],
+  "explanation": "`forEach` ignores the promises its callback returns, so `inventory` returns `total` while every count is still on its way: `0`. A `for…of` loop inside the async function really waits at each `await`. The second bug is a missing `await`: `inventory(bays)` returns a **promise**, and a promise inside a template literal prints as `[object Promise]`. Neither bug throws — which is why async bugs are found by checking values, not by waiting for an error.",
+  "starter": "starter.js",
+  "solution": "solution.js",
+  "bugCount": 2,
+  "tests": [
+    {
+      "id": "report",
+      "name": "the report counts every crate",
+      "kind": "call",
+      "function": "report",
+      "args": [
+        [
+          "A",
+          "B",
+          "C"
+        ]
+      ],
+      "expected": "3 bays · 49 crates"
+    },
+    {
+      "id": "inventory",
+      "name": "the inventory waits for every count",
+      "kind": "call",
+      "function": "inventory",
+      "args": [
+        [
+          "A",
+          "C"
+        ]
+      ],
+      "expected": 42
+    },
+    {
+      "id": "unknown",
+      "name": "an unknown bay counts as 0",
+      "kind": "call",
+      "function": "report",
+      "args": [
+        [
+          "B",
+          "Z"
+        ]
+      ],
+      "expected": "2 bays · 7 crates",
+      "hidden": true,
+      "hint": "Unknown bays are 0 — the rest still has to be awaited."
+    },
+    {
+      "id": "empty",
+      "name": "no bays",
+      "kind": "call",
+      "function": "report",
+      "args": [
+        []
+      ],
+      "expected": "0 bays · 0 crates",
+      "hidden": true,
+      "hint": "An empty list is still a finished count."
+    }
+  ],
+  "quality": [
+    {
+      "rule": "no-var"
+    }
+  ],
+  "followUp": []
+}

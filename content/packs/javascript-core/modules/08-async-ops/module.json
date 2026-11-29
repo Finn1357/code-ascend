@@ -1,0 +1,11 @@
+{
+  "id": "async-ops",
+  "title": "Async Ops",
+  "summary": "Work that finishes later: promises, async/await, retries, parallel waiting and the event loop — and the bugs that never throw.",
+  "items": [
+    "lesson:async-and-the-event-loop",
+    "challenge:queue-order",
+    "challenge:relay-retry",
+    "challenge:forgotten-await"
+  ]
+}

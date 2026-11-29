@@ -1,0 +1,73 @@
+{
+  "id": "loop-capture",
+  "type": "fix-bug",
+  "title": "Loop Capture",
+  "difficulty": 3,
+  "minutes": 10,
+  "skills": [
+    "js.closures",
+    "js.functions",
+    "js.loops"
+  ],
+  "objective": "Fix two closure bugs: callbacks that share one loop variable, and counters that share one variable they should own.",
+  "briefing": "- `makeAlarmButtons(zones)` returns one function per zone; calling the first must give `ALARM 1: reactor`, the second `ALARM 2: …`. Right now every button reports the same — and the zone is `undefined`.\n- `makeTicketCounter(dock)` returns a counter for one dock: `A-1`, `A-2`, … Two docks must count **independently**.\n\nBoth functions are almost right. Find what the closures capture.",
+  "story": "Every alarm button on the station reports a fire in zone 4 — which does not exist. And dock B issues ticket number 7 to its first customer.",
+  "hints": [
+    "Call the buttons and look at the number they report: it is the same for all of them. How many `i` variables does the loop have?",
+    "Who owns `issued`? It should belong to one counter — where must it be declared for that?",
+    "`var i` → `let i` gives every iteration its own variable. Move `let issued = 0` into `makeTicketCounter`."
+  ],
+  "explanation": "A closure remembers the **variable**, not the value it had when the function was created. With `var`, the loop has one `i`; when the buttons are pressed later, it is `zones.length`, so every button reports the same number and `zones[i]` is past the end. `let` creates a new binding per iteration. The counter bug is the mirror image: `issued` lives outside the factory, so all counters share it. Declaring it inside `makeTicketCounter` gives each dock its own private count.",
+  "starter": "starter.js",
+  "solution": "solution.js",
+  "bugCount": 2,
+  "tests": [
+    {
+      "id": "first",
+      "name": "the first button reports its own zone",
+      "kind": "expr",
+      "expected": "ALARM 1: reactor",
+      "expr": "makeAlarmButtons(['reactor', 'dock', 'lab'])[0]()"
+    },
+    {
+      "id": "all",
+      "name": "every button reports its own zone",
+      "kind": "expr",
+      "expected": [
+        "ALARM 1: reactor",
+        "ALARM 2: dock",
+        "ALARM 3: lab"
+      ],
+      "expr": "makeAlarmButtons(['reactor', 'dock', 'lab']).map((b) => b())"
+    },
+    {
+      "id": "counter",
+      "name": "a counter counts",
+      "kind": "expr",
+      "expected": [
+        "A-1",
+        "A-2",
+        "A-3"
+      ],
+      "expr": "(() => { const a = makeTicketCounter('A'); return [a(), a(), a()]; })()"
+    },
+    {
+      "id": "independent",
+      "name": "two docks count independently",
+      "kind": "expr",
+      "expected": "B-1",
+      "expr": "(() => { const a = makeTicketCounter('A'); const b = makeTicketCounter('B'); a(); a(); return b(); })()",
+      "hidden": true,
+      "hint": "Each counter needs its own variable."
+    }
+  ],
+  "quality": [
+    {
+      "rule": "no-var",
+      "message": "`var` has no block scope — that is the first bug. Use `let` or `const`."
+    }
+  ],
+  "followUp": [
+    "signal-throttle"
+  ]
+}

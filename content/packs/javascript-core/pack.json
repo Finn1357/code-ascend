@@ -7,6 +7,6 @@
   "language": "javascript",
   "locale": "en",
   "runtime": { "node": ">=18" },
-  "modules": ["01-first-contact", "02-logic-and-loops", "03-functions-and-data", "04-the-kernel", "05-field-ops", "06-capstone", "07-crew-ledger"],
+  "modules": ["01-first-contact", "02-logic-and-loops", "03-functions-and-data", "04-the-kernel", "05-field-ops", "06-capstone", "07-crew-ledger", "08-async-ops"],
   "skillTree": "skilltree.json"
 }

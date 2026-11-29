@@ -1,0 +1,155 @@
+{
+  "id": "form-reader",
+  "type": "write-code",
+  "title": "Form Reader",
+  "difficulty": 2,
+  "minutes": 10,
+  "skills": [
+    "js.coercion",
+    "js.conditionals"
+  ],
+  "objective": "Convert form input explicitly instead of trusting coercion — and say \"I do not know\" when the input is unclear.",
+  "briefing": "The dock form sends every field as text. Write two converters:\n\n- **`toFlag(value)`** — `true` for `yes`, `y`, `true`, `1`, `on`; `false` for `no`, `n`, `false`, `0`, `off` (any upper/lower case, spaces around are fine). A real boolean is returned as it is. Anything else — including `undefined` — is unclear: `null`.\n- **`toCount(value)`** — a whole number `>= 0` from text like `\"12\"` or `\" 3 \"`, or from a number. Empty text, `\"3.5\"`, `\"-1\"`, `\"12 boxes\"` and everything that is not text or a number give `null`.\n\nDo not rely on truthiness: `\"0\"` is a valid answer for both fields.",
+  "story": "Somebody typed \"0\" into the \"fragile?\" field and the crate was handled like glass. Somebody else left \"count\" empty and the system ordered 0 crates. Both were coercion.",
+  "examples": [
+    {
+      "call": "toFlag(\" YES \")",
+      "result": "true"
+    },
+    {
+      "call": "toCount(\"12 boxes\")",
+      "result": "null"
+    }
+  ],
+  "hints": [
+    "Check the type first (`typeof value === \"string\"`), then normalise: `value.trim().toLowerCase()`.",
+    "`Number()` is strict but turns `\"\"` into `0` — handle empty text before converting. `Number.isInteger` rejects 3.5, NaN and Infinity at once.",
+    "Keep the accepted words in two arrays and use `.includes()`."
+  ],
+  "explanation": "Coercion answers questions you did not ask: `Boolean(\"0\")` is `true`, `Number(\"\")` is `0`. Explicit converters turn each input into a *decision* — true, false, a number — or admit that the input is unclear (`null`), so the caller can ask again instead of guessing. The pattern is always the same: check the type, normalise the text, compare against a whitelist (or convert strictly), and validate the result.",
+  "starter": "starter.js",
+  "solution": "solution.js",
+  "tests": [
+    {
+      "id": "yes",
+      "name": "reads yes",
+      "kind": "call",
+      "function": "toFlag",
+      "args": [
+        " YES "
+      ],
+      "expected": true
+    },
+    {
+      "id": "zero-flag",
+      "name": "\"0\" means no",
+      "kind": "call",
+      "function": "toFlag",
+      "args": [
+        "0"
+      ],
+      "expected": false
+    },
+    {
+      "id": "unclear",
+      "name": "unclear answers are null",
+      "kind": "call",
+      "function": "toFlag",
+      "args": [
+        "maybe"
+      ],
+      "expected": null
+    },
+    {
+      "id": "bool",
+      "name": "a real boolean passes through",
+      "kind": "call",
+      "function": "toFlag",
+      "args": [
+        false
+      ],
+      "expected": false,
+      "hidden": true,
+      "hint": "Booleans are already decisions."
+    },
+    {
+      "id": "missing",
+      "name": "a missing field is unclear",
+      "kind": "call",
+      "function": "toFlag",
+      "args": [],
+      "expected": null,
+      "hidden": true,
+      "hint": "`undefined` is not text — the answer is unknown."
+    },
+    {
+      "id": "count",
+      "name": "reads a count",
+      "kind": "call",
+      "function": "toCount",
+      "args": [
+        " 3 "
+      ],
+      "expected": 3
+    },
+    {
+      "id": "zero-count",
+      "name": "\"0\" is a valid count",
+      "kind": "call",
+      "function": "toCount",
+      "args": [
+        "0"
+      ],
+      "expected": 0
+    },
+    {
+      "id": "empty-count",
+      "name": "an empty field is not 0",
+      "kind": "call",
+      "function": "toCount",
+      "args": [
+        ""
+      ],
+      "expected": null,
+      "hidden": true,
+      "hint": "`Number(\"\")` is 0 — check for empty text first."
+    },
+    {
+      "id": "bad-counts",
+      "name": "decimals, negatives and words are rejected",
+      "kind": "expr",
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "expr": "['3.5', '-1', '12 boxes', 'abc', null].map(toCount)",
+      "hidden": true,
+      "hint": "Only whole numbers from 0 upwards."
+    },
+    {
+      "id": "number-count",
+      "name": "numbers are accepted too",
+      "kind": "expr",
+      "expected": [
+        7,
+        null,
+        null
+      ],
+      "expr": "[toCount(7), toCount(2.5), toCount(-3)]",
+      "hidden": true,
+      "hint": "The same rules apply to real numbers."
+    }
+  ],
+  "quality": [
+    {
+      "rule": "strict-equality"
+    },
+    {
+      "rule": "no-var"
+    }
+  ],
+  "followUp": []
+}

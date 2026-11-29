@@ -1,0 +1,25 @@
+{
+  "id": "coercion-lab",
+  "type": "predict-output",
+  "title": "Coercion Lab",
+  "difficulty": 2,
+  "minutes": 5,
+  "skills": [
+    "js.coercion",
+    "js.conditionals"
+  ],
+  "objective": "Predict what JavaScript converts, when and into what — before the runtime shows you.",
+  "briefing": "Six lines, six conversions. Write down **exactly** what the program prints, one line per `console.log`. Several values in one call are separated by a single space.",
+  "story": "The input terminal sends everything as text. Somewhere downstream, text became numbers — and numbers became text again.",
+  "hints": [
+    "Go operator by operator: `+` with a string joins, `-` and `*` convert to numbers.",
+    "`input - '3' + 1` is evaluated left to right: first a subtraction (numbers), then an addition with a number.",
+    "Arrays become strings when you use `+` on them: `[1, 2]` turns into `\"1,2\"`."
+  ],
+  "explanation": "`'8' + 2` joins text: `82`. `'8' * 2` converts to numbers: `16`. `'8' - '3' + 1` is `5 + 1` = `6` — both operators work on numbers here. `Boolean(' ')` is `true` because a space is a non-empty string; `Boolean('')` is `false`. `null ?? 'fallback'` falls back, `0 || 'zero'` falls back because 0 is falsy, but `0 ?? 'zero'` keeps the `0`. Finally `+` turns both arrays into strings (`\"1,2\"` and `\"3\"`) and joins them: `1,23`.",
+  "snippet": "snippet.js",
+  "expected": "82\n16\n6\ntrue false\nfallback zero 0\n1,23\n",
+  "followUp": [
+    "truthy-scan"
+  ]
+}

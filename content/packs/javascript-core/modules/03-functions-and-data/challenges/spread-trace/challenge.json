@@ -1,0 +1,25 @@
+{
+  "id": "spread-trace",
+  "type": "predict-output",
+  "title": "Spread Trace",
+  "difficulty": 2,
+  "minutes": 5,
+  "skills": [
+    "js.destructuring",
+    "js.objects"
+  ],
+  "objective": "Trace what spread copies, what it shares, and what destructuring takes and leaves.",
+  "briefing": "Predict the exact output, one line per `console.log`, values separated by single spaces. Arrays print like `[ 'crew' ]`.",
+  "story": "Two crews, one ship blueprint. Somebody copied the blueprint — but did they copy the crew list?",
+  "hints": [
+    "Spread copies the first level. Is `crew` copied or shared?",
+    "`shields` does not exist on `ship` — so its default applies. `rest` gets every property that was not named.",
+    "`ship.crew` holds two names after the push; the new array adds a third."
+  ],
+  "explanation": "`{ ...base, hull: 80 }` creates a new object, so `base.hull` stays `100`. But `crew` is the **same array** in both objects, so after the push `base.crew.length` is `2`. Destructuring takes `hull`, gives `shields` its default `0` (the property is missing), and collects the rest — only `crew` is left. Finally `[...ship.crew, 'ix']` is a new array of three; `lead` takes the first, `others` collects two.",
+  "snippet": "snippet.js",
+  "expected": "100 80\n2\n80 0 [ 'crew' ]\nada 2\n",
+  "followUp": [
+    "settings-merge"
+  ]
+}

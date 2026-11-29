@@ -1,0 +1,225 @@
+{
+  "id": "settings-merge",
+  "type": "write-code",
+  "title": "Settings Merge",
+  "difficulty": 3,
+  "minutes": 12,
+  "skills": [
+    "js.destructuring",
+    "js.objects",
+    "js.functions"
+  ],
+  "objective": "Merge layered settings with spread and rest — without mutating anything and without losing nested groups.",
+  "briefing": "Settings come in layers: ship defaults, then the crew profile, then the current session. Write:\n\n- **`mergeSettings(defaults, ...layers)`** — returns a **new** object. Later layers win. A layer value of `undefined` means \"not set\" and is ignored. The nested group `display` is merged too (one level deep): a layer that sets `display: { theme: \"neon\" }` keeps the default `scale`.\n- **`pick(object, ...keys)`** — a new object with only those keys that exist on `object`.\n\nNeither function may change its arguments.",
+  "story": "The last update merged the settings the lazy way. Everyone's display scale is gone, and the volume reset to the default every time a session started.",
+  "examples": [
+    {
+      "call": "mergeSettings({ volume: 5, display: { theme: \"void\", scale: 1 } }, { volume: 0 })",
+      "result": "{ volume: 0, display: { theme: \"void\", scale: 1 } }"
+    },
+    {
+      "call": "pick({ a: 1, b: 2 }, \"a\", \"c\")",
+      "result": "{ a: 1 }"
+    }
+  ],
+  "hints": [
+    "Start from a copy of the defaults — including a copy of `display`, or you will change the default object later.",
+    "For each layer, first drop the `undefined` entries (`Object.entries` + `filter`), then take `display` out with rest: `const { display, ...flat } = layer`.",
+    "`result = { ...result, ...flat, display: { ...result.display, ...display } }` — spreading `undefined` is allowed and adds nothing."
+  ],
+  "explanation": "A spread merge (`{ ...a, ...b }`) is shallow: a nested object in `b` replaces the whole nested object of `a`. Merging `display` explicitly keeps the keys a layer did not mention. Filtering out `undefined` separates \"set to a falsy value\" (volume `0`, alerts `false`) from \"not set\". Rest destructuring (`const { display, ...flat } = layer`) splits a layer into the part that needs special treatment and everything else — and because every step builds a new object, the inputs stay untouched.",
+  "starter": "starter.js",
+  "solution": "solution.js",
+  "tests": [
+    {
+      "id": "zero",
+      "name": "a falsy value still wins",
+      "kind": "call",
+      "function": "mergeSettings",
+      "args": [
+        {
+          "volume": 5,
+          "alerts": true,
+          "display": {
+            "theme": "void",
+            "scale": 1
+          }
+        },
+        {
+          "volume": 0,
+          "alerts": false
+        }
+      ],
+      "expected": {
+        "volume": 0,
+        "alerts": false,
+        "display": {
+          "theme": "void",
+          "scale": 1
+        }
+      }
+    },
+    {
+      "id": "nested",
+      "name": "the display group is merged, not replaced",
+      "kind": "call",
+      "function": "mergeSettings",
+      "args": [
+        {
+          "volume": 5,
+          "alerts": true,
+          "display": {
+            "theme": "void",
+            "scale": 1
+          }
+        },
+        {
+          "display": {
+            "theme": "neon"
+          }
+        }
+      ],
+      "expected": {
+        "volume": 5,
+        "alerts": true,
+        "display": {
+          "theme": "neon",
+          "scale": 1
+        }
+      }
+    },
+    {
+      "id": "layers",
+      "name": "later layers win",
+      "kind": "call",
+      "function": "mergeSettings",
+      "args": [
+        {
+          "volume": 5,
+          "alerts": true,
+          "display": {
+            "theme": "void",
+            "scale": 1
+          }
+        },
+        {
+          "volume": 3
+        },
+        {
+          "volume": 8,
+          "display": {
+            "scale": 2
+          }
+        }
+      ],
+      "expected": {
+        "volume": 8,
+        "alerts": true,
+        "display": {
+          "theme": "void",
+          "scale": 2
+        }
+      }
+    },
+    {
+      "id": "undefined",
+      "name": "undefined means \"not set\"",
+      "kind": "call",
+      "function": "mergeSettings",
+      "args": [
+        {
+          "volume": 5,
+          "alerts": true,
+          "display": {
+            "theme": "void",
+            "scale": 1
+          }
+        },
+        {
+          "volume": null,
+          "alerts": null
+        }
+      ],
+      "expected": {
+        "volume": null,
+        "alerts": null,
+        "display": {
+          "theme": "void",
+          "scale": 1
+        }
+      },
+      "hidden": true,
+      "hint": "JSON has no undefined — this test sends null, which is a real value and does win. Only undefined is skipped."
+    },
+    {
+      "id": "skip-undefined",
+      "name": "an undefined value keeps the earlier one",
+      "kind": "expr",
+      "expected": 5,
+      "expr": "mergeSettings({ volume: 5, display: {} }, { volume: undefined }).volume",
+      "hidden": true,
+      "hint": "Drop entries whose value is `undefined` before you spread a layer."
+    },
+    {
+      "id": "pure",
+      "name": "nothing is mutated",
+      "kind": "expr",
+      "expected": [
+        "void",
+        "neon"
+      ],
+      "expr": "(() => { const d = { volume: 5, display: { theme: 'void' } }; const l = { display: { theme: 'neon' } }; mergeSettings(d, l); return [d.display.theme, l.display.theme]; })()",
+      "hidden": true,
+      "hint": "Copy `display` before you merge into it."
+    },
+    {
+      "id": "pick",
+      "name": "picks existing keys",
+      "kind": "call",
+      "function": "pick",
+      "args": [
+        {
+          "a": 1,
+          "b": 2,
+          "c": 3
+        },
+        "a",
+        "c",
+        "z"
+      ],
+      "expected": {
+        "a": 1,
+        "c": 3
+      }
+    },
+    {
+      "id": "pick-falsy",
+      "name": "falsy values are still there",
+      "kind": "call",
+      "function": "pick",
+      "args": [
+        {
+          "a": 0,
+          "b": ""
+        },
+        "a",
+        "b"
+      ],
+      "expected": {
+        "a": 0,
+        "b": ""
+      },
+      "hidden": true,
+      "hint": "`0` and `\"\"` exist — test with `key in object`, not with truthiness."
+    }
+  ],
+  "quality": [
+    {
+      "rule": "strict-equality"
+    },
+    {
+      "rule": "no-var"
+    }
+  ],
+  "followUp": []
+}
