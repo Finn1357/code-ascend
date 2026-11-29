@@ -1,0 +1,192 @@
+{
+  "id": "system-recovery",
+  "type": "complete-code",
+  "title": "System Recovery",
+  "difficulty": 3,
+  "minutes": 15,
+  "skills": [
+    "py.op.blackout",
+    "py.functions",
+    "py.lists"
+  ],
+  "objective": "Complete a restart planner: exponential backoff with a cap, a dependency order and a readable plan.",
+  "briefing": "Services must restart in the right order — the web front end needs the database, the cache needs the database too. The planner is almost complete; three pieces are missing (every `...`):\n\n- **`backoff`** — wait `base ** (attempt - 1)` seconds before attempt `attempt`: 1, 2, 4, 8, … but never more than `cap`\n- **`restart_order`** — repeatedly start the alphabetically first service whose needs are all running; if none can start, the services wait for each other in a cycle: raise `ValueError`\n- **`recovery_plan`** — a service that failed before waits `backoff(failures + 1)` seconds (`retry in 4s`), all others simply `start`",
+  "story": "Every service tried to restart at the same second and knocked the database over again. This time there is a plan.",
+  "examples": [
+    {
+      "call": "restart_order({\"web\": [\"db\", \"cache\"], \"db\": [], \"cache\": [\"db\"]})",
+      "result": "['db', 'cache', 'web']"
+    },
+    {
+      "call": "backoff(4)",
+      "result": "8"
+    }
+  ],
+  "hints": [
+    "`min(a, b)` is the smaller of two values — exactly what a cap is.",
+    "A service is ready when `all(dep in started for dep in needs[service])`. Wrap that filter in `sorted(...)`.",
+    "For the plan: a conditional expression `\"…\" if attempts else \"start\"`, with an f-string for the retry text."
+  ],
+  "explanation": "Exponential backoff (1, 2, 4, 8 … seconds) spreads restarts out so a struggling service gets room to recover; the cap keeps the wait bounded. `restart_order` is a topological sort: a service may start once everything it needs is running. Sorting the ready services makes the order deterministic, and an empty `ready` list while services are still waiting is exactly the signature of a cycle — nothing can ever start, so raising is the only honest answer.",
+  "starter": "starter.py",
+  "solution": "solution.py",
+  "tests": [
+    {
+      "id": "backoff",
+      "name": "doubles the wait",
+      "kind": "call",
+      "function": "backoff",
+      "args": [
+        4
+      ],
+      "expected": 8
+    },
+    {
+      "id": "backoff-first",
+      "name": "the first attempt waits one second",
+      "kind": "call",
+      "function": "backoff",
+      "args": [
+        1
+      ],
+      "expected": 1
+    },
+    {
+      "id": "backoff-cap",
+      "name": "never more than the cap",
+      "kind": "call",
+      "function": "backoff",
+      "args": [
+        10
+      ],
+      "expected": 60
+    },
+    {
+      "id": "backoff-base",
+      "name": "another base",
+      "kind": "call",
+      "function": "backoff",
+      "args": [
+        3
+      ],
+      "expected": 9,
+      "kwargs": {
+        "base": 3
+      },
+      "hidden": true,
+      "hint": "Use the `base` parameter, do not hard-code 2."
+    },
+    {
+      "id": "order",
+      "name": "dependencies start first",
+      "kind": "call",
+      "function": "restart_order",
+      "args": [
+        {
+          "web": [
+            "db",
+            "cache"
+          ],
+          "db": [],
+          "cache": [
+            "db"
+          ]
+        }
+      ],
+      "expected": [
+        "db",
+        "cache",
+        "web"
+      ]
+    },
+    {
+      "id": "order-alpha",
+      "name": "independent services start alphabetically",
+      "kind": "call",
+      "function": "restart_order",
+      "args": [
+        {
+          "b": [],
+          "a": []
+        }
+      ],
+      "expected": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "id": "cycle",
+      "name": "a cycle cannot start",
+      "kind": "raises",
+      "function": "restart_order",
+      "args": [
+        {
+          "a": [
+            "b"
+          ],
+          "b": [
+            "a"
+          ]
+        }
+      ],
+      "exception": "ValueError"
+    },
+    {
+      "id": "order-empty",
+      "name": "nothing to start",
+      "kind": "call",
+      "function": "restart_order",
+      "args": [
+        {}
+      ],
+      "expected": [],
+      "hidden": true,
+      "hint": "No services, empty order."
+    },
+    {
+      "id": "plan",
+      "name": "a readable plan",
+      "kind": "call",
+      "function": "recovery_plan",
+      "args": [
+        {
+          "web": [
+            "db"
+          ],
+          "db": []
+        },
+        {
+          "db": 2
+        }
+      ],
+      "expected": [
+        "01 db       retry in 4s",
+        "02 web      start"
+      ]
+    },
+    {
+      "id": "plan-cycle",
+      "name": "the plan refuses a cycle too",
+      "kind": "raises",
+      "function": "recovery_plan",
+      "args": [
+        {
+          "a": [
+            "b"
+          ],
+          "b": [
+            "a"
+          ]
+        },
+        {}
+      ],
+      "exception": "ValueError",
+      "hidden": true,
+      "hint": "recovery_plan uses restart_order — the error passes through."
+    }
+  ],
+  "followUp": [
+    "network-reconstruction"
+  ]
+}

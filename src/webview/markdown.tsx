@@ -1,9 +1,10 @@
 /**
  * Safe Markdown subset → React elements (no innerHTML). Supports paragraphs, ##/### headings,
- * -/1. lists, fenced code, `code`, **bold**, *emphasis*.
+ * -/1. lists, fenced code, pipe tables, `code`, **bold**, *emphasis*. Block parsing: markdownBlocks.ts.
  */
 import { Fragment, type ReactNode } from 'react';
 import { CodeBlock } from './design/components';
+import { parseBlocks } from './markdownBlocks';
 
 function inline(text: string, keyPrefix: string): ReactNode[] {
   const out: ReactNode[] = [];
@@ -26,63 +27,6 @@ function inline(text: string, keyPrefix: string): ReactNode[] {
 
 export function Inline({ text }: { text: string }) {
   return <>{inline(text, 'i')}</>;
-}
-
-type Block =
-  | { kind: 'p'; text: string }
-  | { kind: 'h'; level: 2 | 3; text: string }
-  | { kind: 'ul' | 'ol'; items: string[] }
-  | { kind: 'code'; lang: string; code: string };
-
-function parseBlocks(source: string): Block[] {
-  const lines = source.replace(/\r\n?/g, '\n').split('\n');
-  const blocks: Block[] = [];
-  let para: string[] = [];
-  const flush = () => {
-    if (para.length) blocks.push({ kind: 'p', text: para.join(' ') });
-    para = [];
-  };
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i] ?? '';
-    const fence = /^```\s*([\w+-]*)/.exec(line);
-    if (fence) {
-      flush();
-      const code: string[] = [];
-      i++;
-      while (i < lines.length && !/^```\s*$/.test(lines[i] ?? '')) code.push(lines[i++] ?? '');
-      blocks.push({ kind: 'code', lang: fence[1] || 'text', code: code.join('\n') });
-      continue;
-    }
-    const heading = /^(#{2,3})\s+(.*)$/.exec(line);
-    if (heading) {
-      flush();
-      blocks.push({ kind: 'h', level: heading[1]!.length as 2 | 3, text: heading[2] ?? '' });
-      continue;
-    }
-    const ul = /^\s*[-*]\s+(.*)$/.exec(line);
-    const ol = /^\s*\d+\.\s+(.*)$/.exec(line);
-    if (ul || ol) {
-      flush();
-      const kind = ul ? 'ul' : 'ol';
-      const prev = blocks[blocks.length - 1];
-      const text = (ul ?? ol)![1] ?? '';
-      if (prev && prev.kind === kind) prev.items.push(text);
-      else blocks.push({ kind, items: [text] });
-      continue;
-    }
-    if (line.trim() === '') {
-      flush();
-      continue;
-    }
-    const prev = blocks[blocks.length - 1];
-    if (para.length === 0 && prev && (prev.kind === 'ul' || prev.kind === 'ol') && /^\s{2,}/.test(line)) {
-      prev.items[prev.items.length - 1] += ` ${line.trim()}`;
-      continue;
-    }
-    para.push(line.trim());
-  }
-  flush();
-  return blocks;
 }
 
 export function Markdown({ text, className }: { text: string; className?: string }) {
@@ -117,6 +61,33 @@ export function Markdown({ text, className }: { text: string; className?: string
               <Fragment key={key}>
                 <CodeBlock code={b.code} language={b.lang} />
               </Fragment>
+            );
+          case 'table':
+            return (
+              <div key={key} className="ca-md-table" role="region" aria-label={b.head.join(', ')} tabIndex={0}>
+                <table>
+                  <thead>
+                    <tr>
+                      {b.head.map((h, j) => (
+                        <th key={j} scope="col" style={b.align[j] ? { textAlign: b.align[j] } : undefined}>
+                          {inline(h, `${key}-h${j}`)}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {b.rows.map((row, r) => (
+                      <tr key={r}>
+                        {row.map((cell, j) => (
+                          <td key={j} style={b.align[j] ? { textAlign: b.align[j] } : undefined}>
+                            {inline(cell, `${key}-${r}-${j}`)}
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             );
         }
       })}

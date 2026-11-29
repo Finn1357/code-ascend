@@ -1,0 +1,154 @@
+{
+  "id": "signal-decoder",
+  "type": "write-code",
+  "title": "Signal Decoder",
+  "difficulty": 3,
+  "minutes": 12,
+  "skills": [
+    "py.op.blackout",
+    "py.formatting",
+    "py.exceptions"
+  ],
+  "objective": "Validate raw readings with try/except and range checks, then format them into one fixed shape.",
+  "briefing": "Raw readings look like `relay-7:87.456:3` — relay, signal strength in percent, channel.\n\n**`decode(raw)`** returns `RELAY-07 | 87.5% | CH-03`:\n\n- exactly three parts separated by `:`, spaces around them are noise\n- the relay is a name, a `-` and a whole number; the result shows the name upper-case and the number with at least two digits\n- strength is a number from 0 to 100 (both included), shown with one decimal and `%`\n- the channel is a whole number from 1 to 99, shown as `CH-` and two digits\n- anything else returns `None` — never an exception\n\n**`decode_all(raws)`** returns `{\"decoded\": [...], \"rejected\": n}`: the valid readings in input order and how many were invalid.",
+  "story": "The decoder in the control room died with the power. The night shift reads raw numbers off a terminal — and keeps misreading channel 3 as channel 33.",
+  "examples": [
+    {
+      "call": "decode(\"relay-7:87.456:3\")",
+      "result": "'RELAY-07 | 87.5% | CH-03'"
+    },
+    {
+      "call": "decode(\"relay-7:high:3\")",
+      "result": "None"
+    }
+  ],
+  "hints": [
+    "Convert first and let Python tell you what is not a number: `int()` and `float()` raise `ValueError` — catch it and return `None`.",
+    "`relay.rpartition(\"-\")` splits at the **last** dash: `(\"relay\", \"-\", \"7\")`. Then check the ranges with chained comparisons like `0 <= strength <= 100`.",
+    "The output is one f-string: `f\"{name.upper()}-{number:02d} | {strength:.1f}% | CH-{channel:02d}\"`."
+  ],
+  "explanation": "Validation and formatting are two separate jobs. Validation turns text into typed values and rejects what does not fit: `int()` / `float()` raise `ValueError` for text that is not a number — catching it is simpler and more complete than checking every character yourself. Range checks then reject numbers that are numbers but not valid readings (101 %, channel 0). Only valid values reach the format string, where `:02d` and `:.1f` give every line the same shape.",
+  "starter": "starter.py",
+  "solution": "solution.py",
+  "tests": [
+    {
+      "id": "decode",
+      "name": "decodes a reading",
+      "kind": "call",
+      "function": "decode",
+      "args": [
+        "relay-7:87.456:3"
+      ],
+      "expected": "RELAY-07 | 87.5% | CH-03"
+    },
+    {
+      "id": "wide",
+      "name": "wide numbers keep their digits",
+      "kind": "call",
+      "function": "decode",
+      "args": [
+        "Relay-12:100:42"
+      ],
+      "expected": "RELAY-12 | 100.0% | CH-42"
+    },
+    {
+      "id": "not-a-number",
+      "name": "text where a number belongs",
+      "kind": "call",
+      "function": "decode",
+      "args": [
+        "relay-7:high:3"
+      ],
+      "expected": null
+    },
+    {
+      "id": "over",
+      "name": "more than 100 % is not a reading",
+      "kind": "call",
+      "function": "decode",
+      "args": [
+        "relay-7:101:3"
+      ],
+      "expected": null,
+      "hidden": true,
+      "hint": "Strength is a percentage: 0 to 100, both included."
+    },
+    {
+      "id": "edges",
+      "name": "both edges are valid",
+      "kind": "call",
+      "function": "decode",
+      "args": [
+        "relay-7:0:99"
+      ],
+      "expected": "RELAY-07 | 0.0% | CH-99",
+      "hidden": true,
+      "hint": "0 % and channel 99 are inside the ranges."
+    },
+    {
+      "id": "half-channel",
+      "name": "channels are whole numbers",
+      "kind": "call",
+      "function": "decode",
+      "args": [
+        "relay-7:50:3.5"
+      ],
+      "expected": null,
+      "hidden": true,
+      "hint": "`int(\"3.5\")` raises — channels are whole numbers."
+    },
+    {
+      "id": "two-parts",
+      "name": "a reading has three parts",
+      "kind": "call",
+      "function": "decode",
+      "args": [
+        "relay-7:50"
+      ],
+      "expected": null,
+      "hidden": true,
+      "hint": "Count the parts before converting anything."
+    },
+    {
+      "id": "spaces",
+      "name": "spaces around the parts are noise",
+      "kind": "call",
+      "function": "decode",
+      "args": [
+        " relay-3 : 42 : 7 "
+      ],
+      "expected": "RELAY-03 | 42.0% | CH-07",
+      "hidden": true,
+      "hint": "Strip every part — the name too, or it keeps a leading space."
+    },
+    {
+      "id": "all",
+      "name": "decodes a batch and counts the rejects",
+      "kind": "call",
+      "function": "decode_all",
+      "args": [
+        [
+          "relay-1:50:1",
+          "bad",
+          "relay-2:75.5:10"
+        ]
+      ],
+      "expected": {
+        "decoded": [
+          "RELAY-01 | 50.0% | CH-01",
+          "RELAY-02 | 75.5% | CH-10"
+        ],
+        "rejected": 1
+      }
+    }
+  ],
+  "quality": [
+    {
+      "rule": "no-bare-except",
+      "message": "Catch the specific error (`except ValueError:`) — a bare `except:` hides real bugs."
+    }
+  ],
+  "followUp": [
+    "relay-repair"
+  ]
+}

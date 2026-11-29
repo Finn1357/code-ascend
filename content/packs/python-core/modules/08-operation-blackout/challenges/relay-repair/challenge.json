@@ -1,0 +1,154 @@
+{
+  "id": "relay-repair",
+  "type": "fix-bug",
+  "title": "Relay Repair",
+  "difficulty": 3,
+  "minutes": 12,
+  "skills": [
+    "py.op.blackout",
+    "core.debugging",
+    "py.loops"
+  ],
+  "objective": "Find three logic faults that never crash — an off-by-one, a wrong comparison and a wrong boolean operator.",
+  "briefing": "The reroute planner runs without a single error — and still moved load onto dead relays all night. The docstrings describe what each function **should** do; the code does something slightly different in three places.\n\n- `overloaded(loads, limit)` — the indices of every relay whose load is **at or above** the limit\n- `can_take_over(load, spare, healthy)` — `True` only when the relay is healthy **and** its spare capacity covers the load\n- `reroute_plan(...)` — uses both; it is correct once they are\n\nRun the tests, read which ones fail, and form a hypothesis before you change a line.",
+  "story": "Nothing crashed. That is what makes it dangerous: the planner looked healthy while it shovelled load onto relay 4 — the one that was on fire.",
+  "hints": [
+    "Test the functions with the smallest inputs that matter: a relay at index 0, a load exactly at the limit, an unhealthy relay with lots of spare capacity.",
+    "One loop skips an element, one comparison excludes the boundary, one condition accepts too much.",
+    "`range(1, len(loads))` skips relay 0; `>` should be `>=`; `healthy or ...` should be `healthy and ...`."
+  ],
+  "explanation": "Logic faults hide because the code is valid. Each of these three is classic: `range(1, n)` starts one element late (off-by-one), `>` excludes the boundary that the specification (\"at or above\") includes, and `or` turns \"both conditions\" into \"either condition\" — so a dead relay with spare capacity was accepted. The tests with boundary values (index 0, a load exactly at the limit, an unhealthy relay) are what expose them.",
+  "starter": "starter.py",
+  "solution": "solution.py",
+  "bugCount": 3,
+  "tests": [
+    {
+      "id": "overloaded",
+      "name": "finds every overloaded relay",
+      "kind": "call",
+      "function": "overloaded",
+      "args": [
+        [
+          95,
+          40,
+          80
+        ],
+        80
+      ],
+      "expected": [
+        0,
+        2
+      ]
+    },
+    {
+      "id": "none-overloaded",
+      "name": "nothing above the limit",
+      "kind": "call",
+      "function": "overloaded",
+      "args": [
+        [
+          10,
+          20
+        ],
+        50
+      ],
+      "expected": []
+    },
+    {
+      "id": "unhealthy",
+      "name": "an unhealthy relay never takes over",
+      "kind": "call",
+      "function": "can_take_over",
+      "args": [
+        30,
+        50,
+        false
+      ],
+      "expected": false
+    },
+    {
+      "id": "no-spare",
+      "name": "not enough spare capacity",
+      "kind": "call",
+      "function": "can_take_over",
+      "args": [
+        30,
+        20,
+        true
+      ],
+      "expected": false
+    },
+    {
+      "id": "exact-spare",
+      "name": "exactly enough spare capacity",
+      "kind": "call",
+      "function": "can_take_over",
+      "args": [
+        30,
+        30,
+        true
+      ],
+      "expected": true
+    },
+    {
+      "id": "plan",
+      "name": "plans a reroute",
+      "kind": "call",
+      "function": "reroute_plan",
+      "args": [
+        [
+          90,
+          10,
+          20
+        ],
+        [
+          0,
+          100,
+          50
+        ],
+        [
+          true,
+          true,
+          true
+        ],
+        80
+      ],
+      "expected": {
+        "0": 1
+      }
+    },
+    {
+      "id": "plan-health",
+      "name": "skips the dead relay and fills a healthy one twice",
+      "kind": "call",
+      "function": "reroute_plan",
+      "args": [
+        [
+          90,
+          85,
+          10
+        ],
+        [
+          0,
+          50,
+          200
+        ],
+        [
+          true,
+          false,
+          true
+        ],
+        80
+      ],
+      "expected": {
+        "0": 2,
+        "1": 2
+      },
+      "hidden": true,
+      "hint": "Relay 1 has spare capacity but is not healthy; relay 2 can take both loads."
+    }
+  ],
+  "followUp": [
+    "system-recovery"
+  ]
+}

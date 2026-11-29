@@ -8,7 +8,7 @@ import { describeRule, describeTest, minTestsRule, mutationChecks } from '../cha
 import { maxHintsFor, revealAllowed, tierOf } from '../challenges/tiers';
 import { LANGUAGE_INFO, LANGUAGES, missionFileName, type LanguageId } from '../content/languages';
 import type { ContentRegistry, ReviewQuestion } from '../content/registry';
-import { REVIEW_CATEGORIES, isCodeChallenge, isReviewChallenge, type Challenge, type ContentItem, type Lesson, type ReviewChallenge } from '../content/schema';
+import { REVIEW_CATEGORIES, isCodeChallenge, isReviewChallenge, type Challenge, type ContentItem, type Lesson, type ResolvedModule, type ReviewChallenge } from '../content/schema';
 import { COMPETENCE, competenceSummary } from '../learning/competence';
 import { isComebackActive, nextPathItem, recommend } from '../learning/recommendations';
 import { dueSkills, nextDueAt } from '../learning/spacedRepetition';
@@ -32,6 +32,7 @@ import type {
   LessonView,
   ModeEntryView,
   ModeView,
+  OperationView,
   ReviewQuestionView,
   RuntimeView,
   StatsView,
@@ -241,6 +242,7 @@ export function buildAppState({ registry, data, now, runtimes, trusted, version 
         skipped: data.path.skippedModules.includes(key),
         testedOut: data.path.testedOutModules.includes(key),
         placement: mod.placement,
+        ...(mod.operation ? { operation: operationView(mod, registry, data) } : {}),
       };
     }),
   }));
@@ -403,6 +405,22 @@ export function buildAppState({ registry, data, now, runtimes, trusted, version 
 
 // ------------------------------------------------------------------ lesson detail
 
+/** Operation chains (ADR 0012): progress over the module's missions; lessons are briefings, not steps. */
+function chainMissions(mod: ResolvedModule, registry: ContentRegistry): string[] {
+  return mod.items.filter((id) => !!registry.challenge(id));
+}
+
+function operationView(mod: ResolvedModule, registry: ContentRegistry, data: SaveData): OperationView {
+  const steps = chainMissions(mod, registry);
+  const restored = steps.filter((id) => !!data.challenges[id]?.solvedAt).length;
+  return { codename: mod.operation!.codename, intro: mod.operation!.intro, outro: mod.operation!.outro, steps: steps.length, restored, complete: restored === steps.length };
+}
+
+function operationStep(mod: ResolvedModule, registry: ContentRegistry, data: SaveData, challengeId: string): ChallengeView['operation'] {
+  const steps = chainMissions(mod, registry);
+  return { codename: mod.operation!.codename, step: steps.indexOf(challengeId) + 1, steps: steps.length, restored: steps.filter((id) => !!data.challenges[id]?.solvedAt).length };
+}
+
 export function buildLessonView(registry: ContentRegistry, data: SaveData, lesson: Lesson): LessonView {
   const nodes = computeNodeStates(registry, data);
   const progress = data.lessons[lesson.id];
@@ -540,6 +558,7 @@ export function buildChallengeView(
     followUp,
     ...(extras.lastResult ? { lastResult: extras.lastResult } : {}),
     moduleTitle: mod?.title ?? '',
+    ...(mod?.operation ? { operation: operationStep(mod, registry, data, challenge.id) } : {}),
     bugCount: code?.bugCount ?? 0,
     isDaily: data.daily?.challengeId === challenge.id && data.daily.date === dateKey(extras.now),
     ...(trials ? { trials } : {}),

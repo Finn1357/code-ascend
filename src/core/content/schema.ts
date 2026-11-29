@@ -62,8 +62,21 @@ export const ModuleSchema = z.object({
   summary: z.string().min(1),
   items: z.array(itemRef).min(1),
   placement: z.array(itemRef).default([]),
+  /**
+   * Operation chain (since 0.9.0, ADR 0012): the module's missions tell one connected story. Missions stay
+   * individually playable; the chain only adds the framing (codename, intro, outro) and progress.
+   */
+  operation: z
+    .object({
+      codename: z.string().regex(/^[A-Z0-9][A-Z0-9 -]{1,23}$/, 'codename: 2–24 upper-case letters, digits, spaces or dashes'),
+      intro: z.string().min(1),
+      outro: z.string().min(1),
+    })
+    .strict()
+    .optional(),
 });
 export type ModuleDef = z.infer<typeof ModuleSchema>;
+export type OperationDef = NonNullable<ModuleDef['operation']>;
 
 // ------------------------------------------------------------------ lessons
 
@@ -88,8 +101,17 @@ export const LessonBlockSchema = z.discriminatedUnion('type', [
   z.object({
     type: z.literal('callout'),
     id: z.string(),
-    variant: z.enum(['tip', 'warning', 'nexus', 'info']),
+    variant: z.enum(['tip', 'warning', 'nexus', 'info', 'mistake', 'try']),
     text: z.string(),
+  }),
+  z.object({
+    type: z.literal('breakdown'),
+    id: z.string(),
+    language: z.string(),
+    code: z.string(),
+    parts: z.array(z.object({ fragment: z.string().min(1), text: z.string().min(1) })).min(1),
+    /** the code split into plain text and highlighted fragments (index into `parts`) — computed by the parser */
+    segments: z.array(z.object({ text: z.string(), part: z.number().int().nonnegative().optional() })),
   }),
   z.object({
     type: z.literal('check'),
@@ -484,6 +506,7 @@ export interface ResolvedModule {
   /** qualified item ids in order */
   items: string[];
   placement: string[];
+  operation?: OperationDef;
 }
 
 export interface ResolvedPack {

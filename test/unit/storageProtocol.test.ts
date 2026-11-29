@@ -52,6 +52,7 @@ describe('webview protocol', () => {
   it('accepts valid messages', () => {
     expect(ClientMessageSchema.safeParse({ type: 'challenge.runTests', challengeId: 'python-core:x' }).success).toBe(true);
     expect(ClientMessageSchema.safeParse({ type: 'prefs.update', patch: { theme: 'void', sound: true } }).success).toBe(true);
+    expect(ClientMessageSchema.safeParse({ type: 'code.run', target: { kind: 'lesson', lessonId: 'python-core:x', blockId: 'b2', code: 'print(1)' } }).success).toBe(true);
   });
 
   it.each([
@@ -60,6 +61,9 @@ describe('webview protocol', () => {
     [{ type: 'prefs.update', patch: { theme: 'void', isAdmin: true } }],
     [{ type: 'onboarding.complete', input: { callsign: '' } }],
     [{ type: 'lesson.check', lessonId: 'a', checkId: 'b', answer: ['x'] }],
+    // lesson experiments: edited code must be text and is capped at 20 000 characters
+    [{ type: 'code.run', target: { kind: 'lesson', lessonId: 'a', blockId: 'b', code: 'x'.repeat(20001) } }],
+    [{ type: 'code.run', target: { kind: 'lesson', lessonId: 'a', blockId: 'b', code: 1 } }],
     ['not even an object'],
   ])('rejects %j', (msg) => {
     expect(ClientMessageSchema.safeParse(msg).success).toBe(false);

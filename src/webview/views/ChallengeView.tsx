@@ -251,6 +251,7 @@ function MissionHeader({ challenge }: { challenge: Challenge }) {
   return (
     <header className="ca-mission__head">
       <span className="ca-mission__label">
+        {challenge.operation ? <span className="ca-accent-2">{t('op.step', { codename: challenge.operation.codename, step: challenge.operation.step, steps: challenge.operation.steps })} · </span> : null}
         {t('ch.kicker')} · {challenge.moduleTitle}
       </span>
       <h1 className="ca-mission__title">

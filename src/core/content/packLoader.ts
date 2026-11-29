@@ -134,7 +134,11 @@ export async function loadPack(fs: FsLike, trust: Trust, fallbackId = 'unknown-p
       summary: moduleDef.summary,
       items: resolvedItems,
       placement: moduleDef.placement.map((ref) => qualify(packId, ref.split(':')[1] ?? '')),
+      ...(moduleDef.operation ? { operation: moduleDef.operation } : {}),
     });
+    if (moduleDef.operation && moduleDef.items.filter((ref) => ref.startsWith('challenge:')).length < 3) {
+      issue(`${base}/module.json`, 'an operation chain needs at least three missions');
+    }
   }
 
   const pack: ResolvedPack = { manifest, trust, skillTree, modules, lessons, challenges };

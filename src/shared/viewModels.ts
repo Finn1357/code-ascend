@@ -36,6 +36,18 @@ export interface ModuleView {
   skipped: boolean;
   testedOut: boolean;
   placement: string[];
+  /** operation chain framing (0.9.0): the module's missions form one story */
+  operation?: OperationView;
+}
+
+export interface OperationView {
+  codename: string;
+  intro: string;
+  outro: string;
+  /** missions of the chain and how many of them are solved */
+  steps: number;
+  restored: number;
+  complete: boolean;
 }
 
 export interface PackView {
@@ -299,7 +311,8 @@ export interface LessonCheckView {
 export type LessonBlockView =
   | { type: 'markdown'; id: string; text: string }
   | { type: 'code'; id: string; language: string; code: string; runnable: boolean; expectedOutput?: string }
-  | { type: 'callout'; id: string; variant: 'tip' | 'warning' | 'nexus' | 'info'; text: string }
+  | { type: 'callout'; id: string; variant: 'tip' | 'warning' | 'nexus' | 'info' | 'mistake' | 'try'; text: string }
+  | { type: 'breakdown'; id: string; language: string; code: string; parts: { fragment: string; text: string }[]; segments: { text: string; part?: number }[] }
   | LessonCheckView;
 
 export interface LessonView {
@@ -441,6 +454,8 @@ export interface ChallengeView {
   followUp: ItemSummary[];
   lastResult?: TestRunView;
   moduleTitle: string;
+  /** this mission's place in an operation chain */
+  operation?: { codename: string; step: number; steps: number; restored: number };
   bugCount: number;
   isDaily: boolean;
   /** Speed Run / Nightmare options; absent for missions that cannot be trials */
@@ -494,4 +509,6 @@ export interface RunOutputView {
   unavailable?: string;
   expectedOutput?: string;
   matchesExpected?: boolean;
+  /** the learner ran an edited version of a lesson block (no comparison with the expected output) */
+  edited?: boolean;
 }

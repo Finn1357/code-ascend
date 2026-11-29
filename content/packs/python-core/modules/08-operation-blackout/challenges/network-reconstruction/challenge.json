@@ -1,0 +1,139 @@
+{
+  "id": "network-reconstruction",
+  "type": "write-code",
+  "title": "Network Reconstruction",
+  "difficulty": 3,
+  "minutes": 15,
+  "skills": [
+    "py.op.blackout",
+    "py.functions",
+    "py.dicts"
+  ],
+  "objective": "Build a working program from prepared modules: import, combine, and report — without copying code.",
+  "briefing": "Two modules survived the blackout and sit next to your file:\n\n- `links.py` — `parse_link(line)` turns `RELAY-1 <-> RELAY-4` into `(\"RELAY-1\", \"RELAY-4\")`, or `None`\n- `relays.py` — `neighbours(links)` builds the network as `{relay: {linked relays}}`, `reachable(graph, start)` returns every relay you can get to\n\nWrite **`reconstruct(lines, hub)`** in your file. It returns:\n\n- `\"online\"` — every relay the hub reaches (the hub included; upper-case), sorted\n- `\"offline\"` — every other relay that appears in a valid link, sorted\n- `\"links\"` — how many lines were valid links, `\"ignored\"` — how many were not\n\n**Import** the functions (`from links import parse_link` …) — the modules are tested, your job is to connect them.",
+  "story": "The map of the network burned with the control room. The link log did not. Rebuild the map, and find out which part of the city the hub can still reach.",
+  "hints": [
+    "Start with the imports at the top of your file, then parse every line and keep only the results that are not `None`.",
+    "`set(graph) - online` is everything in the network that the hub cannot reach.",
+    "`links = [l for l in map(parse_link, lines) if l]`, `graph = neighbours(links)`, `online = reachable(graph, hub.upper())`."
+  ],
+  "explanation": "Real programs are mostly *composition*: small modules that each do one job, and a thin layer that connects them. Importing (`from links import parse_link`) reuses tested code instead of copying it — a fix in `links.py` then fixes every program that uses it. Set difference (`set(graph) - online`) answers \"what is left over\" in one expression, and sorting both lists makes the report deterministic.",
+  "starter": "starter/network_reconstruction.py",
+  "solution": "solution/network_reconstruction.py",
+  "files": [
+    {
+      "name": "links.py",
+      "starter": "starter/links.py",
+      "solution": "solution/links.py"
+    },
+    {
+      "name": "relays.py",
+      "starter": "starter/relays.py",
+      "solution": "solution/relays.py"
+    }
+  ],
+  "tests": [
+    {
+      "id": "split",
+      "name": "finds the part of the network the hub reaches",
+      "kind": "call",
+      "function": "reconstruct",
+      "args": [
+        [
+          "RELAY-1 <-> RELAY-2",
+          "RELAY-2 <-> RELAY-3",
+          "RELAY-4 <-> RELAY-5"
+        ],
+        "relay-1"
+      ],
+      "expected": {
+        "online": [
+          "RELAY-1",
+          "RELAY-2",
+          "RELAY-3"
+        ],
+        "offline": [
+          "RELAY-4",
+          "RELAY-5"
+        ],
+        "links": 3,
+        "ignored": 0
+      }
+    },
+    {
+      "id": "garbage",
+      "name": "ignores lines that are not links",
+      "kind": "call",
+      "function": "reconstruct",
+      "args": [
+        [
+          "RELAY-1 <-> RELAY-2",
+          "noise",
+          "RELAY-3 <-> RELAY-3",
+          "relay-2<->relay-9"
+        ],
+        "RELAY-9"
+      ],
+      "expected": {
+        "online": [
+          "RELAY-1",
+          "RELAY-2",
+          "RELAY-9"
+        ],
+        "offline": [],
+        "links": 2,
+        "ignored": 2
+      },
+      "hidden": true,
+      "hint": "A self-link and a line without `<->` are ignored; links work in both directions."
+    },
+    {
+      "id": "isolated-hub",
+      "name": "an isolated hub is online on its own",
+      "kind": "call",
+      "function": "reconstruct",
+      "args": [
+        [
+          "RELAY-1 <-> RELAY-2"
+        ],
+        "RELAY-7"
+      ],
+      "expected": {
+        "online": [
+          "RELAY-7"
+        ],
+        "offline": [
+          "RELAY-1",
+          "RELAY-2"
+        ],
+        "links": 1,
+        "ignored": 0
+      },
+      "hidden": true,
+      "hint": "`reachable` always contains its start relay."
+    },
+    {
+      "id": "empty",
+      "name": "an empty log",
+      "kind": "call",
+      "function": "reconstruct",
+      "args": [
+        [],
+        "RELAY-1"
+      ],
+      "expected": {
+        "online": [
+          "RELAY-1"
+        ],
+        "offline": [],
+        "links": 0,
+        "ignored": 0
+      },
+      "hidden": true,
+      "hint": "No links, no network — just the hub."
+    }
+  ],
+  "followUp": [
+    "blackout-protocol"
+  ]
+}

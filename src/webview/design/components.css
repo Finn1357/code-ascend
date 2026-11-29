@@ -398,6 +398,134 @@
   white-space: pre-wrap;
   word-break: break-word;
 }
+/* lesson experiments: the example becomes editable (0.9.0) */
+.ca-terminal--edit {
+  border-color: var(--ca-accent-3);
+}
+.ca-code-editor {
+  display: block;
+  width: 100%;
+  min-height: 4.5em;
+  margin: 0;
+  padding: var(--ca-s-3) var(--ca-s-4);
+  border: 0;
+  background: transparent;
+  color: var(--ca-text);
+  font-family: var(--ca-font-mono);
+  font-size: var(--ca-fs-md);
+  line-height: 1.6;
+  white-space: pre;
+  overflow-x: auto;
+  tab-size: 4;
+  resize: vertical;
+}
+.ca-code-editor:focus-visible {
+  outline: 1px solid var(--ca-accent-3);
+  outline-offset: -1px;
+}
+
+/* syntax breakdown: numbered fragments, the active one is outlined, underlined and numbered — never colour alone */
+.ca-breakdown {
+  border: 1px solid var(--ca-border);
+  border-left: 2px solid var(--ca-accent-3);
+  background: color-mix(in srgb, var(--ca-accent-3) 4%, var(--ca-surface-1));
+}
+.ca-breakdown__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--ca-s-3);
+  padding: var(--ca-s-2) var(--ca-s-4);
+  border-bottom: 1px solid var(--ca-border);
+  font-size: var(--ca-fs-sm);
+}
+.ca-breakdown__code {
+  margin: 0;
+  padding: var(--ca-s-4);
+  overflow-x: auto;
+  font-family: var(--ca-font-mono);
+  font-size: var(--ca-fs-md);
+  line-height: 2;
+  white-space: pre;
+  background: color-mix(in srgb, var(--ca-bg) 70%, var(--ca-surface-1));
+}
+.ca-breakdown__frag {
+  position: relative;
+  padding: 1px 0;
+  color: inherit;
+  background: transparent;
+  border-bottom: 1px dashed var(--ca-accent-3);
+  transition: background var(--ca-dur-1) var(--ca-ease), opacity var(--ca-dur-1) var(--ca-ease);
+}
+.ca-breakdown__frag::after {
+  content: attr(data-part);
+  position: absolute;
+  top: -1.1em;
+  left: 0;
+  font-size: 0.62em;
+  line-height: 1;
+  color: var(--ca-text-faint);
+}
+.ca-breakdown__code[data-active] .ca-breakdown__frag:not(.is-active) {
+  opacity: 0.55;
+}
+.ca-breakdown__frag.is-active {
+  background: color-mix(in srgb, var(--ca-accent-3) 22%, transparent);
+  border-bottom: 2px solid var(--ca-accent-3);
+  outline: 1px solid var(--ca-accent-3);
+}
+.ca-breakdown__frag.is-active::after {
+  color: var(--ca-accent-3);
+  font-weight: 700;
+}
+.ca-breakdown__parts {
+  display: grid;
+  gap: var(--ca-s-2);
+  margin: 0;
+  padding: var(--ca-s-3) var(--ca-s-4) var(--ca-s-4);
+  list-style: none;
+}
+.ca-breakdown__parts li {
+  display: grid;
+  grid-template-columns: minmax(7rem, max-content) 1fr;
+  gap: var(--ca-s-3);
+  align-items: baseline;
+  padding: var(--ca-s-1) var(--ca-s-2);
+  border-left: 2px solid transparent;
+}
+.ca-breakdown__parts li.is-active {
+  border-left-color: var(--ca-accent-3);
+  background: color-mix(in srgb, var(--ca-accent-3) 7%, transparent);
+}
+.ca-breakdown__parts .ca-md p {
+  margin: 0;
+}
+.ca-breakdown__part {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--ca-s-2);
+  padding: 2px var(--ca-s-2);
+  border: 1px solid var(--ca-border-strong);
+  background: var(--ca-surface-2);
+  color: var(--ca-text);
+  font-family: var(--ca-font-mono);
+  font-size: var(--ca-fs-sm);
+  text-align: left;
+  cursor: pointer;
+}
+.ca-breakdown__part[aria-pressed='true'] {
+  border-color: var(--ca-accent-3);
+}
+.ca-breakdown__num {
+  color: var(--ca-text-faint);
+  font-size: var(--ca-fs-xs);
+}
+@media (max-width: 520px) {
+  .ca-breakdown__parts li {
+    grid-template-columns: 1fr;
+  }
+}
+
 .ca-code-line-no {
   display: inline-block;
   width: 2.2em;
@@ -443,6 +571,38 @@
   color: var(--ca-accent-3);
   font-style: normal;
 }
+/* pipe tables (0.9.0): scroll horizontally inside their own region on narrow panels */
+.ca-md-table {
+  margin: 0 0 var(--ca-s-4);
+  overflow-x: auto;
+  border: 1px solid var(--ca-border);
+}
+.ca-md-table:focus-visible {
+  outline: 1px solid var(--ca-accent-3);
+}
+.ca-md-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--ca-fs-sm);
+}
+.ca-md-table th,
+.ca-md-table td {
+  padding: var(--ca-s-2) var(--ca-s-3);
+  border-bottom: 1px solid var(--ca-border);
+  text-align: left;
+  vertical-align: top;
+}
+.ca-md-table th {
+  font-family: var(--ca-font-mono);
+  font-size: var(--ca-fs-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ca-text-muted);
+  background: var(--ca-surface-2);
+}
+.ca-md-table tr:last-child td {
+  border-bottom: 0;
+}
 .ca-md .ca-terminal {
   margin: 0 0 var(--ca-s-3);
 }
@@ -476,6 +636,15 @@
 .ca-callout--nexus {
   border-color: var(--ca-accent-2);
   background: color-mix(in srgb, var(--ca-accent-2) 7%, var(--ca-surface-1));
+}
+.ca-callout--mistake {
+  border-color: var(--ca-danger);
+  background: color-mix(in srgb, var(--ca-danger) 6%, var(--ca-surface-1));
+}
+.ca-callout--try {
+  border-color: var(--ca-accent);
+  border-left-style: dashed;
+  background: color-mix(in srgb, var(--ca-accent) 5%, var(--ca-surface-1));
 }
 .ca-callout__label {
   font-family: var(--ca-font-mono);

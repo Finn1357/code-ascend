@@ -71,7 +71,8 @@ export const ProfilePatchSchema = z
   .strict();
 
 const runTarget = z.discriminatedUnion('kind', [
-  z.object({ kind: z.literal('lesson'), lessonId: id, blockId: id }),
+  // `code`: an edited version of the block (lesson experiments, since 0.9.0) — runs like sandbox code
+  z.object({ kind: z.literal('lesson'), lessonId: id, blockId: id, code: z.string().max(20000).optional() }),
   z.object({ kind: z.literal('challenge'), challengeId: id, stdin: z.string().max(10000).optional() }),
   z.object({ kind: z.literal('sandbox'), language: z.enum(LANGUAGES).optional(), stdin: z.string().max(10000).optional() }),
 ]);

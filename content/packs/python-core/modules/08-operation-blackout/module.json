@@ -1,0 +1,18 @@
+{
+  "id": "operation-blackout",
+  "title": "Operation Blackout",
+  "summary": "A connected campaign: read the traffic of a dark relay grid, decode it, repair it, restart it, rebuild it — and run the protocol that brings the lights back.",
+  "items": [
+    "challenge:lost-transmission",
+    "challenge:signal-decoder",
+    "challenge:relay-repair",
+    "challenge:system-recovery",
+    "challenge:network-reconstruction",
+    "challenge:blackout-protocol"
+  ],
+  "operation": {
+    "codename": "BLACKOUT",
+    "intro": "03:12 — the city relay grid went dark. Messages still trickle in, half of them garbled. Six jobs stand between the grid and a cold morning. Each one is a real program; each one can be played on its own.",
+    "outro": "06:40 — the grid hums again. What you built is still running: a parser, a decoder, a recovery planner, a network map and the protocol the night shift reads every morning."
+  }
+}

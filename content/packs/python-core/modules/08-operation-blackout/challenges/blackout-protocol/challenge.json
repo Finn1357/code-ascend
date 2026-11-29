@@ -1,0 +1,361 @@
+{
+  "id": "blackout-protocol",
+  "type": "project",
+  "tier": "semi-guided",
+  "title": "The Blackout Protocol",
+  "difficulty": 4,
+  "minutes": 45,
+  "skills": [
+    "py.project.blackout-protocol",
+    "py.dicts",
+    "py.exceptions",
+    "py.formatting"
+  ],
+  "objective": "Process a corrupted log into validated data and a readable report — the architecture is prepared, the implementation is yours.",
+  "briefing": "The night log is a mess: comments, blank lines, tabs, NUL bytes, repeated lines and lines that are simply broken. The morning shift needs one trustworthy protocol.\n\nA valid event line (after cleaning) looks like `03:12 RELAY-7 E3 voltage drop`: time `HH:MM` (00:00–23:59), relay `RELAY-<digits>`, level `E0`–`E5`, and a message of at least one word.\n\n**Prepared:** `cleaning.py` with `clean_line()` and `is_noise()`, the function signatures and `clock()`. **Yours:** the four milestones.\n\n1. **Parse** — `parse_entry(line)` → `{\"minute\", \"relay\", \"level\", \"message\"}` (minute of the day as a number) or `None`\n2. **Load** — `load(text)` → clean each line, skip noise, collect valid entries in order, line numbers (from 1) of broken lines in `\"rejected\"`, and count exact repeats of an earlier event as `\"duplicates\"` (not kept)\n3. **Analyze** — `analyze(entries)` → per relay the number of events and the worst level, and the earliest event (by time) with level 4 or higher as `\"first_critical\"` (or `None`)\n4. **Report** — `report(text)`:\n\n```\nBLACKOUT PROTOCOL // 4 events · 1 rejected · 1 duplicates\nRELAY-9    1 events  worst E5\nRELAY-2    2 events  worst E4\nRELAY-7    1 events  worst E3\nFIRST CRITICAL 03:20 RELAY-9: transformer fire\n```\n\nOne row per relay: name left-aligned in 9 characters, the count right-aligned in 3, ordered by worst level (highest first), then by name. Without critical events the last line is `FIRST CRITICAL none`.\n\nThis is a **semi-guided** project: most checks are hidden, there are two hints and no solution to reveal.",
+  "story": "Final operation. Everything you repaired tonight produced logs, and the logs are corrupted. Before the lights come back on, someone has to say what actually happened.",
+  "hints": [
+    "Build from the inside out and test each milestone on its own with \"Run program\": `print(parse_entry(\"03:12 RELAY-7 E3 voltage drop\"))` before you write `load`. `line.split(\" \", 3)` splits at most three times — the message keeps its spaces.",
+    "For duplicates, remember what you have already seen in a `set` of tuples `(minute, relay, level, message)`. For the report, `sorted(items, key=lambda item: (-worst, name))` sorts by two keys at once."
+  ],
+  "explanation": "The protocol is the shape of most data tools: **clean → parse → validate → aggregate → report**. Cleaning removes what is never meaningful (control characters, extra spaces). Parsing with explicit checks turns text into typed values and refuses everything else — broken lines become *data* (their line numbers) instead of crashes. A set of tuples is the natural memory for \"have I seen this exact event before?\". Aggregation with `dict.setdefault` builds per-relay statistics in one pass, `min(..., key=...)` finds the earliest critical event even when the log is out of order, and a two-key sort (`-worst`, then name) makes the report deterministic.",
+  "starter": "starter/blackout_protocol.py",
+  "solution": "solution/blackout_protocol.py",
+  "files": [
+    {
+      "name": "cleaning.py",
+      "starter": "starter/cleaning.py",
+      "solution": "solution/cleaning.py"
+    }
+  ],
+  "sequential": true,
+  "stages": [
+    {
+      "id": "parse",
+      "title": "Parse",
+      "briefing": "Turn one cleaned line into an entry — or None.",
+      "weight": 25
+    },
+    {
+      "id": "load",
+      "title": "Load",
+      "briefing": "Clean, skip noise, reject broken lines, drop exact repeats.",
+      "weight": 25
+    },
+    {
+      "id": "analyze",
+      "title": "Analyze",
+      "briefing": "Events and worst level per relay, the first critical event.",
+      "weight": 25
+    },
+    {
+      "id": "report",
+      "title": "Report",
+      "briefing": "The protocol the morning shift reads.",
+      "weight": 25
+    }
+  ],
+  "quality": [
+    {
+      "rule": "no-bare-except"
+    }
+  ],
+  "tests": [
+    {
+      "id": "parse",
+      "name": "parses a log line",
+      "kind": "call",
+      "function": "parse_entry",
+      "args": [
+        "03:12 RELAY-7 E3 voltage drop"
+      ],
+      "expected": {
+        "minute": 192,
+        "relay": "RELAY-7",
+        "level": 3,
+        "message": "voltage drop"
+      },
+      "stage": "parse"
+    },
+    {
+      "id": "parse-short",
+      "name": "a line without a message is broken",
+      "kind": "call",
+      "function": "parse_entry",
+      "args": [
+        "03:12 RELAY-7 E3"
+      ],
+      "expected": null,
+      "stage": "parse"
+    },
+    {
+      "id": "parse-hour",
+      "name": "hours run from 00 to 23",
+      "kind": "call",
+      "function": "parse_entry",
+      "args": [
+        "24:00 RELAY-1 E1 midnight"
+      ],
+      "expected": null,
+      "stage": "parse",
+      "hidden": true,
+      "hint": "Check the ranges, not just the digits: 24:00 is not a time of day."
+    },
+    {
+      "id": "parse-relay",
+      "name": "relay names are upper-case",
+      "kind": "call",
+      "function": "parse_entry",
+      "args": [
+        "03:12 relay-7 E2 lower case"
+      ],
+      "expected": null,
+      "stage": "parse",
+      "hidden": true,
+      "hint": "A relay is exactly `RELAY-` followed by digits."
+    },
+    {
+      "id": "parse-level",
+      "name": "levels go from E0 to E5",
+      "kind": "call",
+      "function": "parse_entry",
+      "args": [
+        "03:12 RELAY-7 E9 off the scale"
+      ],
+      "expected": null,
+      "stage": "parse",
+      "hidden": true,
+      "hint": "Use `LEVEL_MAX`."
+    },
+    {
+      "id": "load",
+      "name": "cleans, skips noise, rejects and de-duplicates",
+      "kind": "call",
+      "function": "load",
+      "args": [
+        "# night shift log\n03:12 RELAY-7 E3 voltage drop\n\n03:12\tRELAY-7  E3 voltage drop\n03:13 RELAY-2 E1 ping\u0000\nbroken line\n03:40 RELAY-2 E4 fuse blown\n03:20 RELAY-9 E5 transformer fire"
+      ],
+      "expected": {
+        "entries": [
+          {
+            "minute": 192,
+            "relay": "RELAY-7",
+            "level": 3,
+            "message": "voltage drop"
+          },
+          {
+            "minute": 193,
+            "relay": "RELAY-2",
+            "level": 1,
+            "message": "ping"
+          },
+          {
+            "minute": 220,
+            "relay": "RELAY-2",
+            "level": 4,
+            "message": "fuse blown"
+          },
+          {
+            "minute": 200,
+            "relay": "RELAY-9",
+            "level": 5,
+            "message": "transformer fire"
+          }
+        ],
+        "rejected": [
+          6
+        ],
+        "duplicates": 1
+      },
+      "stage": "load"
+    },
+    {
+      "id": "load-empty",
+      "name": "an empty log",
+      "kind": "call",
+      "function": "load",
+      "args": [
+        ""
+      ],
+      "expected": {
+        "entries": [],
+        "rejected": [],
+        "duplicates": 0
+      },
+      "stage": "load",
+      "hidden": true,
+      "hint": "An empty log has no lines with events — and nothing to reject."
+    },
+    {
+      "id": "load-levels",
+      "name": "only exact repeats are duplicates",
+      "kind": "call",
+      "function": "load",
+      "args": [
+        "03:12 RELAY-7 E3 x\n03:12 RELAY-7 E4 x"
+      ],
+      "expected": {
+        "entries": [
+          {
+            "minute": 192,
+            "relay": "RELAY-7",
+            "level": 3,
+            "message": "x"
+          },
+          {
+            "minute": 192,
+            "relay": "RELAY-7",
+            "level": 4,
+            "message": "x"
+          }
+        ],
+        "rejected": [],
+        "duplicates": 0
+      },
+      "stage": "load",
+      "hidden": true,
+      "hint": "Same time, relay and message but a different level is a different event."
+    },
+    {
+      "id": "load-crlf",
+      "name": "Windows line endings",
+      "kind": "call",
+      "function": "load",
+      "args": [
+        "03:12 RELAY-1 E1 a\r\n03:13 RELAY-1 E1 b\r\n"
+      ],
+      "expected": {
+        "entries": [
+          {
+            "minute": 192,
+            "relay": "RELAY-1",
+            "level": 1,
+            "message": "a"
+          },
+          {
+            "minute": 193,
+            "relay": "RELAY-1",
+            "level": 1,
+            "message": "b"
+          }
+        ],
+        "rejected": [],
+        "duplicates": 0
+      },
+      "stage": "load",
+      "hidden": true,
+      "hint": "Clean every line before you judge it — `\\r` is a control character."
+    },
+    {
+      "id": "analyze",
+      "name": "per relay events and worst level, the first critical event by time",
+      "kind": "call",
+      "function": "analyze",
+      "args": [
+        [
+          {
+            "minute": 192,
+            "relay": "RELAY-7",
+            "level": 3,
+            "message": "voltage drop"
+          },
+          {
+            "minute": 193,
+            "relay": "RELAY-2",
+            "level": 1,
+            "message": "ping"
+          },
+          {
+            "minute": 220,
+            "relay": "RELAY-2",
+            "level": 4,
+            "message": "fuse blown"
+          },
+          {
+            "minute": 200,
+            "relay": "RELAY-9",
+            "level": 5,
+            "message": "transformer fire"
+          }
+        ]
+      ],
+      "expected": {
+        "relays": {
+          "RELAY-7": {
+            "events": 1,
+            "worst": 3
+          },
+          "RELAY-2": {
+            "events": 2,
+            "worst": 4
+          },
+          "RELAY-9": {
+            "events": 1,
+            "worst": 5
+          }
+        },
+        "first_critical": {
+          "minute": 200,
+          "relay": "RELAY-9",
+          "level": 5,
+          "message": "transformer fire"
+        }
+      },
+      "stage": "analyze"
+    },
+    {
+      "id": "analyze-empty",
+      "name": "nothing to analyse",
+      "kind": "call",
+      "function": "analyze",
+      "args": [
+        []
+      ],
+      "expected": {
+        "relays": {},
+        "first_critical": null
+      },
+      "stage": "analyze",
+      "hidden": true,
+      "hint": "No entries: no relays and no critical event (None)."
+    },
+    {
+      "id": "report",
+      "name": "writes the protocol",
+      "kind": "call",
+      "function": "report",
+      "args": [
+        "# night shift log\n03:12 RELAY-7 E3 voltage drop\n\n03:12\tRELAY-7  E3 voltage drop\n03:13 RELAY-2 E1 ping\u0000\nbroken line\n03:40 RELAY-2 E4 fuse blown\n03:20 RELAY-9 E5 transformer fire"
+      ],
+      "expected": "BLACKOUT PROTOCOL // 4 events · 1 rejected · 1 duplicates\nRELAY-9    1 events  worst E5\nRELAY-2    2 events  worst E4\nRELAY-7    1 events  worst E3\nFIRST CRITICAL 03:20 RELAY-9: transformer fire",
+      "stage": "report"
+    },
+    {
+      "id": "report-quiet",
+      "name": "a quiet night",
+      "kind": "call",
+      "function": "report",
+      "args": [
+        "# nothing\n\n"
+      ],
+      "expected": "BLACKOUT PROTOCOL // 0 events · 0 rejected · 0 duplicates\nFIRST CRITICAL none",
+      "stage": "report",
+      "hidden": true,
+      "hint": "Without critical events the last line is `FIRST CRITICAL none`."
+    },
+    {
+      "id": "report-ties",
+      "name": "equal worst levels are ordered by relay name",
+      "kind": "call",
+      "function": "report",
+      "args": [
+        "01:00 RELAY-3 E2 a\n01:01 RELAY-1 E2 b"
+      ],
+      "expected": "BLACKOUT PROTOCOL // 2 events · 0 rejected · 0 duplicates\nRELAY-1    1 events  worst E2\nRELAY-3    1 events  worst E2\nFIRST CRITICAL none",
+      "stage": "report",
+      "hidden": true,
+      "hint": "Sort by worst level (highest first), then by relay name."
+    }
+  ],
+  "followUp": []
+}

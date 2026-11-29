@@ -18,7 +18,67 @@ export class LessonParseError extends Error {
   }
 }
 
-const CALLOUTS = new Set(['tip', 'warning', 'nexus', 'info']);
+const CALLOUTS = new Set(['tip', 'warning', 'nexus', 'info', 'mistake', 'try']);
+type CalloutVariant = 'tip' | 'warning' | 'nexus' | 'info' | 'mistake' | 'try';
+
+/** `- \`fragment\` — explanation` (double backticks allow fragments that contain a backtick). */
+const PART = /^-\s+(`+)\s?(.+?)\s?\1(?:\s*(?:—|–|:|-)\s*|\s+)(.+)$/;
+
+/** Splits `code` into plain text and the fragments of `parts` (every occurrence; earlier parts win overlaps). */
+export function breakdownSegments(code: string, fragments: string[]): { text: string; part?: number }[] {
+  const claimed: { start: number; end: number; part: number }[] = [];
+  fragments.forEach((fragment, part) => {
+    let from = 0;
+    for (;;) {
+      const start = code.indexOf(fragment, from);
+      if (start < 0) break;
+      const end = start + fragment.length;
+      if (!claimed.some((c) => start < c.end && end > c.start)) claimed.push({ start, end, part });
+      from = start + Math.max(1, fragment.length);
+    }
+  });
+  claimed.sort((a, b) => a.start - b.start);
+  const segments: { text: string; part?: number }[] = [];
+  let pos = 0;
+  for (const c of claimed) {
+    if (c.start > pos) segments.push({ text: code.slice(pos, c.start) });
+    segments.push({ text: code.slice(c.start, c.end), part: c.part });
+    pos = c.end;
+  }
+  if (pos < code.length) segments.push({ text: code.slice(pos) });
+  return segments;
+}
+
+/** `:::breakdown` — one fenced code block, then one `- \`fragment\` explanation` line per part. */
+function parseBreakdown(body: string[], startLine: number, id: string): LessonBlock {
+  let i = 0;
+  while (i < body.length && (body[i] ?? '').trim() === '') i++;
+  const fence = /^```\s*([\w+-]*)\s*$/.exec(body[i] ?? '');
+  if (!fence) throw new LessonParseError(':::breakdown starts with a fenced code block', startLine + i + 1);
+  const codeLines: string[] = [];
+  i++;
+  while (i < body.length && !/^```\s*$/.test(body[i] ?? '')) codeLines.push(body[i++] ?? '');
+  if (i >= body.length) throw new LessonParseError('code fence in :::breakdown is not closed', startLine);
+  i++;
+  const code = codeLines.join('\n');
+  const parts: { fragment: string; text: string }[] = [];
+  for (; i < body.length; i++) {
+    const line = (body[i] ?? '').trimEnd();
+    if (line.trim() === '') continue;
+    const m = PART.exec(line.trim());
+    if (m) {
+      const fragment = m[2] ?? '';
+      if (!code.includes(fragment)) throw new LessonParseError(`breakdown part \`${fragment}\` does not occur in the code`, startLine + i + 1);
+      parts.push({ fragment, text: (m[3] ?? '').trim() });
+    } else if (parts.length && /^\s+\S/.test(line)) {
+      parts[parts.length - 1]!.text += ` ${line.trim()}`;
+    } else {
+      throw new LessonParseError(`unexpected line in :::breakdown: "${line}" (use "- \`fragment\` explanation")`, startLine + i + 1);
+    }
+  }
+  if (parts.length === 0) throw new LessonParseError(':::breakdown needs at least one "- `fragment` explanation" line', startLine);
+  return { type: 'breakdown', id, language: fence[1] || 'text', code, parts, segments: breakdownSegments(code, parts.map((p) => p.fragment)) };
+}
 
 function parseScalar(raw: string): unknown {
   const value = raw.trim();
@@ -152,9 +212,11 @@ export function parseLesson(source: string): ParsedLesson {
         blocks.push({
           type: 'callout',
           id: nextId(),
-          variant: name as 'tip' | 'warning' | 'nexus' | 'info',
+          variant: name as CalloutVariant,
           text: body.join('\n').trim(),
         });
+      } else if (name === 'breakdown') {
+        blocks.push(parseBreakdown(body, start, nextId()));
       } else {
         throw new LessonParseError(`unknown directive :::${name}`, start);
       }

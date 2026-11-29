@@ -421,6 +421,23 @@
 .ca-module {
   margin-bottom: var(--ca-s-5);
 }
+/* operation chains (0.9.0): a story log under the title, the card edged in the NEXUS accent */
+.ca-module--operation {
+  border-left: 2px solid var(--ca-accent-2);
+}
+.ca-operation {
+  display: grid;
+  gap: var(--ca-s-1);
+  margin-top: var(--ca-s-3);
+  padding: var(--ca-s-2) var(--ca-s-3);
+  border-left: 1px dashed var(--ca-accent-2);
+  font-size: var(--ca-fs-sm);
+}
+.ca-operation__log {
+  margin: 0;
+  font-family: var(--ca-font-mono);
+  color: var(--ca-text-muted);
+}
 .ca-module__head {
   display: flex;
   align-items: center;

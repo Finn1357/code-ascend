@@ -183,6 +183,19 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     check: cleanSweep,
   },
   {
+    id: 'lights-on',
+    title: 'Lights On',
+    description: 'Complete every mission of an operation chain.',
+    icon: 'bolt',
+    available: (registry) => registry.allModules().some((m) => !!m.operation),
+    check: ({ registry, data }) =>
+      registry.allModules().some((mod) => {
+        if (!mod.operation) return false;
+        const missions = mod.items.filter((id) => !!registry.challenge(id));
+        return missions.length > 0 && missions.every((id) => !!data.challenges[id]?.solvedAt);
+      }),
+  },
+  {
     id: 'overachiever',
     title: 'Overachiever',
     description: 'Complete 5 bonus objectives.',

@@ -1,0 +1,156 @@
+{
+  "id": "lost-transmission",
+  "type": "write-code",
+  "title": "Lost Transmission",
+  "difficulty": 2,
+  "minutes": 12,
+  "skills": [
+    "py.op.blackout",
+    "py.strings",
+    "py.dicts"
+  ],
+  "objective": "Turn raw status messages into structured data with split, strip and partition — and survive the garbage in between.",
+  "briefing": "Relay messages arrive one per line: `03:12|RELAY-7|status=DOWN;load=97`.\n\n**`parse_message(line)`** returns `{\"time\": ..., \"relay\": ..., \"fields\": {...}}`:\n\n- the three parts are separated by `|` — anything else (fewer or more parts, an empty time or relay) is not a message: return `None`\n- spaces around every part are noise; the relay name is upper-case in the result\n- the last part holds `key=value` entries separated by `;` — keys lower-case, keys and values stripped; entries without `=` are noise\n\n**`down_relays(lines)`** returns the relays that reported `status` `DOWN` (any spelling of upper/lower case), sorted, each once. Lines that are not messages are skipped.",
+  "story": "The grid control room is dark, but the relays keep talking. Somewhere in that noise is the list of everything that is down.",
+  "examples": [
+    {
+      "call": "parse_message(\"03:12|RELAY-7|status=DOWN;load=97\")",
+      "result": "{\"time\": \"03:12\", \"relay\": \"RELAY-7\", \"fields\": {\"status\": \"DOWN\", \"load\": \"97\"}}"
+    },
+    {
+      "call": "parse_message(\"03:12|RELAY-7\")",
+      "result": "None"
+    }
+  ],
+  "hints": [
+    "Split the line on `|` first and count the parts before you touch anything else.",
+    "`entry.partition(\"=\")` gives `(key, \"=\", value)` — or `(entry, \"\", \"\")` when there is no `=`. The middle part tells you whether it was a real entry.",
+    "For `down_relays`, collect names in a `set` (each once) and return `sorted(...)` of it. Compare `status` with `.upper() == \"DOWN\"`."
+  ],
+  "explanation": "Parsing untrusted text is a sequence of small, defensive steps: split into parts, check the shape, then clean each part. `str.partition` is ideal for `key=value` because it never raises — the separator part is empty when the `=` is missing, so noise is easy to skip. Returning `None` for \"not a message\" keeps the caller in control: `down_relays` simply skips those lines. A `set` removes duplicates and `sorted()` makes the result deterministic.",
+  "starter": "starter.py",
+  "solution": "solution.py",
+  "tests": [
+    {
+      "id": "parse",
+      "name": "parses a message",
+      "kind": "call",
+      "function": "parse_message",
+      "args": [
+        "03:12|RELAY-7|status=DOWN;load=97"
+      ],
+      "expected": {
+        "time": "03:12",
+        "relay": "RELAY-7",
+        "fields": {
+          "status": "DOWN",
+          "load": "97"
+        }
+      }
+    },
+    {
+      "id": "spaces",
+      "name": "strips the noise and normalises case",
+      "kind": "call",
+      "function": "parse_message",
+      "args": [
+        " 03:14 | relay-2 |  Status = up ; load=12 "
+      ],
+      "expected": {
+        "time": "03:14",
+        "relay": "RELAY-2",
+        "fields": {
+          "status": "up",
+          "load": "12"
+        }
+      }
+    },
+    {
+      "id": "too-short",
+      "name": "two parts are not a message",
+      "kind": "call",
+      "function": "parse_message",
+      "args": [
+        "03:12|RELAY-7"
+      ],
+      "expected": null
+    },
+    {
+      "id": "noise-entries",
+      "name": "entries without = are skipped, empty values kept",
+      "kind": "call",
+      "function": "parse_message",
+      "args": [
+        "03:20|RELAY-9|status=DOWN;;noise;load="
+      ],
+      "expected": {
+        "time": "03:20",
+        "relay": "RELAY-9",
+        "fields": {
+          "status": "DOWN",
+          "load": ""
+        }
+      },
+      "hidden": true,
+      "hint": "An entry without `=` is noise. `load=` has a key and an empty value — that is still an entry."
+    },
+    {
+      "id": "too-long",
+      "name": "four parts are not a message either",
+      "kind": "call",
+      "function": "parse_message",
+      "args": [
+        "03:12|RELAY-7|status=DOWN|extra"
+      ],
+      "expected": null,
+      "hidden": true,
+      "hint": "Exactly three parts."
+    },
+    {
+      "id": "empty-relay",
+      "name": "a message needs a relay",
+      "kind": "call",
+      "function": "parse_message",
+      "args": [
+        "03:12| |status=DOWN"
+      ],
+      "expected": null,
+      "hidden": true,
+      "hint": "After stripping, an empty time or relay means: not a message."
+    },
+    {
+      "id": "down",
+      "name": "lists the relays that are down",
+      "kind": "call",
+      "function": "down_relays",
+      "args": [
+        [
+          "03:12|RELAY-7|status=DOWN",
+          "03:13|RELAY-2|status=up",
+          "garbage",
+          "03:15|relay-7|status=down",
+          "03:16|RELAY-1|load=99;status=DOWN"
+        ]
+      ],
+      "expected": [
+        "RELAY-1",
+        "RELAY-7"
+      ]
+    },
+    {
+      "id": "down-empty",
+      "name": "no traffic, nothing down",
+      "kind": "call",
+      "function": "down_relays",
+      "args": [
+        []
+      ],
+      "expected": [],
+      "hidden": true,
+      "hint": "An empty list of lines gives an empty list."
+    }
+  ],
+  "followUp": [
+    "signal-decoder"
+  ]
+}

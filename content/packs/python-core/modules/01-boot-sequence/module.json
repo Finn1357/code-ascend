@@ -11,7 +11,11 @@
     "lesson:strings-and-fstrings",
     "challenge:string-slicer",
     "challenge:access-granted",
-    "challenge:signal-formatter"
+    "challenge:signal-formatter",
+    "lesson:format-spec"
   ],
-  "placement": ["challenge:type-mismatch", "challenge:signal-formatter"]
+  "placement": [
+    "challenge:type-mismatch",
+    "challenge:signal-formatter"
+  ]
 }

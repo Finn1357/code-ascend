@@ -33,28 +33,117 @@ function CodeBlockView({ lessonId, block }: { lessonId: string; block: Extract<L
   const target = `lesson:${lessonId}#${block.id}`;
   const output = useStore((s) => s.runOutputs[target]);
   const running = useStore((s) => s.running === target);
+  // Experiment mode: the learner edits the example and runs their version for real (same path as the sandbox).
+  const [draft, setDraft] = useState<string | null>(null);
+  const editing = draft !== null;
+  const changed = editing && draft !== block.code;
+  const run = () => send({ type: 'code.run', target: { kind: 'lesson', lessonId, blockId: block.id, ...(changed ? { code: draft } : {}) } });
+  const actions = block.runnable ? (
+    <>
+      {editing ? (
+        <Button size="sm" variant="ghost" icon="sync" disabled={!changed} onClick={() => setDraft(block.code)}>
+          {t('lesson.reset')}
+        </Button>
+      ) : (
+        <Button size="sm" variant="ghost" icon="code" onClick={() => setDraft(block.code)}>
+          {t('lesson.experiment')}
+        </Button>
+      )}
+      <Button size="sm" variant="primary" icon="play" loading={running} onClick={run}>
+        {t('lesson.run')}
+      </Button>
+    </>
+  ) : null;
+  const footer = output ? (
+    <>
+      {output.edited ? <div className="ca-run-output__label ca-accent-3">{t('lesson.editedRun')}</div> : null}
+      <RunOutput output={output} />
+    </>
+  ) : block.expectedOutput !== undefined ? (
+    <OutputBlock label={t('lesson.expected')} text={block.expectedOutput} />
+  ) : null;
+  if (editing) {
+    return (
+      <div className="ca-terminal ca-terminal--edit">
+        <div className="ca-terminal__bar">
+          <span className="ca-grow">
+            {block.language} · {t('lesson.experimenting')}
+          </span>
+          {actions}
+        </div>
+        <textarea
+          className="ca-code-editor"
+          aria-label={t('lesson.editorLabel')}
+          spellCheck={false}
+          autoCapitalize="off"
+          autoCorrect="off"
+          value={draft}
+          rows={Math.min(24, Math.max(3, draft.split('\n').length + 1))}
+          onChange={(e) => setDraft(e.target.value)}
+          onKeyDown={(e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+              e.preventDefault();
+              run();
+            }
+          }}
+        />
+        {footer}
+      </div>
+    );
+  }
+  return <CodeBlock code={block.code} language={block.language} lineNumbers actions={actions} footer={footer} />;
+}
+
+/** Syntax breakdown: every part of a line of code explained; pointing at a part highlights it in the code. */
+function BreakdownView({ block }: { block: Extract<LessonBlockView, { type: 'breakdown' }> }) {
+  const { t } = useT();
+  const [active, setActive] = useState<number | null>(null);
   return (
-    <CodeBlock
-      code={block.code}
-      language={block.language}
-      lineNumbers
-      actions={
-        block.runnable ? (
-          <Button size="sm" variant="primary" icon="play" loading={running} onClick={() => send({ type: 'code.run', target: { kind: 'lesson', lessonId, blockId: block.id } })}>
-            {t('lesson.run')}
-          </Button>
-        ) : null
-      }
-      footer={
-        output ? (
-          <RunOutput output={output} />
-        ) : block.expectedOutput !== undefined ? (
-          <OutputBlock label={t('lesson.expected')} text={block.expectedOutput} />
-        ) : null
-      }
-    />
+    <section className="ca-breakdown" aria-label={t('breakdown.title')}>
+      <div className="ca-breakdown__head">
+        <span className="ca-callout__label ca-accent-3">{t('breakdown.title')}</span>
+        <span className="ca-faint">{t('breakdown.hint')}</span>
+      </div>
+      <pre className="ca-breakdown__code" data-active={active !== null ? 'true' : undefined}>
+        <code>
+          {block.segments.map((s, i) =>
+            s.part === undefined ? (
+              <span key={i}>{s.text}</span>
+            ) : (
+              <mark key={i} className={`ca-breakdown__frag${active === s.part ? ' is-active' : ''}`} data-part={s.part + 1} onMouseEnter={() => setActive(s.part!)} onMouseLeave={() => setActive(null)}>
+                {s.text}
+              </mark>
+            ),
+          )}
+        </code>
+      </pre>
+      <ol className="ca-breakdown__parts">
+        {block.parts.map((p, i) => (
+          <li key={i} className={active === i ? 'is-active' : undefined}>
+            <button
+              type="button"
+              className="ca-breakdown__part"
+              aria-pressed={active === i}
+              onMouseEnter={() => setActive(i)}
+              onMouseLeave={() => setActive(null)}
+              onFocus={() => setActive(i)}
+              onBlur={() => setActive(null)}
+              onClick={() => setActive(active === i ? null : i)}
+            >
+              <span className="ca-breakdown__num" aria-hidden>
+                {i + 1}
+              </span>
+              <code>{p.fragment}</code>
+            </button>
+            <Markdown text={p.text} />
+          </li>
+        ))}
+      </ol>
+    </section>
   );
 }
+
+const CALLOUT_TONE: Record<string, string> = { nexus: 'ca-accent-2', warning: 'ca-warning', tip: 'ca-accent', mistake: 'ca-danger', try: 'ca-accent' };
 
 export function OptionList({
   options,
@@ -184,12 +273,14 @@ export function LessonView({ lessonId }: { lessonId: string }) {
             case 'callout':
               return (
                 <div key={block.id} className={`ca-callout ca-callout--${block.variant}`}>
-                  <span className={`ca-callout__label ${block.variant === 'nexus' ? 'ca-accent-2' : block.variant === 'warning' ? 'ca-warning' : block.variant === 'tip' ? 'ca-accent' : 'ca-accent-3'}`}>
-                    {t(`callout.${block.variant}`)}
+                  <span className={`ca-callout__label ${CALLOUT_TONE[block.variant] ?? 'ca-accent-3'}`}>
+                    {block.variant === 'mistake' ? <Icon name="alert" size={12} /> : block.variant === 'try' ? <Icon name="code" size={12} /> : null} {t(`callout.${block.variant}`)}
                   </span>
                   <Markdown text={block.text} />
                 </div>
               );
+            case 'breakdown':
+              return <BreakdownView key={block.id} block={block} />;
             case 'check':
               return <CheckView key={block.id} lessonId={lesson.id} block={block} {...(lesson.progress.checks[block.id]?.correct ? { solved: lesson.progress.checks[block.id]! } : {})} />;
           }

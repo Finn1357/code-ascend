@@ -635,13 +635,16 @@ export class AppController implements vscode.Disposable {
     let stdin: string | undefined;
     let targetKey: string;
     let language: LanguageId;
+    let edited = false;
     if (target.kind === 'lesson') {
       const lesson = this.registry.lesson(target.lessonId);
       const block = lesson?.blocks.find((b) => b.id === target.blockId);
       if (!lesson || !block || block.type !== 'code' || !block.runnable) throw new GameError('Unknown code block.');
       language = languageForFence(block.language) ?? lesson.language;
-      file = await this.workspace.writeScratch(`${lesson.localId}-${block.id}`, block.code, language);
-      expectedOutput = block.expectedOutput;
+      // Experiments: the learner's edited version runs exactly like sandbox code (trust gate, harness, process limits).
+      edited = target.code !== undefined && target.code !== block.code;
+      file = await this.workspace.writeScratch(`${lesson.localId}-${block.id}`, edited ? target.code! : block.code, language);
+      if (!edited) expectedOutput = block.expectedOutput;
       targetKey = `lesson:${target.lessonId}#${target.blockId}`;
     } else if (target.kind === 'challenge') {
       const challenge = this.requireCode(target.challengeId);
@@ -660,6 +663,7 @@ export class AppController implements vscode.Disposable {
     const outcome = await this.withRuntime(language, 'Running program', targetKey, ({ runtime, executor }, signal) => executor.runProgram(runtime, file, stdin, signal));
     if (!outcome) return;
     const output = this.toRunOutput(targetKey, outcome, expectedOutput);
+    if (edited) output.edited = true;
     this.broadcast({ type: 'run.output', output });
     if (outcome.cancelled) return;
     const executed = !output.syntax && !output.unavailable && !outcome.failure;
