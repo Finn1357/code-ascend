@@ -237,7 +237,7 @@ export abstract class HarnessExecutor implements CodeExecutor {
   }
 
   private async collect(exec: ExecResult, outPath: string): Promise<ExecutionOutcome> {
-    let result: HarnessResult | null = null;
+    let result: HarnessResult | null;
     try {
       result = JSON.parse(await fsp.readFile(outPath, 'utf8')) as HarnessResult;
     } catch {

@@ -7,8 +7,6 @@ import { LANGUAGE_INFO, LANGUAGES } from '../core/content/languages';
 import { AppController } from './appController';
 import { PANEL_VIEW_TYPE, SIDEBAR_VIEW_ID } from './webviewHost';
 
-let controller: AppController | undefined;
-
 export interface CodeAscendApi {
   /** Exposed for integration tests. */
   controller: AppController;
@@ -16,7 +14,6 @@ export interface CodeAscendApi {
 
 export async function activate(context: vscode.ExtensionContext): Promise<CodeAscendApi> {
   const app = new AppController(context);
-  controller = app;
   await app.init();
 
   const command = (id: string, fn: (...args: unknown[]) => unknown) =>
@@ -71,5 +68,5 @@ export async function activate(context: vscode.ExtensionContext): Promise<CodeAs
 }
 
 export function deactivate(): void {
-  controller = undefined;
+  // Everything is disposed through context.subscriptions.
 }

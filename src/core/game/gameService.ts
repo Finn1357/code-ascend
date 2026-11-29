@@ -4,7 +4,7 @@
  */
 import { evaluateAchievements, type AchievementDef } from '../achievements/definitions';
 import type { Evaluation } from '../challenges/evaluator';
-import { gradeReview, reviewFeedback, type ReviewMark } from '../challenges/review';
+import { gradeReview, reviewFeedback, sameAnswer, type ReviewMark } from '../challenges/review';
 import { snippetLines } from '../content/packLoader';
 import type { ContentRegistry } from '../content/registry';
 import { isCodeChallenge, type Challenge, type CheckBlock } from '../content/schema';
@@ -12,6 +12,7 @@ import { COMPETENCE, competenceSummary, emptyCompetence, recordEvidence } from '
 import { COMEBACK_DAYS, dailyChallenge, recommend } from '../learning/recommendations';
 import { applyReviewOutcome } from '../learning/spacedRepetition';
 import { applyWeekly } from '../learning/weekly';
+import { maxHintsFor, revealAllowed } from '../challenges/tiers';
 import { trialBlocker, trialElapsedMs } from '../modes/modes';
 import { XP, baseXpFor, grant, levelInfo, nightmareXpFor, rankFor, soloBonusFor, totalXp } from '../progression/progression';
 import { computeNodeStates } from '../skilltree/engine';
@@ -38,12 +39,6 @@ export function achievementView(def: AchievementDef, unlockedAt?: string): Achie
     hidden: !!def.hidden,
     ...(unlockedAt ? { unlockedAt } : {}),
   };
-}
-
-function sameAnswer(a: number[], b: number[]): boolean {
-  const sa = [...new Set(a)].sort();
-  const sb = [...new Set(b)].sort();
-  return sa.length === sb.length && sa.every((v, i) => v === sb[i]);
 }
 
 /** Grades one Memory Sync answer: option indices for choice items, the typed output for predict items. */
@@ -356,17 +351,18 @@ export class GameService {
     this.assertNoTrial(challengeId, 'Hints');
     return this.transact((draft) => {
       const p = this.progress(draft, challengeId);
-      if (p.hintsUsed < challenge.hints.length) {
+      if (p.hintsUsed < maxHintsFor(challenge)) {
         p.hintsUsed += 1;
         draft.stats.hintsUsed += 1;
       }
-      return { revealed: challenge.hints.slice(0, p.hintsUsed) };
+      return { revealed: challenge.hints.slice(0, Math.min(p.hintsUsed, maxHintsFor(challenge))) };
     });
   }
 
   revealSolution(challengeId: string): Transaction<void> {
     const challenge = this.requireChallenge(challengeId);
     this.assertNoTrial(challengeId, 'Solutions');
+    if (!revealAllowed(challenge)) throw new GameError('This project tier has no solution reveal — building it yourself is the point. Use the milestone briefings and the failing tests.');
     return this.transact((draft) => {
       const p = this.progress(draft, challengeId);
       const tried = isCodeChallenge(challenge) ? p.runs > 0 : p.answerAttempts > 0;

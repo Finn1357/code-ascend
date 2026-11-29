@@ -164,6 +164,7 @@ export const QualityRuleSchema = z.discriminatedUnion('rule', [
   z.object({ rule: z.literal('forbid-call'), name: z.string().min(1), message: z.string().optional() }),
   z.object({ rule: z.literal('require-call'), name: z.string().min(1), message: z.string().optional() }),
   z.object({ rule: z.literal('require-function'), name: z.string().min(1), message: z.string().optional() }),
+  z.object({ rule: z.literal('require-export'), name: z.string().min(1), message: z.string().optional() }),
   z.object({
     rule: z.literal('max-function-lines'),
     max: z.number().int().positive(),
@@ -194,6 +195,7 @@ export const QUALITY_RULES_BY_LANGUAGE: Record<LanguageId, readonly QualityRuleI
     'no-var',
     'strict-equality',
     'no-empty-catch',
+    'require-export',
   ],
   typescript: [
     'forbid-node',
@@ -207,6 +209,7 @@ export const QUALITY_RULES_BY_LANGUAGE: Record<LanguageId, readonly QualityRuleI
     'strict-equality',
     'no-empty-catch',
     'no-any',
+    'require-export',
   ],
 };
 
@@ -294,6 +297,8 @@ export const CodeChallengeFileSchema = z.object({
     .array(z.object({ name: z.string().regex(/^[A-Za-z0-9_][A-Za-z0-9_.-]*$/), starter: z.string().min(1), solution: z.string().min(1) }))
     .default([]),
   mutation: MutationSchema.optional(),
+  /** projects only: how much help the project gives (see src/core/challenges/tiers.ts) */
+  tier: z.enum(['guided', 'semi-guided', 'independent', 'capstone']).optional(),
   quality: z.array(QualityRuleSchema).default([]),
   bonus: z.array(BonusObjectiveSchema).default([]),
   bugCount: z.number().int().nonnegative().default(0),

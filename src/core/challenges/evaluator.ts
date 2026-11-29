@@ -368,6 +368,8 @@ export function describeRule(rule: QualityRule): string {
       return `Call \`${rule.name}()\``;
     case 'require-function':
       return `Define a function \`${rule.name}\``;
+    case 'require-export':
+      return `Export \`${rule.name}\` from the main file`;
     case 'max-function-lines':
       return `Functions${rule.function ? ` (${rule.function})` : ''} stay within ${rule.max} lines`;
     case 'max-nesting':

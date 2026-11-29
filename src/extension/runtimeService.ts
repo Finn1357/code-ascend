@@ -161,6 +161,11 @@ export class RuntimeService {
     return { runtime: s.runtime, executor };
   }
 
+  /** The TypeScript tools (compiler, erasure), loaded on first use. */
+  typescriptTools(): TsTools {
+    return this.loadTsTools();
+  }
+
   invalidate(language?: LanguageId): void {
     for (const l of language ? [language] : LANGUAGES) {
       const s = this.state(l);

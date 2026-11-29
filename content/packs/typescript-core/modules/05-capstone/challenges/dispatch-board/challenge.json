@@ -1,0 +1,735 @@
+{
+  "id": "dispatch-board",
+  "type": "project",
+  "tier": "capstone",
+  "title": "Dispatch Board",
+  "difficulty": 5,
+  "minutes": 90,
+  "skills": [
+    "ts.project.dispatch-board",
+    "ts.generics",
+    "ts.narrowing",
+    "ts.unions",
+    "ts.objects"
+  ],
+  "objective": "Build a typed multi-file program — validation from `unknown`, a generic helper and a scheduler — as ES modules that the compiler checks across files.",
+  "briefing": "The repair crews get their jobs from a **dispatch board**. Jobs arrive as JSON from three different terminals, so nothing about them can be trusted.\n\nBuild the board in three modules. The model and the public API are fixed; the implementation is yours. Work through the milestones in order — each unlocks the next.\n\n- `types.ts` — the model: `Priority`, `JobKind`, `Job` and `Result<T>` (done — read it first)\n- `validate.ts` — `parseJob(input: unknown): Result<Job>` and `parseJobs(inputs)`\n- `board.ts` — the generic `groupBy`, `schedule(jobs, capacityMinutes)` and `dispatch(inputs, capacityMinutes)`\n\nThe type checker sees **all three files together**: if `validate.ts` returns the wrong shape, `board.ts` turns red. Imports use the `.ts` extension, exactly as Node runs TypeScript natively.\n\n**Validation rules:** `id` is a non-blank string (trimmed), `kind` and `priority` are one of the listed values, `minutes` is a whole number above 0. Check the fields in that order; the error is the name of the first wrong field, or `not an object`.\n\n**Scheduling rules:** critical before normal before low; within a priority shorter jobs first, then by id. Walk the ordered jobs once: a job that fits into the remaining minutes is planned, one that does not is deferred — and the walk continues.\n\nThis is a **capstone**: most checks are hidden, there is one nudge and no solution to reveal. When it passes, export it — it becomes a standalone project with its own tests.",
+  "story": "Three terminals, three formats, one board — and last week a job with \"minutes\": \"45\" ran a crew into a double shift. The board needs to learn to say no.",
+  "hints": [
+    "Let the types lead: every return in `parseJob` is a `Result<Job>` — check one field after another and return `{ ok: false, error: '<field>' }` at the first bad one. In `schedule`, sort a copy with one comparator that chains the three keys with `||`."
+  ],
+  "explanation": "The board is a typed boundary. Everything from outside starts as `unknown`; `parseJob` narrows field by field and only then builds a `Job`. Returning a `Result<T>` instead of throwing makes the failure part of the type: the caller *must* check `result.ok` before it can read `value` — TypeScript narrows the discriminated union for you. `groupBy<T, K extends string>` is generic over the item type and the key type, so the same function groups jobs by kind or strings by length and keeps the precise types. `schedule` sorts a copy with a multi-key comparator (`rank || minutes || id.localeCompare`) so the plan is deterministic, and its single pass keeps filling the shift after the first job that does not fit. Because the files are checked together, a change to the model in `types.ts` shows up wherever it matters.",
+  "starter": "starter/board.ts",
+  "solution": "solution/board.ts",
+  "files": [
+    {
+      "name": "types.ts",
+      "starter": "starter/types.ts",
+      "solution": "solution/types.ts"
+    },
+    {
+      "name": "validate.ts",
+      "starter": "starter/validate.ts",
+      "solution": "solution/validate.ts"
+    }
+  ],
+  "sequential": true,
+  "stages": [
+    {
+      "id": "validate",
+      "title": "Validate",
+      "briefing": "Turn untrusted input into a `Result<Job>`; collect the valid jobs and count the rest.",
+      "weight": 35
+    },
+    {
+      "id": "group",
+      "title": "Group",
+      "briefing": "Write the generic `groupBy` — it must work for any item type.",
+      "weight": 15
+    },
+    {
+      "id": "schedule",
+      "title": "Schedule",
+      "briefing": "Fill the shift by priority, length and id — without touching the input.",
+      "weight": 30
+    },
+    {
+      "id": "dispatch",
+      "title": "Dispatch",
+      "briefing": "Wire validation and scheduling together into the shift plan.",
+      "weight": 20
+    }
+  ],
+  "quality": [
+    {
+      "rule": "no-any"
+    },
+    {
+      "rule": "strict-equality"
+    },
+    {
+      "rule": "require-export",
+      "name": "dispatch"
+    },
+    {
+      "rule": "require-export",
+      "name": "schedule"
+    },
+    {
+      "rule": "require-export",
+      "name": "groupBy"
+    },
+    {
+      "rule": "require-export",
+      "name": "parseJob"
+    },
+    {
+      "rule": "require-export",
+      "name": "parseJobs"
+    }
+  ],
+  "tests": [
+    {
+      "id": "parse-valid",
+      "name": "accepts a valid job",
+      "stage": "validate",
+      "kind": "call",
+      "function": "parseJob",
+      "args": [
+        {
+          "id": "R1",
+          "kind": "repair",
+          "priority": "critical",
+          "minutes": 40
+        }
+      ],
+      "expected": {
+        "ok": true,
+        "value": {
+          "id": "R1",
+          "kind": "repair",
+          "priority": "critical",
+          "minutes": 40
+        }
+      }
+    },
+    {
+      "id": "parse-kind",
+      "name": "rejects an unknown kind and names the field",
+      "stage": "validate",
+      "kind": "call",
+      "function": "parseJob",
+      "args": [
+        {
+          "id": "X1",
+          "kind": "party",
+          "priority": "low",
+          "minutes": 5
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "error": "kind"
+      }
+    },
+    {
+      "id": "parse-not-object",
+      "name": "values that are not jobs at all",
+      "stage": "validate",
+      "kind": "expr",
+      "expr": "[parseJob(null), parseJob(['R1']), parseJob('R1')].map((r) => r.ok ? 'ok' : r.error)",
+      "expected": [
+        "not an object",
+        "not an object",
+        "not an object"
+      ],
+      "hidden": true,
+      "hint": "null, arrays and strings are not objects you can read fields from."
+    },
+    {
+      "id": "parse-fields",
+      "name": "the first wrong field is reported",
+      "stage": "validate",
+      "kind": "expr",
+      "expr": "[parseJob({ id: ' ', kind: 'scan', priority: 'low', minutes: 5 }), parseJob({ id: 'A', kind: 'scan', priority: 'urgent', minutes: 5 }), parseJob({ id: 'A', kind: 'scan', priority: 'low', minutes: 2.5 }), parseJob({ id: 'A', kind: 'scan', priority: 'low', minutes: '5' })].map((r) => r.ok ? 'ok' : r.error)",
+      "expected": [
+        "id",
+        "priority",
+        "minutes",
+        "minutes"
+      ],
+      "hidden": true,
+      "hint": "Blank ids, unknown priorities and minutes that are not whole positive numbers are all invalid — check the fields in order."
+    },
+    {
+      "id": "parse-trim",
+      "name": "trims the id",
+      "stage": "validate",
+      "kind": "call",
+      "function": "parseJob",
+      "args": [
+        {
+          "id": "  S7 ",
+          "kind": "scan",
+          "priority": "low",
+          "minutes": 5
+        }
+      ],
+      "expected": {
+        "ok": true,
+        "value": {
+          "id": "S7",
+          "kind": "scan",
+          "priority": "low",
+          "minutes": 5
+        }
+      },
+      "hidden": true,
+      "hint": "Return a new object with the trimmed id."
+    },
+    {
+      "id": "parse-jobs",
+      "name": "keeps valid jobs in order and counts the rejected ones",
+      "stage": "validate",
+      "kind": "call",
+      "function": "parseJobs",
+      "args": [
+        [
+          {
+            "id": "R1",
+            "kind": "repair",
+            "priority": "critical",
+            "minutes": 40
+          },
+          {
+            "id": "D1",
+            "kind": "delivery",
+            "priority": "normal",
+            "minutes": 30
+          },
+          {
+            "id": "S1",
+            "kind": "scan",
+            "priority": "low",
+            "minutes": 10
+          },
+          {
+            "id": "R2",
+            "kind": "repair",
+            "priority": "normal",
+            "minutes": 20
+          },
+          {
+            "id": "D2",
+            "kind": "delivery",
+            "priority": "critical",
+            "minutes": 25
+          },
+          {
+            "id": "X1",
+            "kind": "party",
+            "priority": "low",
+            "minutes": 5
+          },
+          "R9",
+          {
+            "id": "D3",
+            "kind": "delivery",
+            "priority": "normal",
+            "minutes": 0
+          }
+        ]
+      ],
+      "expected": {
+        "jobs": [
+          {
+            "id": "R1",
+            "kind": "repair",
+            "priority": "critical",
+            "minutes": 40
+          },
+          {
+            "id": "D1",
+            "kind": "delivery",
+            "priority": "normal",
+            "minutes": 30
+          },
+          {
+            "id": "S1",
+            "kind": "scan",
+            "priority": "low",
+            "minutes": 10
+          },
+          {
+            "id": "R2",
+            "kind": "repair",
+            "priority": "normal",
+            "minutes": 20
+          },
+          {
+            "id": "D2",
+            "kind": "delivery",
+            "priority": "critical",
+            "minutes": 25
+          }
+        ],
+        "rejected": 3
+      }
+    },
+    {
+      "id": "group-kind",
+      "name": "groups jobs by kind",
+      "stage": "group",
+      "kind": "expr",
+      "expr": "groupBy([{\"id\": \"R1\", \"kind\": \"repair\", \"priority\": \"critical\", \"minutes\": 40}, {\"id\": \"D1\", \"kind\": \"delivery\", \"priority\": \"normal\", \"minutes\": 30}, {\"id\": \"S1\", \"kind\": \"scan\", \"priority\": \"low\", \"minutes\": 10}, {\"id\": \"R2\", \"kind\": \"repair\", \"priority\": \"normal\", \"minutes\": 20}, {\"id\": \"D2\", \"kind\": \"delivery\", \"priority\": \"critical\", \"minutes\": 25}], (j) => j.kind)",
+      "expected": {
+        "repair": [
+          {
+            "id": "R1",
+            "kind": "repair",
+            "priority": "critical",
+            "minutes": 40
+          },
+          {
+            "id": "R2",
+            "kind": "repair",
+            "priority": "normal",
+            "minutes": 20
+          }
+        ],
+        "delivery": [
+          {
+            "id": "D1",
+            "kind": "delivery",
+            "priority": "normal",
+            "minutes": 30
+          },
+          {
+            "id": "D2",
+            "kind": "delivery",
+            "priority": "critical",
+            "minutes": 25
+          }
+        ],
+        "scan": [
+          {
+            "id": "S1",
+            "kind": "scan",
+            "priority": "low",
+            "minutes": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "group-empty",
+      "name": "no items, no groups",
+      "stage": "group",
+      "kind": "expr",
+      "expr": "groupBy([], (j) => 'x')",
+      "expected": {},
+      "hidden": true,
+      "hint": "An empty list gives an empty object — no keys at all."
+    },
+    {
+      "id": "group-generic",
+      "name": "works for any item type",
+      "stage": "group",
+      "kind": "expr",
+      "expr": "groupBy(['ab', 'cd', 'a'], (s) => (s.length > 1 ? 'long' : 'short'))",
+      "expected": {
+        "long": [
+          "ab",
+          "cd"
+        ],
+        "short": [
+          "a"
+        ]
+      },
+      "hidden": true,
+      "hint": "groupBy is generic — it must not assume the items are jobs."
+    },
+    {
+      "id": "schedule",
+      "name": "plans by priority, then by length",
+      "stage": "schedule",
+      "kind": "call",
+      "function": "schedule",
+      "args": [
+        [
+          {
+            "id": "R1",
+            "kind": "repair",
+            "priority": "critical",
+            "minutes": 40
+          },
+          {
+            "id": "D1",
+            "kind": "delivery",
+            "priority": "normal",
+            "minutes": 30
+          },
+          {
+            "id": "S1",
+            "kind": "scan",
+            "priority": "low",
+            "minutes": 10
+          },
+          {
+            "id": "R2",
+            "kind": "repair",
+            "priority": "normal",
+            "minutes": 20
+          },
+          {
+            "id": "D2",
+            "kind": "delivery",
+            "priority": "critical",
+            "minutes": 25
+          }
+        ],
+        90
+      ],
+      "expected": {
+        "planned": [
+          {
+            "id": "D2",
+            "kind": "delivery",
+            "priority": "critical",
+            "minutes": 25
+          },
+          {
+            "id": "R1",
+            "kind": "repair",
+            "priority": "critical",
+            "minutes": 40
+          },
+          {
+            "id": "R2",
+            "kind": "repair",
+            "priority": "normal",
+            "minutes": 20
+          }
+        ],
+        "deferred": [
+          {
+            "id": "D1",
+            "kind": "delivery",
+            "priority": "normal",
+            "minutes": 30
+          },
+          {
+            "id": "S1",
+            "kind": "scan",
+            "priority": "low",
+            "minutes": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "schedule-skip",
+      "name": "a job that does not fit is deferred",
+      "stage": "schedule",
+      "kind": "call",
+      "function": "schedule",
+      "args": [
+        [
+          {
+            "id": "R1",
+            "kind": "repair",
+            "priority": "critical",
+            "minutes": 40
+          },
+          {
+            "id": "D1",
+            "kind": "delivery",
+            "priority": "normal",
+            "minutes": 30
+          },
+          {
+            "id": "S1",
+            "kind": "scan",
+            "priority": "low",
+            "minutes": 10
+          },
+          {
+            "id": "R2",
+            "kind": "repair",
+            "priority": "normal",
+            "minutes": 20
+          },
+          {
+            "id": "D2",
+            "kind": "delivery",
+            "priority": "critical",
+            "minutes": 25
+          }
+        ],
+        70
+      ],
+      "expected": {
+        "planned": [
+          {
+            "id": "D2",
+            "kind": "delivery",
+            "priority": "critical",
+            "minutes": 25
+          },
+          {
+            "id": "R1",
+            "kind": "repair",
+            "priority": "critical",
+            "minutes": 40
+          }
+        ],
+        "deferred": [
+          {
+            "id": "R2",
+            "kind": "repair",
+            "priority": "normal",
+            "minutes": 20
+          },
+          {
+            "id": "D1",
+            "kind": "delivery",
+            "priority": "normal",
+            "minutes": 30
+          },
+          {
+            "id": "S1",
+            "kind": "scan",
+            "priority": "low",
+            "minutes": 10
+          }
+        ]
+      },
+      "hidden": true,
+      "hint": "Critical jobs first: D2 (25) and R1 (40) use 65 of 70 minutes. Nothing else fits into 5."
+    },
+    {
+      "id": "schedule-fill",
+      "name": "later short jobs fill the remaining time",
+      "stage": "schedule",
+      "kind": "call",
+      "function": "schedule",
+      "args": [
+        [
+          {
+            "id": "R1",
+            "kind": "repair",
+            "priority": "critical",
+            "minutes": 40
+          },
+          {
+            "id": "D1",
+            "kind": "delivery",
+            "priority": "normal",
+            "minutes": 30
+          },
+          {
+            "id": "S1",
+            "kind": "scan",
+            "priority": "low",
+            "minutes": 10
+          },
+          {
+            "id": "R2",
+            "kind": "repair",
+            "priority": "normal",
+            "minutes": 20
+          },
+          {
+            "id": "D2",
+            "kind": "delivery",
+            "priority": "critical",
+            "minutes": 25
+          }
+        ],
+        75
+      ],
+      "expected": {
+        "planned": [
+          {
+            "id": "D2",
+            "kind": "delivery",
+            "priority": "critical",
+            "minutes": 25
+          },
+          {
+            "id": "R1",
+            "kind": "repair",
+            "priority": "critical",
+            "minutes": 40
+          },
+          {
+            "id": "S1",
+            "kind": "scan",
+            "priority": "low",
+            "minutes": 10
+          }
+        ],
+        "deferred": [
+          {
+            "id": "R2",
+            "kind": "repair",
+            "priority": "normal",
+            "minutes": 20
+          },
+          {
+            "id": "D1",
+            "kind": "delivery",
+            "priority": "normal",
+            "minutes": 30
+          }
+        ]
+      },
+      "hidden": true,
+      "hint": "Keep walking after a job is deferred: R2 (20 min) does not fit into the last 10 minutes, but S1 (10 min) does."
+    },
+    {
+      "id": "schedule-pure",
+      "name": "the input list is not reordered",
+      "stage": "schedule",
+      "kind": "expr",
+      "expr": "(() => { const jobs = [{\"id\": \"R1\", \"kind\": \"repair\", \"priority\": \"critical\", \"minutes\": 40}, {\"id\": \"D1\", \"kind\": \"delivery\", \"priority\": \"normal\", \"minutes\": 30}, {\"id\": \"S1\", \"kind\": \"scan\", \"priority\": \"low\", \"minutes\": 10}, {\"id\": \"R2\", \"kind\": \"repair\", \"priority\": \"normal\", \"minutes\": 20}, {\"id\": \"D2\", \"kind\": \"delivery\", \"priority\": \"critical\", \"minutes\": 25}]; schedule(jobs, 90); return jobs.map((j) => j.id); })()",
+      "expected": [
+        "R1",
+        "D1",
+        "S1",
+        "R2",
+        "D2"
+      ],
+      "hidden": true,
+      "hint": "Sort a copy — `[...jobs].sort(...)` — never the caller's array."
+    },
+    {
+      "id": "dispatch",
+      "name": "raw input to a shift plan",
+      "stage": "dispatch",
+      "kind": "call",
+      "function": "dispatch",
+      "args": [
+        [
+          {
+            "id": "R1",
+            "kind": "repair",
+            "priority": "critical",
+            "minutes": 40
+          },
+          {
+            "id": "D1",
+            "kind": "delivery",
+            "priority": "normal",
+            "minutes": 30
+          },
+          {
+            "id": "S1",
+            "kind": "scan",
+            "priority": "low",
+            "minutes": 10
+          },
+          {
+            "id": "R2",
+            "kind": "repair",
+            "priority": "normal",
+            "minutes": 20
+          },
+          {
+            "id": "D2",
+            "kind": "delivery",
+            "priority": "critical",
+            "minutes": 25
+          },
+          {
+            "id": "X1",
+            "kind": "party",
+            "priority": "low",
+            "minutes": 5
+          },
+          "R9",
+          {
+            "id": "D3",
+            "kind": "delivery",
+            "priority": "normal",
+            "minutes": 0
+          }
+        ],
+        90
+      ],
+      "expected": {
+        "planned": [
+          "D2",
+          "R1",
+          "R2"
+        ],
+        "deferred": [
+          "D1",
+          "S1"
+        ],
+        "rejected": 3
+      }
+    },
+    {
+      "id": "dispatch-empty",
+      "name": "an empty board",
+      "stage": "dispatch",
+      "kind": "call",
+      "function": "dispatch",
+      "args": [
+        [],
+        60
+      ],
+      "expected": {
+        "planned": [],
+        "deferred": [],
+        "rejected": 0
+      },
+      "hidden": true,
+      "hint": "No input: nothing planned, nothing deferred, nothing rejected."
+    },
+    {
+      "id": "dispatch-ties",
+      "name": "equal priority and length: ordered by id",
+      "stage": "dispatch",
+      "kind": "call",
+      "function": "dispatch",
+      "args": [
+        [
+          {
+            "id": "B2",
+            "kind": "scan",
+            "priority": "normal",
+            "minutes": 10
+          },
+          {
+            "id": "A9",
+            "kind": "scan",
+            "priority": "normal",
+            "minutes": 10
+          },
+          {
+            "id": "C1",
+            "kind": "scan",
+            "priority": "normal",
+            "minutes": 10
+          }
+        ],
+        25
+      ],
+      "expected": {
+        "planned": [
+          "A9",
+          "B2"
+        ],
+        "deferred": [
+          "C1"
+        ],
+        "rejected": 0
+      },
+      "hidden": true,
+      "hint": "Same priority and minutes → sort by id so the plan is deterministic."
+    }
+  ],
+  "followUp": []
+}

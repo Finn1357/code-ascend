@@ -261,6 +261,11 @@ function MissionHeader({ challenge }: { challenge: Challenge }) {
         <Difficulty level={challenge.difficulty} label={t('common.difficulty', { n: challenge.difficulty })} />
         <Tag>{t('common.minutes', { n: challenge.minutes })}</Tag>
         <Tag tone="accent">{t('ch.xp', { base: challenge.xp.base, solo: challenge.xp.solo })}</Tag>
+        {challenge.tier ? (
+          <Tag tone="accent-2" icon="blueprint">
+            {t(`tier.${challenge.tier}`)}
+          </Tag>
+        ) : null}
         {challenge.isDaily ? <Tag tone="accent-3">{t('ch.daily')}</Tag> : null}
         {challenge.progress.solved ? <Tag tone="accent" icon="check">{t('ch.solved')}</Tag> : null}
         {challenge.progress.solo ? <Tag tone="accent-2" icon="star">{t('ch.solvedSolo')}</Tag> : null}
@@ -314,6 +319,16 @@ function Briefing({ challenge, storyMode }: { challenge: Challenge; storyMode: b
         <div className="ca-story">
           <div className="ca-label ca-accent-2">{t('ch.story')}</div>
           <Markdown text={challenge.story} />
+        </div>
+      ) : null}
+      {challenge.tier ? (
+        <div className="ca-banner" style={{ marginBottom: 0 }}>
+          <span className="ca-label" style={{ margin: 0, whiteSpace: 'nowrap' }}>
+            {t('tier.label')}
+          </span>
+          <span>
+            <strong>{t(`tier.${challenge.tier}`)}</strong> — {t(`tier.${challenge.tier}.desc`)}
+          </span>
         </div>
       ) : null}
       <div className="ca-objective">

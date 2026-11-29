@@ -36,6 +36,8 @@
 - **Test-writing missions (since 0.4.0)** run the learner's *test* code with the same process limits. The versions of the code under test (reference and mutants) are built-in content written to the private per-run temp folder (Docker: the `/out` mount) — never into the learner's mission folder — and each one is loaded fresh. Review and detective missions execute nothing at runtime: their snippets are only shown; their proof tests and evidence are verified at build time by `test:content`.
 - **Multi-file missions (since 0.7.0):** a JavaScript mission's `require('./x')` is resolved by the harness itself — only files directly inside the mission folder, evaluated in the same sandbox context with the same limits; any other relative path is refused. Python sibling modules are imported from the mission folder (already on `sys.path`) and re-imported for every test.
 - **Mission folder (since 0.7.0):** `codeAscend.missions.folder` is machine-scoped and a restricted configuration. CODE//ASCEND writes and deletes only inside its own `code-ascend-missions` subfolder of the chosen folder ("Delete all data" never touches the chosen folder itself); relative paths are ignored.
+- **ES modules and TypeScript projects (since 0.8.0):** `import` / `export` are rewritten to the harness's own `require` by *parsing* (acorn) — nothing is evaluated in the host, and the rewritten copies are written to the private per-run temp folder, never over the learner's files. The resulting `require` calls go through the same mission-folder-only loader as above, so module syntax opens no new path to the host's modules or files. `import.meta` and dynamic `import()` are refused. TypeScript projects are type-checked as one in-memory program over a virtual directory: the compiler host serves only the mission's own files and the bundled declaration files and reads nothing else from disk.
+- **Project export (since 0.8.0)** writes only into the folder the learner picks (a `code-ascend-<project>` subfolder) and asks before replacing files in an existing one. The generated tests run nothing during export; they are plain test files for the learner's own runner. The exported `package.json` has no dependencies; the TypeScript export lists `typescript` and `@types/node` as *optional* dev dependencies for `npm run typecheck` — nothing is installed unless the learner runs `npm install`.
 - The harness runs every test in a fresh `node:vm` context with a per-test timeout. `vm` provides state isolation and timeouts, **not** security; the process boundary above (or Docker) is the security boundary. Learner timers are tracked and cleared, and the harness exits explicitly so open handles cannot keep it alive.
 
 ### 2.2 Docker runner (optional, `codeAscend.execution.sandbox = "docker"`)
@@ -64,5 +66,12 @@
 - No telemetry, no network requests in Phase 1.
 - Commands: **Export Progress** (JSON), **Import Progress** (validated, confirmation), **Delete All Data** (modal confirmation; removes save file and challenge workspaces).
 
-## 6. Reporting
-Please report vulnerabilities privately to the maintainers (see repository contact) instead of opening a public issue.
+## 6. Supply chain and tooling
+- The VSIX bundles everything it needs (`vsce package --no-dependencies`); `npm audit --omit=dev` reports **0** vulnerabilities (checked 2026-11-29, 0.8.0).
+- `npm audit` lists 9 findings in **development-only** tooling (`@vscode/test-cli` → `mocha` → `serialize-javascript`, `glob`, `minimatch`, `diff`; `@vscode/vsce` → `minimatch`). None of these packages is part of the extension package; they run only on the developer's machine for tests and packaging. Tracked in [TECHNICAL_DEBT.md](TECHNICAL_DEBT.md).
+- npm blocks install scripts of dependencies that are not allow-listed (`esbuild`, `@vscode/vsce-sign`); build and packaging work without them.
+- ESLint enforces the webview rules (no `dangerouslySetInnerHTML`, no `innerHTML`/`outerHTML`) and the layering (no `vscode` import outside `src/extension`) in the editor; `test/unit/architecture.test.ts` enforces the same in CI.
+- The CI workflow (`.github/workflows/ci.yml`) has read-only repository permissions and runs only when started manually.
+
+## 7. Reporting
+Please report vulnerabilities privately to the maintainers instead of opening a public issue — see [SUPPORT.md](SUPPORT.md). While the repository is private, contact the owner directly.

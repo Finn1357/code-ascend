@@ -71,6 +71,7 @@ describe('i18n', () => {
       ['cr.cat.', ['bug', 'security', 'performance', 'readability', 'error-handling']],
       ['modes.kind.', ['trial', 'collection', 'planned']],
       ['weekly.obj.', ['missions', 'lessons', 'solo', 'memory-sync', 'field-ops', 'trial']],
+      ['tier.', ['guided', 'semi-guided', 'independent', 'capstone']],
       ['competence.', ['0', '1', '2', '3', '4', '5']],
       ['rec.kind.', ['resume', 'next', 'boss', 'project', 'review', 'comeback', 'stretch', 'recap', 'placement', 'focus', 'complete']],
       ['test.', ['passed', 'failed', 'error', 'timeout', 'not-run', 'locked']],

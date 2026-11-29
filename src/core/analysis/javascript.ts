@@ -25,21 +25,27 @@ export type JsParseResult = { ok: true; ast: EsNode } | { ok: false; syntax: Har
 
 const MODULE_SYNTAX = /'import' and 'export' may appear only with 'sourceType: module'/;
 
+/**
+ * Parses a mission file. Plain scripts are the default; files with `import`/`export` are parsed as
+ * ES modules (since 0.8.0 they run through the line-preserving CommonJS conversion in modules.ts).
+ */
 export function parseJavaScript(source: string): JsParseResult {
-  try {
-    const ast = parse(source, { ecmaVersion: 'latest', sourceType: 'script', locations: true, allowHashBang: true }) as unknown as EsNode;
-    return { ok: true, ast };
-  } catch (err) {
-    const e = err as SyntaxError & { loc?: Position; raisedAt?: number };
-    const line = e.loc?.line ?? null;
-    const column = e.loc ? e.loc.column + 1 : null;
-    let message = String(e.message ?? err).replace(/\s*\(\d+:\d+\)$/, '');
-    if (MODULE_SYNTAX.test(message)) {
-      message = 'import/export are not used in mission files — they run as plain scripts. Remove the `export` keyword (the tests find your top-level functions by name).';
+  const attempt = (sourceType: 'script' | 'module'): JsParseResult => {
+    try {
+      const ast = parse(source, { ecmaVersion: 'latest', sourceType, locations: true, allowHashBang: true }) as unknown as EsNode;
+      return { ok: true, ast };
+    } catch (err) {
+      const e = err as SyntaxError & { loc?: Position; raisedAt?: number };
+      const line = e.loc?.line ?? null;
+      const column = e.loc ? e.loc.column + 1 : null;
+      const message = String(e.message ?? err).replace(/\s*\(\d+:\d+\)$/, '');
+      const text = line ? (source.split(/\r?\n/)[line - 1] ?? '') : '';
+      return { ok: false, syntax: { type: 'SyntaxError', message, line, column, text } };
     }
-    const text = line ? (source.split(/\r?\n/)[line - 1] ?? '') : '';
-    return { ok: false, syntax: { type: 'SyntaxError', message, line, column, text } };
-  }
+  };
+  const script = attempt('script');
+  if (script.ok || !MODULE_SYNTAX.test(script.syntax.message)) return script;
+  return attempt('module');
 }
 
 // ------------------------------------------------------------------ traversal
@@ -193,6 +199,26 @@ function maxNesting(root: EsNode): { depth: number; line: number | null } {
 
 // ------------------------------------------------------------------ rules
 
+/** Names a module exports (`export function f`, `export const a`, `export { b as c }`, `export default` → "default"). */
+export function exportedNames(program: EsNode): string[] {
+  const names: string[] = [];
+  for (const stmt of (program.body as EsNode[] | undefined) ?? []) {
+    if (stmt.type === 'ExportDefaultDeclaration') names.push('default');
+    if (stmt.type !== 'ExportNamedDeclaration') continue;
+    const decl = stmt.declaration as EsNode | null | undefined;
+    if (decl?.type === 'VariableDeclaration') {
+      for (const d of decl.declarations as EsNode[]) if ((d.id as EsNode).type === 'Identifier') names.push((d.id as EsNode).name as string);
+    } else if (decl && (decl.id as EsNode | undefined)?.name) {
+      names.push((decl.id as EsNode).name as string);
+    }
+    for (const s of (stmt.specifiers as EsNode[] | undefined) ?? []) {
+      const exported = s.exported as EsNode;
+      names.push((exported.name as string | undefined) ?? String(exported.value));
+    }
+  }
+  return names;
+}
+
 export function checkJsRule(program: EsNode, source: string, rule: QualityRule): HarnessRuleResult {
   let passed = true;
   let line: number | null = null;
@@ -227,6 +253,10 @@ export function checkJsRule(program: EsNode, source: string, rule: QualityRule):
     case 'require-function':
       passed = topLevelFunctionNames(program).includes(rule.name);
       message = `Expected a top-level function \`${rule.name}\`.`;
+      break;
+    case 'require-export':
+      passed = exportedNames(program).includes(rule.name);
+      message = `Export \`${rule.name}\` (e.g. \`export function ${rule.name}(…)\`) so the project also works outside CODE//ASCEND.`;
       break;
     case 'max-function-lines': {
       const lines = source.split(/\r?\n/);

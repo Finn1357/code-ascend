@@ -1,6 +1,6 @@
 # CODE//ASCEND — Roadmap & honest status
 
-Last updated: 2026-11-29 · Version 0.7.0
+Last updated: 2026-11-29 · Version 0.8.0
 
 Legend: ✅ done and verified · 🟡 implemented, partially verified · ⏳ planned · ❌ not started
 
@@ -31,13 +31,13 @@ Legend: ✅ done and verified · 🟡 implemented, partially verified · ⏳ pla
 - **Platforms** — developed and tested on Windows 11. POSIX paths (process-group kill, `resource` limits in the harness) are implemented but not yet run on macOS/Linux. 🟡
 - **Course language** — UI in English and German; course content is English only.
 - **Platforms** apply to the Node harness as well (developed and tested on Windows 11).
-- **Mission files** live in VS Code's global storage (not user-configurable yet). Project export copies them to a chosen folder.
+- ~~Mission files live in VS Code's global storage only~~ — configurable since 0.7.0 (`codeAscend.missions.folder`).
 - **Accessibility** — keyboard navigation, focus styles, reduced motion, live regions and a VS Code-native theme are built in; no formal WCAG audit yet (Phase 5).
 - **Sound** — synthesised effects are implemented but off by default and not covered by automated tests.
-- **No ESLint** yet; `tsc` strict mode is the static gate.
+- ~~No ESLint~~ — ESLint, design-token lint and a formatting check since 0.8.0 (`npm run check`).
 - Ranks above *Architect* need a lot of content; *Cyber Overlord* (bosses in two languages) became reachable with the JavaScript boss in 0.2.0.
 
-## Phase 2 — Expansion — 🟡 in progress (milestones 2.1–2.5 done, 2.6 part 1 done)
+## Phase 2 — Expansion — ✅ complete (milestones 2.1–2.6), limitations below
 
 | Milestone | Scope | Status |
 |---|---|---|
@@ -46,13 +46,21 @@ Legend: ✅ done and verified · 🟡 implemented, partially verified · ⏳ pla
 | **2.3 Modes** (v0.4.0) | Modes page; trials **Speed Run** and **Nightmare** on solved missions; new mission types **Code Review**, **Debugging Detective** and **Test Writing** (mutation testing in both harnesses); **Legacy Code** as a collection of the refactor missions; *Field Ops* module with 7 missions across the three courses on new leaf skill nodes | ✅ 365 Vitest tests (incl. proof tests for every review finding, real detective evidence and real mutants), 8 VS Code integration tests incl. a test-writing mission and a Speed Run, VSIX built ([ADR 0009](docs/adr/0009-modes-and-new-mission-types.md)). **Broken System** moved to 2.6 (needs multi-file projects) |
 | **2.4 Weekly & specialisation** (v0.5.0) | **Weekly Ops** (three optional objectives per ISO week, derived from real activity, XP once per objective and week, no streak) and **specialisations** (focus areas per course in the skill tree, ★ markers, focus recommendation, *Specialist* achievement) | ✅ 376 Vitest tests, 8 VS Code integration tests (incl. Weekly Ops settled by the host after a real onboarding), VSIX built ([ADR 0010](docs/adr/0010-weekly-ops-and-specializations.md)). **More skill trees** are content work and move to Phase 4 (technology paths) |
 | **2.5 Practice & stats** (v0.6.0) | Memory Sync with code-reading items (predict the output of verified lesson examples, max. 2 per session); statistics page with estimated active time, solved per week, accuracy rates, breakdowns by course and type, per-skill competence history | ✅ 387 Vitest tests (incl. active-time estimate, level-up history, insights, predict review items, shared-default regression), 8 VS Code integration tests, VSIX built. Re-solving whole code missions inside a review session stays with the trials (Speed Run) instead of the review flow |
-| **2.6 Projects & tooling — part 1** (v0.7.0) | **Multi-file missions** (Python, JavaScript), **Broken System** mission type with *Relay Station* and *Cargo Router*, **configurable mission folder** (own subfolder only), release guard + Git tags for correct version names | ✅ 397 Vitest tests (incl. real multi-file runs in both harnesses), 9 VS Code integration tests (incl. a multi-file mission repaired through unsaved editor documents), VSIX built |
-| 2.6 Projects & tooling — part 2 | Guided / semi-guided / independent project tiers, a JavaScript capstone project (multi-file), multi-file TypeScript missions, ESLint + design-token lint | ⏳ |
+| **2.6 Projects & tooling — part 1** (v0.7.0) | **Multi-file missions** (Python, JavaScript), **Broken System** mission type with *Relay Station* and *Cargo Router*, **configurable mission folder** (own subfolder only), release guard + Git tags for correct version names | ✅ 401 Vitest tests (the release notes said 397; recounted on the clean `v0.7.0` tree), incl. real multi-file runs in both harnesses; 9 VS Code integration tests (incl. a multi-file mission repaired through unsaved editor documents), VSIX built |
+| **2.6 Project systems & multi-file TypeScript — part 2** (v0.8.0) | **ES modules** (JS/TS, line-preserving conversion), **multi-file TypeScript** type-checked as one program under Node's type-stripping rules, **TypeScript test writing** (*Shield Grid*), **project tiers** (guided / semi-guided / independent / capstone), capstones *Signal Archive* (JS) and *Dispatch Board* (TS), **standalone export with generated tests**, ESLint + token lint + format check + manual CI workflow | ✅ 436 Vitest tests (incl. every built-in project exported and its generated tests run with `node --test` / `python -m unittest`), 10 VS Code integration tests (incl. the TS capstone solved through unsaved documents), ESLint 0 problems ([ADR 0011](docs/adr/0011-modules-typescript-projects-and-tiers.md)) |
+
+### Known limitations (2.6 part 2)
+
+- **Tiers without content:** *semi-guided* and *independent* have rules, loader checks and tests, but no project uses them yet (Neon Market is guided, the two new projects are capstones) — see [CONTENT_BACKLOG.md](CONTENT_BACKLOG.md).
+- ES modules are converted to CommonJS: no live bindings; `import.meta`, dynamic `import()` and top-level `await` are rejected with a hint.
+- Exported TypeScript projects need Node ≥ 22.18 (type stripping); `npm run typecheck` in an export needs `npm install` (TypeScript + `@types/node` as optional dev dependencies).
+- Type errors in a file other than the main file are reported in the results with file and line, but editor squiggles from CODE//ASCEND appear on the main file only (VS Code's own TypeScript service still marks the other files, using the same `tsconfig.json`).
+- The CI workflow has not run yet (manual trigger, owner's decision) — macOS/Linux remain unverified.
 
 ### Known limitations (2.6 part 1)
 
-- Multi-file missions exist for Python and JavaScript; TypeScript would need a type check across several files (part 2).
-- JavaScript sibling files are loaded with CommonJS `require` (no `import` / `export` yet).
+- ~~Multi-file missions for Python and JavaScript only~~ — TypeScript since 0.8.0.
+- ~~JavaScript sibling files only via `require`~~ — ES modules since 0.8.0.
 - A different mission folder takes effect after a window reload; existing mission files are not moved.
 
 ### Known limitations (2.5)
@@ -67,7 +75,7 @@ Legend: ✅ done and verified · 🟡 implemented, partially verified · ⏳ pla
 
 ### Known limitations (2.3)
 
-- Test Writing exists for Python and JavaScript only; TypeScript needs a type check across the learner's tests and the code under test (planned).
+- ~~Test Writing for Python and JavaScript only~~ — TypeScript since 0.8.0 (*Shield Grid*).
 - Speed Run times are measured by the extension from the start of the trial to the solving test run; they are personal records on this machine, not a competition. Trials reset the mission file to its starter code (with a confirmation).
 - Code Review findings of the categories readability / error handling / security are curated content; only behavioural bugs can be proven by execution (each review has at least one).
 - Field Ops content is small (7 missions); more cases per course will follow with later content updates.
@@ -75,13 +83,23 @@ Legend: ✅ done and verified · 🟡 implemented, partially verified · ⏳ pla
 ### Known limitations (2.1 / 2.2)
 
 - TypeScript missions use erasable syntax only: `enum`, `namespace` and constructor parameter properties are rejected with a hint (by design, ADR 0008).
-- The TypeScript course has no capstone project yet either; both JS and TS projects come with the project tiers in 2.6.
+- ~~No TypeScript capstone~~ — *Dispatch Board* since 0.8.0.
 - The compiler bundle makes the VSIX ~1.8 MB (was ~0.6 MB); it is loaded only on the first TypeScript run.
 
-- The JavaScript course has no capstone project yet (the Python course does) — planned with the project tiers in 2.6.
-- JavaScript missions run as plain scripts (no `import` / `export`); ES modules come with multi-file projects.
+- ~~No JavaScript capstone~~ — *Signal Archive* since 0.8.0.
+- ~~JavaScript missions are plain scripts only~~ — ES modules since 0.8.0.
 - The Docker sandbox for JavaScript (`node:22-alpine`) is implemented like the Python one but, like it, not verified against a live Docker daemon.
 - Course content is English only; the UI is English and German.
+
+## Next releases (plan, see [NEXT_STEPS.md](NEXT_STEPS.md))
+
+| Version | Focus |
+|---|---|
+| 0.9.0 | Content expansion: semi-guided and independent projects, more Field Ops cases, TypeScript detective, more lessons per course |
+| 0.10.0 | Developer Codex (reference entries linked from lessons and errors) and German course content |
+| 0.11.0 | NEXUS Phase 3 foundation: provider interface, SecretStorage, opt-in, no automatic paid use |
+| … | Phase 4 preparation (Content Creator SDK, pack import with trust levels), audits |
+| 1.0.0 | Marketplace release after the license decision, audits and cross-platform verification |
 
 ## Phase 3 — NEXUS Protocol — ⏳
 

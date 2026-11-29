@@ -61,6 +61,9 @@ The host is the **single source of truth**. The webview is a projection of `AppS
 | Content Engine | `src/core/content` | Pack discovery, schema validation, lesson Markdown parsing, `ContentRegistry` lookups |
 | Learning Engine | `src/core/learning` | Competence model, spaced repetition (Leitner), comeback detection |
 | Mission / Challenge Engine | `src/core/challenges` | Turns raw harness output into an `Evaluation` (pass/fail, stages, boss HP, bonus objectives, mutation checks); grades code reviews (`review.ts`) |
+| Project tiers | `src/core/challenges/tiers.ts` | Rules per tier (hints, reveal, hidden share, milestones, XP factor) and their content contract ([ADR 0011](docs/adr/0011-modules-typescript-projects-and-tiers.md)) |
+| Modules & projects | `src/core/analysis/modules.ts`, `src/core/execution/missionFiles.ts` | Line-preserving ES module → CommonJS conversion; prepared copies of a mission in a private temp folder |
+| Project export | `src/core/export/standalone.ts` | Pure generator of a standalone project: the learner's files, tests generated from the mission's checks (unittest / node:test), package.json / tsconfig.json, README |
 | Modes | `src/core/modes/modes.ts` | Trial eligibility (Speed Run / Nightmare), mode collections, planned modes ([ADR 0009](docs/adr/0009-modes-and-new-mission-types.md)) |
 | Skill Tree Engine | `src/core/skilltree` | Derives `Locked/Available/InProgress/Completed/Mastered` from content + save data |
 | Execution Engine | `src/core/execution` | Runtime detection, sandboxed process spawning, timeouts, output caps, cancellation, Docker runner |
@@ -108,6 +111,9 @@ Answers are checked by the host against content. For predict-the-output the host
 ### 3.4a Code review, detective, test writing, trials (0.4.0)
 Reviews are graded in the host against content findings; their proof tests and detective evidence are verified by `test:content` with real execution. Test-writing missions run the harness in `mutation` mode: the learner's tests against the reference and every mutant (mutant sources live only in the private run folder). Trials (`activeTrial` in the save) reset the mission file, switch hints/reveal off and — for Nightmare — run the evaluation through `concealForNightmare` before anything reaches the webview or the editor diagnostics.
 
+### 3.4b Project export (0.8.0)
+`project.export` → the host saves dirty mission files, reads them, asks the lazily loaded TypeScript tools to erase the main file when needed (to find its exports) and calls `buildStandaloneProject` (pure, `core/export`). The host only writes the returned files into `<chosen folder>/code-ascend-<project>` (confirmation if it exists) and records the export in the save. Generated tests reproduce the harness comparison rules so the verdict matches the game; `test/unit/export/standalone.test.ts` runs them with the real runners.
+
 ### 3.5 Rewards are idempotent
 Every XP grant has a unique key (`solve:python-core:signal-lost`, `solo:…`, `bonus:…:no-loops`, `lesson:…`, `review:2026-11-28`, `daily:2026-11-28`). Granting an existing key is a no-op. This makes XP non-farmable by construction and lets us audit every point.
 
@@ -151,6 +157,10 @@ abstract class HarnessExecutor implements CodeExecutor      // core/execution/ha
                   + host-side static checks first (core/analysis/javascript.ts, acorn): syntax, quality rules, bonus
   TypeScriptExecutor  strict type check + erasure in the host (core/analysis/typescript.ts → lazily loaded
                   dist/ts/ts-tools.js), then the erased JS runs on the Node harness (ADR 0008)
+                  since 0.8.0: all .ts files of the mission checked as one program (virtual /mission/ dir,
+                  Node type-stripping rules), each erased + module-converted, run from a temp folder (ADR 0011)
+  ES modules      JS/TS files with import/export → toCommonJs (core/analysis/modules.ts, line-preserving)
+                  → withPreparedMission (core/execution/missionFiles.ts) → harness require (mission folder only)
 
 createExecutor(language, options)                           // core/execution/executors.ts
 detectPython(runner, configured)                            // setting → py -3 → python3 → python

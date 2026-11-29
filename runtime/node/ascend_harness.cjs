@@ -135,20 +135,19 @@ class TimerTracker {
 
   api() {
     const track = (create, clear) => {
-      const self = this;
+      const active = this.active;
       return {
         set(callback, ms, ...args) {
-          let handle;
           const wrapped = (...a) => {
-            if (create === setTimeout) self.active.delete(handle);
+            if (create === setTimeout) active.delete(handle);
             if (typeof callback === 'function') callback(...a);
           };
-          handle = create(wrapped, ms, ...args);
-          self.active.add(handle);
+          const handle = create(wrapped, ms, ...args);
+          active.add(handle);
           return handle;
         },
         clear(handle) {
-          self.active.delete(handle);
+          active.delete(handle);
           clear(handle);
         },
       };

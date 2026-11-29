@@ -150,6 +150,7 @@ Callouts: tip | warning | nexus | info
 | `stages` | Stage[]? | **required** for boss/project |
 | `boss` | `{ name, hp }`? | boss presentation |
 | `starterMustFail` | boolean? (default true) | content test asserts the starter fails |
+| `tier` | enum? | **required** for `project`: `guided`, `semi-guided`, `independent`, `capstone` (see 6.2b) |
 
 ### 6.2a Multi-file missions and `broken-system` (since 0.7.0)
 
@@ -163,10 +164,25 @@ Any code challenge (Python, JavaScript) can list further files that sit next to 
 ]
 ```
 
-- `name` is the file name in the learner's mission folder (same extension as the course language, unique). Python imports siblings normally; JavaScript uses `require('./frames')` (only files of the mission folder).
+- `name` is the file name in the learner's mission folder (same extension as the course language, unique). Python imports siblings normally; JavaScript and TypeScript use ES modules (`import { parse } from './frames.js'`, since 0.8.0) or `require('./frames')` — only files of the mission folder.
 - `test:content` writes all starter files for the starter check and all solution files for the solution check.
 - Tests target functions reachable from the **main** file (import what you want to test there).
-- `broken-system`: a multi-file `fix-bug`-like mission with `bugCount` ≥ 2 connected faults; it counts as transfer evidence. Not available for TypeScript yet.
+- `broken-system`: a multi-file `fix-bug`-like mission with `bugCount` ≥ 2 connected faults; it counts as transfer evidence.
+- TypeScript (since 0.8.0): all `.ts` files are type-checked as one program; imports use the `.ts` extension (`import type { Job } from './types.ts'`), which Node ≥ 22.18 runs natively. Type errors in another file name that file.
+- Use file extensions in relative imports — the exported project runs on Node's own module loader, which needs them.
+
+### 6.2b Project tiers (since 0.8.0, [ADR 0011](docs/adr/0011-modules-typescript-projects-and-tiers.md))
+
+| `tier` | Hints | Hidden tests | Reveal | XP | Further rules |
+|---|---|---|---|---|---|
+| `guided` | ≤ 3 | any | yes | ×1 | every milestone has a visible test |
+| `semi-guided` | ≤ 2 | ≥ 40 % | no | ×1.2 | — |
+| `independent` | 0 | ≥ 60 % | no | ×1.5 | the starter contains comments only |
+| `capstone` | ≤ 1 | ≥ 50 % | no | ×2 | ≥ 3 milestones, `sequential: true`, several files (`files`) |
+
+Violations are load-time content issues (`tierIssues` in `src/core/challenges/tiers.ts`). Capstones should export their public API (`require-export`), so the standalone export can import it.
+
+**Standalone export:** a solved project can be exported as a normal project with tests generated from its `tests` (visible and hidden): `python -m unittest` (Python), `node --test` (JavaScript as ES modules, TypeScript via Node's type stripping). Write `call`/`expr` tests against names the main file exports (JavaScript/TypeScript) or defines publicly (Python, no leading underscore); `test/unit/export/standalone.test.ts` runs every built-in export.
 
 ### 6.3 Stages (boss / project)
 
@@ -213,6 +229,7 @@ Each test names its stage via `"stage": "<id>"`.
 | `strict-equality` | — | no `==` / `!=` (JavaScript only) |
 | `no-empty-catch` | — | no empty `catch {}` blocks (JavaScript, TypeScript) |
 | `no-any` | — | no `any` type annotations (TypeScript only) |
+| `require-export` | `name` | the main file exports `name` (JavaScript, TypeScript; since 0.8.0) |
 
 All rules accept an optional `message`. Which rules a pack may use depends on its `language` (`QUALITY_RULES_BY_LANGUAGE` in `src/core/content/schema.ts`); using another language's rule is a load-time content issue.
 
@@ -221,18 +238,18 @@ All rules accept an optional `message`. Which rules a pack may use depends on it
 - `forbid-node` / `require-node` use **ESTree** node types (`ForStatement`, `ForOfStatement`, `WhileStatement`, `ArrowFunctionExpression`, `TemplateLiteral`, `TryStatement`, …). Rules are evaluated in the extension host on the `acorn` AST; `max-nesting` resets inside functions and keeps `else if` chains on one level.
 - `require-call` / `forbid-call` match plain calls (`parseInt()`) and method calls (`items.map()`).
 - Tests must not use `kwargs` (Python only). `call` tests may name a top-level `function`, `const`/`let` arrow function or `module.exports` member; returned promises are awaited.
-- Mission files run as **scripts** (no `import` / `export`). Lesson blocks use the fences `js` or `javascript`; a runnable block in another language than the pack's is a content issue.
+- Mission files run as scripts or, since 0.8.0, as **ES modules** (`import` / `export`; converted line-preservingly, see ADR 0011). Not supported: `import.meta`, dynamic `import()`, top-level `await`. Lesson blocks use the fences `js` or `javascript`; a runnable block in another language than the pack's is a content issue.
 - Values are compared as JSON-like data: `Set` → sorted array, `Map` → object, properties with `undefined` are dropped, `null` only equals `null`.
 
 **TypeScript specifics** (pack `language: "typescript"`, see [ADR 0008](docs/adr/0008-typescript-missions.md)):
 
 - Everything from the JavaScript section applies; quality rules run on the type-erased code (positions are preserved), and `no-any` is checked on the TypeScript AST.
 - Every run adds the implicit quality result `typecheck` (strict mode, `lib es2022`, harness globals from `src/core/analysis/tsEnv.ts`). A mission is solved only when it passes — so a `fix-bug` starter may fail through a type error alone.
-- Missions use erasable syntax only: no `enum`, `namespace` or constructor parameter properties.
+- Missions use erasable syntax only: no `enum`, `namespace` or constructor parameter properties (`erasableSyntaxOnly`). Type-only imports need `import type` (`verbatimModuleSyntax`) — the rules of Node's type stripping (since 0.8.0).
 - Test `expr` strings are plain JavaScript (they run against the erased code); use `expr` tests to pass functions, e.g. `firstMatch([1, 2], (n) => n > 1)`.
 - Lesson fences `ts` / `typescript`. Runnable blocks and predict-output snippets must type-check cleanly (enforced by `test:content`); show type errors in non-runnable blocks.
 
-### 6.5a `test-writing` (Python, JavaScript — since 0.4.0)
+### 6.5a `test-writing` (Python, JavaScript since 0.4.0; TypeScript since 0.8.0)
 
 A code challenge whose **starter/solution are test files**. Instead of `tests` it has a `mutation` block:
 
@@ -250,7 +267,7 @@ A code challenge whose **starter/solution are test files**. Instead of `tests` i
 - Python tests are functions named `test*` using `assert`; they import the module normally (`from cargo_limits import clamp_load`). JavaScript tests register with `test('name', () => { … })` and use `assert` (`node:assert/strict`); the subject's top-level functions are globals.
 - Checks: `reference` (all learner tests pass on `subject`) + one `mutant:<id>` per mutant (at least one test fails). Solved when every check passes and the quality rules (incl. `min-tests`) pass.
 - `test:content` verifies the reference suite (`solution`) catches every mutant and the starter suite does not. Each mutant should change exactly one thing and needs a non-spoiling `hint`; at least three mutants per mission.
-- Not available for TypeScript packs yet (load-time content issue).
+- TypeScript: the learner's tests are type-checked together with `subject` and declarations for `test` / `assert` (`ascend-testing.d.ts`, written next to the mission file). Mutants are `.ts` files and are type-erased like the subject. Subject and tests are scripts (no `import` / `export`); the subject's types (e.g. `interface Panel`) are visible in the tests.
 
 ### 6.5b `code-review` and `debug-detective` (since 0.4.0)
 

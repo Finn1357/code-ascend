@@ -451,6 +451,8 @@ export interface ChallengeView {
   mutation?: { fileName: string; mutants: number };
   /** multi-file missions: names of all mission files, main file first */
   files?: string[];
+  /** projects: how much help this project gives (guided → capstone) */
+  tier?: 'guided' | 'semi-guided' | 'independent' | 'capstone';
 }
 
 export interface ReviewQuestionView {

@@ -1,0 +1,515 @@
+{
+  "id": "signal-archive",
+  "type": "project",
+  "tier": "capstone",
+  "title": "Signal Archive",
+  "difficulty": 5,
+  "minutes": 90,
+  "skills": [
+    "js.project.signal-archive",
+    "js.objects",
+    "js.arrays",
+    "js.errors",
+    "js.functions"
+  ],
+  "objective": "Build a real multi-file program — a log analyser with parsing, aggregation, alert rules and a text report — as ES modules that also run outside CODE//ASCEND.",
+  "briefing": "The station keeps a **signal log**, one line per event: `08:15 NAV 3 course corrected` — time, channel, level 0–9, message.\n\nBuild **Signal Archive**, a small analyser in four modules. The architecture and the public API are fixed (every file already exports its functions); the implementation is yours. Work through the milestones in order — each unlocks the next.\n\n- `parser.js` — `parseLine(line)` and `parseLog(text)`\n- `stats.js` — `summarize(records)`\n- `alerts.js` — `detectAlerts(records, rules)`\n- `archive.js` — `clock(minute)`, `analyze(text, rules)`, `formatReport(report)` and the re-exports\n\nThis is a **capstone**: most checks are hidden, there is one nudge and no solution to reveal. When it passes, export it — it becomes a standalone Node project with its own tests (`npm test`).",
+  "story": "The archive vault lost its index during the blackout. Thousands of log lines, no structure, and an inspection at dawn. You build the tool that makes sense of it.",
+  "hints": [
+    "Keep each module small and pure: functions get data in and return data out — only formatReport builds text. Test each milestone in isolation with \"Run program\" and console.log before moving on."
+  ],
+  "explanation": "A clean split keeps every part testable on its own: parsing turns untrusted text into validated records (bad lines become *data* — their line numbers — instead of crashes), aggregation and alert rules are pure functions over records, and only the last step formats text. That is the same shape as many real tools: **parse → model → rules → output**. The regular expression with anchors (`^…$`) plus explicit range checks rejects every malformed line; sorting a copy before scanning for silence keeps the input untouched; and a stable multi-key sort (`a.minute - b.minute || a.channel.localeCompare(b.channel)`) makes the alert order deterministic.",
+  "starter": "starter/archive.js",
+  "solution": "solution/archive.js",
+  "files": [
+    {
+      "name": "parser.js",
+      "starter": "starter/parser.js",
+      "solution": "solution/parser.js"
+    },
+    {
+      "name": "stats.js",
+      "starter": "starter/stats.js",
+      "solution": "solution/stats.js"
+    },
+    {
+      "name": "alerts.js",
+      "starter": "starter/alerts.js",
+      "solution": "solution/alerts.js"
+    }
+  ],
+  "sequential": true,
+  "stages": [
+    {
+      "id": "parse",
+      "title": "Parse",
+      "briefing": "Turn log lines into records; malformed lines become error line numbers, never crashes.",
+      "weight": 25
+    },
+    {
+      "id": "aggregate",
+      "title": "Aggregate",
+      "briefing": "Count records per channel, track the highest level, find the busiest channel.",
+      "weight": 20
+    },
+    {
+      "id": "alerts",
+      "title": "Alert rules",
+      "briefing": "Raise level alerts and silence alerts, in a deterministic order.",
+      "weight": 30
+    },
+    {
+      "id": "report",
+      "title": "Report",
+      "briefing": "Wire everything together in archive.js and format the text report.",
+      "weight": 25
+    }
+  ],
+  "quality": [
+    {
+      "rule": "strict-equality"
+    },
+    {
+      "rule": "no-var"
+    },
+    {
+      "rule": "require-export",
+      "name": "analyze"
+    },
+    {
+      "rule": "require-export",
+      "name": "formatReport"
+    },
+    {
+      "rule": "require-export",
+      "name": "clock"
+    },
+    {
+      "rule": "require-export",
+      "name": "parseLine"
+    },
+    {
+      "rule": "require-export",
+      "name": "parseLog"
+    },
+    {
+      "rule": "require-export",
+      "name": "summarize"
+    },
+    {
+      "rule": "require-export",
+      "name": "detectAlerts"
+    }
+  ],
+  "tests": [
+    {
+      "id": "parse-line",
+      "name": "parses one log line",
+      "stage": "parse",
+      "kind": "call",
+      "function": "parseLine",
+      "args": [
+        "08:15 NAV 3 course corrected"
+      ],
+      "expected": {
+        "minute": 495,
+        "channel": "NAV",
+        "level": 3,
+        "message": "course corrected"
+      }
+    },
+    {
+      "id": "bad-hour",
+      "name": "rejects an impossible time",
+      "stage": "parse",
+      "kind": "call",
+      "function": "parseLine",
+      "args": [
+        "25:00 NAV 3 late"
+      ],
+      "expected": null,
+      "hidden": true,
+      "hint": "Hours run from 00 to 23, minutes from 00 to 59."
+    },
+    {
+      "id": "bad-channel",
+      "name": "rejects a lower-case channel",
+      "stage": "parse",
+      "kind": "call",
+      "function": "parseLine",
+      "args": [
+        "08:15 nav 3 quiet"
+      ],
+      "expected": null,
+      "hidden": true,
+      "hint": "Channels are upper-case letters only."
+    },
+    {
+      "id": "parse-log",
+      "name": "parses a whole log and collects bad line numbers",
+      "stage": "parse",
+      "kind": "call",
+      "function": "parseLog",
+      "args": [
+        "08:15 NAV 3 course corrected\n08:20 COM 2 handshake ok\n\n08:21 NAV 8 hull stress\nbad line here\n09:10 COM 1 relay back\n09:12 ENG 4 coolant nominal"
+      ],
+      "expected": {
+        "records": [
+          {
+            "minute": 495,
+            "channel": "NAV",
+            "level": 3,
+            "message": "course corrected"
+          },
+          {
+            "minute": 500,
+            "channel": "COM",
+            "level": 2,
+            "message": "handshake ok"
+          },
+          {
+            "minute": 501,
+            "channel": "NAV",
+            "level": 8,
+            "message": "hull stress"
+          },
+          {
+            "minute": 550,
+            "channel": "COM",
+            "level": 1,
+            "message": "relay back"
+          },
+          {
+            "minute": 552,
+            "channel": "ENG",
+            "level": 4,
+            "message": "coolant nominal"
+          }
+        ],
+        "errors": [
+          5
+        ]
+      }
+    },
+    {
+      "id": "summary",
+      "name": "summarises records per channel",
+      "stage": "aggregate",
+      "kind": "call",
+      "function": "summarize",
+      "args": [
+        [
+          {
+            "minute": 495,
+            "channel": "NAV",
+            "level": 3,
+            "message": "course corrected"
+          },
+          {
+            "minute": 500,
+            "channel": "COM",
+            "level": 2,
+            "message": "handshake ok"
+          },
+          {
+            "minute": 501,
+            "channel": "NAV",
+            "level": 8,
+            "message": "hull stress"
+          },
+          {
+            "minute": 550,
+            "channel": "COM",
+            "level": 1,
+            "message": "relay back"
+          },
+          {
+            "minute": 552,
+            "channel": "ENG",
+            "level": 4,
+            "message": "coolant nominal"
+          }
+        ]
+      ],
+      "expected": {
+        "count": 5,
+        "channels": {
+          "NAV": {
+            "count": 2,
+            "maxLevel": 8
+          },
+          "COM": {
+            "count": 2,
+            "maxLevel": 2
+          },
+          "ENG": {
+            "count": 1,
+            "maxLevel": 4
+          }
+        },
+        "busiest": "COM"
+      }
+    },
+    {
+      "id": "summary-empty",
+      "name": "an empty archive",
+      "stage": "aggregate",
+      "kind": "call",
+      "function": "summarize",
+      "args": [
+        []
+      ],
+      "expected": {
+        "count": 0,
+        "channels": {},
+        "busiest": null
+      },
+      "hidden": true,
+      "hint": "No records: no channels and no busiest channel (null)."
+    },
+    {
+      "id": "summary-single",
+      "name": "one record makes its channel the busiest",
+      "stage": "aggregate",
+      "kind": "call",
+      "function": "summarize",
+      "args": [
+        [
+          {
+            "minute": 552,
+            "channel": "ENG",
+            "level": 4,
+            "message": "coolant nominal"
+          }
+        ]
+      ],
+      "expected": {
+        "count": 1,
+        "channels": {
+          "ENG": {
+            "count": 1,
+            "maxLevel": 4
+          }
+        },
+        "busiest": "ENG"
+      },
+      "hidden": true,
+      "hint": "busiest is a channel name, not a count."
+    },
+    {
+      "id": "alerts",
+      "name": "detects level and silence alerts",
+      "stage": "alerts",
+      "kind": "call",
+      "function": "detectAlerts",
+      "args": [
+        [
+          {
+            "minute": 495,
+            "channel": "NAV",
+            "level": 3,
+            "message": "course corrected"
+          },
+          {
+            "minute": 500,
+            "channel": "COM",
+            "level": 2,
+            "message": "handshake ok"
+          },
+          {
+            "minute": 501,
+            "channel": "NAV",
+            "level": 8,
+            "message": "hull stress"
+          },
+          {
+            "minute": 550,
+            "channel": "COM",
+            "level": 1,
+            "message": "relay back"
+          },
+          {
+            "minute": 552,
+            "channel": "ENG",
+            "level": 4,
+            "message": "coolant nominal"
+          }
+        ],
+        {
+          "maxLevel": 7,
+          "silenceMinutes": 30
+        }
+      ],
+      "expected": [
+        {
+          "minute": 501,
+          "channel": "NAV",
+          "kind": "level",
+          "detail": "level 8"
+        },
+        {
+          "minute": 550,
+          "channel": "COM",
+          "kind": "silence",
+          "detail": "silent for 50 min"
+        }
+      ]
+    },
+    {
+      "id": "alerts-order",
+      "name": "orders simultaneous alerts by channel",
+      "stage": "alerts",
+      "kind": "call",
+      "function": "detectAlerts",
+      "args": [
+        [
+          {
+            "minute": 495,
+            "channel": "NAV",
+            "level": 9,
+            "message": "a"
+          },
+          {
+            "minute": 495,
+            "channel": "COM",
+            "level": 8,
+            "message": "b"
+          }
+        ],
+        {
+          "maxLevel": 7,
+          "silenceMinutes": 30
+        }
+      ],
+      "expected": [
+        {
+          "minute": 495,
+          "channel": "COM",
+          "kind": "level",
+          "detail": "level 8"
+        },
+        {
+          "minute": 495,
+          "channel": "NAV",
+          "kind": "level",
+          "detail": "level 9"
+        }
+      ],
+      "hidden": true,
+      "hint": "Same minute → sort by channel name."
+    },
+    {
+      "id": "silence-boundary",
+      "name": "exactly the silence limit is not an alert",
+      "stage": "alerts",
+      "kind": "call",
+      "function": "detectAlerts",
+      "args": [
+        [
+          {
+            "minute": 500,
+            "channel": "COM",
+            "level": 1,
+            "message": "a"
+          },
+          {
+            "minute": 530,
+            "channel": "COM",
+            "level": 1,
+            "message": "b"
+          }
+        ],
+        {
+          "maxLevel": 7,
+          "silenceMinutes": 30
+        }
+      ],
+      "expected": [],
+      "hidden": true,
+      "hint": "\"More than\" silenceMinutes — 30 minutes of silence with a limit of 30 is fine."
+    },
+    {
+      "id": "clock",
+      "name": "formats a minute of the day",
+      "stage": "report",
+      "kind": "call",
+      "function": "clock",
+      "args": [
+        495
+      ],
+      "expected": "08:15"
+    },
+    {
+      "id": "analyze",
+      "name": "analyses a raw log",
+      "stage": "report",
+      "kind": "call",
+      "function": "analyze",
+      "args": [
+        "08:15 NAV 3 course corrected\n08:20 COM 2 handshake ok\n\n08:21 NAV 8 hull stress\nbad line here\n09:10 COM 1 relay back\n09:12 ENG 4 coolant nominal",
+        {
+          "maxLevel": 7,
+          "silenceMinutes": 30
+        }
+      ],
+      "expected": {
+        "summary": {
+          "count": 5,
+          "channels": {
+            "NAV": {
+              "count": 2,
+              "maxLevel": 8
+            },
+            "COM": {
+              "count": 2,
+              "maxLevel": 2
+            },
+            "ENG": {
+              "count": 1,
+              "maxLevel": 4
+            }
+          },
+          "busiest": "COM"
+        },
+        "alerts": [
+          {
+            "minute": 501,
+            "channel": "NAV",
+            "kind": "level",
+            "detail": "level 8"
+          },
+          {
+            "minute": 550,
+            "channel": "COM",
+            "kind": "silence",
+            "detail": "silent for 50 min"
+          }
+        ],
+        "errors": [
+          5
+        ]
+      }
+    },
+    {
+      "id": "report-text",
+      "name": "formats the full report",
+      "stage": "report",
+      "hidden": true,
+      "kind": "expr",
+      "expr": "formatReport(analyze(\"08:15 NAV 3 course corrected\\n08:20 COM 2 handshake ok\\n\\n08:21 NAV 8 hull stress\\nbad line here\\n09:10 COM 1 relay back\\n09:12 ENG 4 coolant nominal\", { maxLevel: 7, silenceMinutes: 30 }))",
+      "expected": "RECORDS 5 · ERRORS 1\nBUSIEST COM\n08:21 NAV LEVEL level 8\n09:10 COM SILENCE silent for 50 min",
+      "hint": "Header lines first, then one line per alert: time, channel, KIND in capitals, detail."
+    },
+    {
+      "id": "report-quiet",
+      "name": "a quiet archive",
+      "stage": "report",
+      "hidden": true,
+      "kind": "expr",
+      "expr": "formatReport({ summary: { count: 0, channels: {}, busiest: null }, alerts: [], errors: [] })",
+      "expected": "RECORDS 0 · ERRORS 0\nBUSIEST -\nNO ALERTS",
+      "hint": "No busiest channel prints \"-\", no alerts prints \"NO ALERTS\"."
+    }
+  ],
+  "followUp": []
+}

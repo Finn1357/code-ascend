@@ -1,0 +1,50 @@
+# CODE//ASCEND checks. Manual start only (Actions → CI → "Run workflow"): automatic triggers on push or
+# pull requests use the owner's Actions minutes, so enabling them is the owner's decision (see NEXT_STEPS.md).
+# To enable them, add for example:
+#   push:
+#     branches: [main]
+#   pull_request:
+name: CI
+
+on:
+  workflow_dispatch:
+    inputs:
+      integration:
+        description: Also run the VS Code integration tests
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run lint:tokens
+      - run: npm run lint:format
+      - name: Unit, execution and content tests
+        run: npm test
+      - run: npm run build
+      - name: Integration tests (Linux, virtual display)
+        if: ${{ inputs.integration && runner.os == 'Linux' }}
+        run: xvfb-run -a npm run test:integration
+      - name: Integration tests
+        if: ${{ inputs.integration && runner.os != 'Linux' }}
+        run: npm run test:integration

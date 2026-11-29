@@ -5,6 +5,7 @@
 import { achievementView } from '../game/gameService';
 import { availableAchievements } from '../achievements/definitions';
 import { describeRule, describeTest, minTestsRule, mutationChecks } from '../challenges/evaluator';
+import { maxHintsFor, revealAllowed, tierOf } from '../challenges/tiers';
 import { LANGUAGE_INFO, LANGUAGES, missionFileName, type LanguageId } from '../content/languages';
 import type { ContentRegistry, ReviewQuestion } from '../content/registry';
 import { REVIEW_CATEGORIES, isCodeChallenge, isReviewChallenge, type Challenge, type ContentItem, type Lesson, type ReviewChallenge } from '../content/schema';
@@ -468,7 +469,9 @@ export function buildChallengeView(
     briefing: challenge.briefing,
     ...(challenge.story ? { story: challenge.story } : {}),
     examples: nightmare ? [] : code?.examples ?? [],
-    hints: trialMode ? { total: 0, revealed: [] } : { total: challenge.hints.length, revealed: challenge.hints.slice(0, p?.hintsUsed ?? 0) },
+    hints: trialMode
+      ? { total: 0, revealed: [] }
+      : { total: maxHintsFor(challenge), revealed: challenge.hints.slice(0, Math.min(p?.hintsUsed ?? 0, maxHintsFor(challenge))) },
     tests: code
       ? nightmare
         ? code.tests.map((t, i) => ({ id: t.id, name: `Check ${i + 1}`, hidden: true }))
@@ -509,7 +512,8 @@ export function buildChallengeView(
       ...(p?.defeatMs !== undefined ? { defeatMs: p.defeatMs } : {}),
       answerAttempts: p?.answerAttempts ?? 0,
     },
-    canReveal: tried && !solved && !revealed,
+    canReveal: tried && !solved && !revealed && revealAllowed(challenge),
+    ...(tierOf(challenge) ? { tier: tierOf(challenge)! } : {}),
     ...(showSolution
       ? {
           explanation: challenge.explanation,

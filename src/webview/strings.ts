@@ -590,6 +590,15 @@ export const en: Dict = {
   'stats.chart.solvedEmpty': 'No missions solved in the last 8 weeks yet.',
   'type.broken-system': 'Broken System',
   'ch.files': 'Mission files ({n}) — open one in the editor',
+  'tier.label': 'Project tier',
+  'tier.guided': 'Guided project',
+  'tier.semi-guided': 'Semi-guided project',
+  'tier.independent': 'Independent project',
+  'tier.capstone': 'Capstone project',
+  'tier.guided.desc': 'Step by step: every milestone shows its tests, all three hint levels are available, and the reference solution can be revealed after a real attempt.',
+  'tier.semi-guided.desc': 'Milestones guide the way, but most checks are hidden, there are at most two hints and no solution to reveal. XP ×1.2.',
+  'tier.independent.desc': 'The specification is all you get: an empty starter, mostly hidden tests, no hints and no reveal. XP ×1.5.',
+  'tier.capstone.desc': 'A real program of several files, built in sequential milestones. Half the checks are hidden, one nudge at most, no reveal — and it exports as a standalone project with its own tests. XP ×2.',
 };
 
 export const de: Dict = {
@@ -1179,4 +1188,13 @@ export const de: Dict = {
   'stats.chart.solvedEmpty': 'In den letzten 8 Wochen wurden noch keine Missionen gelöst.',
   'type.broken-system': 'Kaputtes System',
   'ch.files': 'Missionsdateien ({n}) — im Editor öffnen',
+  'tier.label': 'Projektstufe',
+  'tier.guided': 'Geführtes Projekt',
+  'tier.semi-guided': 'Halbgeführtes Projekt',
+  'tier.independent': 'Selbstständiges Projekt',
+  'tier.capstone': 'Abschlussprojekt',
+  'tier.guided.desc': 'Schritt für Schritt: Jeder Meilenstein zeigt seine Tests, alle drei Hinweisstufen sind verfügbar, und die Musterlösung lässt sich nach einem echten Versuch aufdecken.',
+  'tier.semi-guided.desc': 'Meilensteine geben die Richtung vor, aber die meisten Prüfungen sind verborgen, es gibt höchstens zwei Hinweise und keine aufdeckbare Lösung. XP ×1,2.',
+  'tier.independent.desc': 'Die Spezifikation ist alles, was du bekommst: ein leerer Start, überwiegend verborgene Tests, keine Hinweise und keine Lösung. XP ×1,5.',
+  'tier.capstone.desc': 'Ein echtes Programm aus mehreren Dateien, gebaut in aufeinanderfolgenden Meilensteinen. Die Hälfte der Prüfungen ist verborgen, höchstens ein Denkanstoß, keine Lösung — und es lässt sich als eigenständiges Projekt mit eigenen Tests exportieren. XP ×2.',
 };

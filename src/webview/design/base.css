@@ -115,7 +115,7 @@ a {
     linear-gradient(var(--ca-grid-line) 1px, transparent 1px),
     linear-gradient(90deg, var(--ca-grid-line) 1px, transparent 1px);
   background-size: 44px 44px;
-  mask-image: radial-gradient(ellipse at 50% 0%, #000 30%, transparent 80%);
+  mask-image: radial-gradient(ellipse at 50% 0%, #000 30%, transparent 80%); /* token-lint: allow — alpha mask, only opacity matters */
   animation: ca-grid-drift 60s linear infinite;
 }
 .ca-backdrop::after {
@@ -123,7 +123,7 @@ a {
   position: absolute;
   inset: 0;
   opacity: var(--ca-scanlines);
-  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.22) 0 1px, transparent 1px 3px);
+  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.22) 0 1px, transparent 1px 3px); /* token-lint: allow — theme-independent darkening, strength via --ca-scanlines */
 }
 @keyframes ca-grid-drift {
   from {

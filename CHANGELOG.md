@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.8.0 — Phase 2, milestone 2.6 part 2 "Project systems & multi-file TypeScript" (2026-11-29)
+
+- **ES modules in JavaScript missions**: `import` / `export` work across the files of a mission (named, default, namespace and side-effect imports, re-exports, `export *`). The code is converted to the harness's module loader line by line, so error lines still point at your code. `import.meta`, dynamic `import()` and top-level `await` are reported with a hint.
+- **Multi-file TypeScript**: all `.ts` files of a mission are type-checked together — a wrong type in one file shows up where it is used in another, with the file name in the message. Imports may use the `.ts` extension, exactly as Node runs TypeScript natively.
+- **Node's type-stripping rules**: TypeScript missions now require `import type` for type-only imports and erasable syntax only (`verbatimModuleSyntax`, `erasableSyntaxOnly`) — so mission code runs unchanged with `node file.ts`. Mission folders created by 0.3–0.7 get the updated `tsconfig.json` automatically, unless you edited it.
+- **TypeScript test writing**: new mission *Shield Grid* (TypeScript Field Ops, new skill node *Testing*) — typed tests against six mutants; tests that call the code with wrong types fail the type check.
+- **Project tiers**: *guided*, *semi-guided*, *independent* and *capstone*, each a fixed contract about help (hints, reveal, hidden tests, milestones) shown in the mission view. Project XP scales with the tier. *Neon Market* is guided.
+- **Two capstones**: *Signal Archive* (JavaScript — a log analyser in four ES modules) and *Dispatch Board* (TypeScript — validation from `unknown`, a generic `groupBy`, a scheduler, a `Result<T>` type across three files). Four sequential milestones each, more than half of the tests hidden, one hint, no solution to reveal; new skill nodes after the bosses.
+- **Standalone export**: exporting a finished project now writes a real project — all its files, **tests generated from the mission's checks** (visible and hidden) for `python -m unittest` or `node --test`, a `package.json` (JavaScript/TypeScript), a `tsconfig.json` for an optional `npm run typecheck`, README and `.gitignore`. No dependencies are needed to run the program or the tests. Exporting into an existing folder asks first. Verified by running the generated tests of every built-in project with the real runners.
+- **Tooling**: ESLint (flat config, typescript-eslint, React hooks rules, the layering and no-raw-HTML rules as lint rules), design-token lint (`npm run lint:tokens`), a formatting check with `.editorconfig` (`npm run lint:format`), `npm run check` for everything, and a CI workflow that runs on manual start only.
+- Fixes found by the new lint: an unstable dependency in the skill tree layout, dead code in the controller and the extension entry point.
+
 ## 0.7.0 — Phase 2, milestone 2.6 part 1 "Projects & tooling" (2026-11-29)
 
 - **Multi-file missions** (Python, JavaScript): a mission can consist of several files in its folder. Python imports sibling modules normally; JavaScript loads them with `require('./…')` — inside the same sandbox, limited to the mission folder. Sibling modules are loaded fresh for every test, and error traces name the file (`frames.py, line 12`). The mission view lists every file with an *open* button; runs save all files first; reset and trials restore all of them.

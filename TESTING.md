@@ -7,6 +7,8 @@
 | Unit | Vitest | `test/unit/**/*.test.ts` | Core engines: XP ledger idempotency, level/rank math, competence & spaced repetition, skill-tree states, achievements, recommendations, evaluator, lesson parser, schemas, save migrations, protocol validation, layering rules |
 | Execution | Vitest + real Python / Node | `test/unit/execution/*.test.ts` | Process runner (timeouts, kill, output cap, env scrubbing) and both harnesses (every test kind, compare modes, async functions, syntax/runtime errors, quality rules, per-test timeouts, partial results) |
 | Content | Vitest + real Python / Node | `test/content/*.test.ts` | Every built-in pack validates; every **reference solution passes** all its tests and quality rules; every starter **fails** (unless `starterMustFail: false`); every predict-output snippet produces exactly the stored output; every lesson `run` block executes and matches its `output` block; quiz answer indices are valid |
+| Export | Vitest + real `node --test` / `python -m unittest` | `test/unit/export/*.test.ts` | Every built-in project is exported; the **generated tests pass on the reference solution and fail on the starter** with the ecosystem's own runner |
+| Static | ESLint, token lint, format check | `eslint.config.mjs`, `scripts/lint-tokens.mjs`, `scripts/check-format.mjs` | Layering and webview safety rules, unused code, hooks rules; every used design token is defined and every theme complete; LF, final newline, no trailing whitespace or tabs |
 | Integration | @vscode/test-cli + Mocha | `test/integration/**/*.test.ts` | Extension activates, commands are registered, the Command Center panel opens, a challenge file is materialised, the run-tests command executes the harness end-to-end |
 | Visual / UX | Browser preview (`npm run preview`, `?fixture=progress&theme=…&lang=de`) | `src/webview/preview` | Manual visual QA with real core engines and real content. Phase 1 was checked with headless-Edge screenshots of all main views (4 themes, EN/DE, 640 px) and zero console errors; this is not yet an automated suite (roadmap) |
 
@@ -23,9 +25,21 @@ npm run typecheck         # tsc for host+core and webview projects
 npm run validate:content  # schema validation of all packs (fast, no Python)
 npm run build             # production build (extension + webview)
 npm run package           # release guard (version = CHANGELOG, no overwrite) + typecheck + build + VSIX
+npm run lint              # ESLint (flat config)
+npm run lint:tokens       # design tokens: defined, themes complete, no raw colours
+npm run lint:format       # LF, final newline, no trailing whitespace / tabs (--fix via node scripts/check-format.mjs --fix)
+npm run check             # typecheck + all linters + npm test — what CI runs before the build
 ```
 
-### Current numbers (0.7.0)
+**CI:** `.github/workflows/ci.yml` runs `npm run check`, the build and (optionally) the integration tests on Windows, Linux and macOS — **on manual start only** (Actions → CI → *Run workflow*). Automatic triggers would use the owner's Actions minutes and are the owner's decision ([NEXT_STEPS.md](NEXT_STEPS.md)). Until it has run, macOS/Linux remain unverified.
+
+### Current numbers (0.8.0)
+
+- Vitest: **436 tests** in 26 files. New in 0.8.0: ES module conversion (every import/export form, line preservation, rejections), JavaScript ES modules across files, TypeScript projects (cross-file type errors with file names, TS2305, `.ts` imports, Node's type-stripping rules TS1484 / erasable syntax), TypeScript test writing against erased mutants, project tiers (contract, hint cap, no reveal, XP factor, the real capstone), the standalone export (every built-in project exported and run with `node --test` / `python -m unittest`; JSON → JS/Python literals) and content checks for *Signal Archive*, *Dispatch Board* and *Shield Grid*.
+- VS Code integration: **10 tests** — new: the TypeScript capstone with `.ts` imports, type-checked across three files and solved through unsaved editor documents; the mission `tsconfig.json` carries the new options.
+- Static: ESLint 0 problems, token lint ok (54 tokens, 8 themes, 35 files), format check ok (423 files).
+
+### Earlier numbers
 
 - Vitest: **397 tests** in 22 files. New in 0.7.0: multi-file runs in both harnesses (fresh sibling modules per test, file names in stack traces, no `require` outside the mission folder), the mission-folder rule (own subfolder only), and content checks for the two Broken System missions (all solution files pass, all starter files fail).
 - 0.6.0: **387 tests** in 20 files. New in 0.6.0: active-time estimate (gap rule, recorded by every transaction), level-up history (incl. fallback for old saves), insights (charts, rates, breakdowns, empty state), predict review items (source filter, no leak of the expected output, grading, max. two per session) and a regression test that two saves never share nested default objects.
@@ -50,7 +64,8 @@ npm run package           # release guard (version = CHANGELOG, no overwrite) + 
 - [ ] Challenge: open → file in editor, ▶ button visible, run failing → diagnostics, hint tiers, solve → reward, re-run → no extra XP.
 - [ ] Predict-output: wrong + right answers, real execution output shown.
 - [ ] Boss: HP decreases with real passing tests, stage clear, victory, analysis.
-- [ ] Project: milestones unlock sequentially, export to folder works.
+- [ ] Project: milestones unlock sequentially; export to a folder, then run `npm test` / `python -m unittest` there; exporting again asks before replacing.
+- [ ] Capstone: tier banner shown, at most one hint, no *reveal solution*.
 - [ ] Skill tree: mouse zoom/pan, keyboard navigation, states correct.
 - [ ] Restricted Mode: execution disabled with explanation; lessons still work.
 - [ ] No Python: clear guidance, recheck works after install.

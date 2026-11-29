@@ -35,7 +35,7 @@ export function SkillTree({ app }: { app: AppState }) {
 
 function SkillTreeCanvas({ app, tree }: { app: AppState; tree: SkillTreeView | undefined }) {
   const { t, lang } = useT();
-  const nodes = tree?.nodes ?? [];
+  const nodes = useMemo(() => tree?.nodes ?? [], [tree]);
   const [selected, setSelected] = useState<string | undefined>(() => nodes.find((n) => n.state === 'in-progress' || n.state === 'available')?.id);
   const [view, setView] = useState({ x: 0, y: 0, k: 1 });
   const canvasRef = useRef<HTMLDivElement>(null);

@@ -4,6 +4,7 @@
  * cannot take the whole course down.
  */
 import type { z } from 'zod';
+import { tierIssues } from '../challenges/tiers';
 import { LANGUAGE_INFO, languageForFence, type LanguageId } from './languages';
 import { parseLesson } from './lessonParser';
 import {
@@ -335,7 +336,6 @@ function crossValidate(pack: ResolvedPack, issue: (path: string, message: string
     if (isCodeChallenge(item)) {
       if (item.type === 'test-writing') {
         if (!item.mutation) issue(where, 'test-writing needs a "mutation" block');
-        if (pack.manifest.language === 'typescript') issue(where, 'test-writing is not available for TypeScript yet');
         if (pack.manifest.language === 'python' && item.mutation && !/^[A-Za-z_]\w*$/.test(item.mutation.module)) {
           issue(where, `module "${item.mutation.module}" is not an importable Python name`);
         }
@@ -350,7 +350,6 @@ function crossValidate(pack: ResolvedPack, issue: (path: string, message: string
       }
       if (item.extraFiles.length) {
         const ext = LANGUAGE_INFO[pack.manifest.language].extension;
-        if (pack.manifest.language === 'typescript') issue(where, 'multi-file missions are not available for TypeScript yet');
         const names = new Set<string>();
         for (const f of item.extraFiles) {
           if (names.has(f.name)) issue(where, `duplicate mission file "${f.name}"`);
@@ -358,6 +357,7 @@ function crossValidate(pack: ResolvedPack, issue: (path: string, message: string
           if (!f.name.endsWith(ext)) issue(where, `mission file "${f.name}" must end with ${ext}`);
         }
       }
+      for (const message of tierIssues(item)) issue(where, message);
       if (item.type === 'broken-system') {
         if (item.extraFiles.length === 0) issue(where, 'broken-system needs several files ("files")');
         if (item.bugCount < 2) issue(where, 'broken-system needs bugCount ≥ 2 (connected faults)');

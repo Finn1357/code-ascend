@@ -4,6 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { loadPacksFromDirectory } from '../../src/core/content/nodeFs';
+import { TIER_RULES } from '../../src/core/challenges/tiers';
 import { isCodeChallenge } from '../../src/core/content/schema';
 import { availableAchievements } from '../../src/core/achievements/definitions';
 import { PACKS } from '../helpers/python';
@@ -62,7 +63,9 @@ describe('built-in content packs', async () => {
 
   it('every challenge has three tiered hints and an explanation', () => {
     for (const c of registry.allChallenges()) {
-      expect(c.hints.length, `${c.id} hints`).toBe(3);
+      // projects follow their tier's contract (independent: none, capstone: one nudge, …)
+      const tier = c.type === 'project' ? (c.tier ?? 'guided') : undefined;
+      expect(c.hints.length, `${c.id} hints`).toBe(tier ? TIER_RULES[tier].maxHints : 3);
       expect(c.explanation.length, `${c.id} explanation`).toBeGreaterThan(40);
     }
   });

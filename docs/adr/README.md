@@ -12,5 +12,6 @@
 | [0008](0008-typescript-missions.md) | TypeScript missions: strict type check in the host as a quality result, erased code on the Node harness, lazily loaded compiler bundle | Accepted |
 | [0009](0009-modes-and-new-mission-types.md) | Trials replay solved missions; Code Review / Debugging Detective with proof tests and real evidence; Test Writing as mutation testing in the harnesses; new content only on new leaf nodes | Accepted |
 | [0010](0010-weekly-ops-and-specializations.md) | Weekly Ops derived from real activity and settled as their own reward, no weekly streak; specialisations steer recommendations but never gate content | Accepted |
+| [0011](0011-modules-typescript-projects-and-tiers.md) | ES modules converted line-preservingly to CommonJS; TypeScript projects checked as one program under Node's type-stripping rules; project tiers with fixed rules; standalone export with generated tests | Accepted |
 
 Template: *Context → Decision → Consequences*. New ADRs get the next number and are never rewritten — superseded ones are marked as such.

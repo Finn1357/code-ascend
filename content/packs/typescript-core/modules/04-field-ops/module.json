@@ -1,6 +1,9 @@
 {
   "id": "field-ops",
   "title": "Field Ops",
-  "summary": "Review typed code that lies to the compiler and write tests that catch broken implementations.",
-  "items": ["challenge:unsafe-cast"]
+  "summary": "Review typed code that lies to the compiler and write typed tests that catch broken implementations.",
+  "items": [
+    "challenge:unsafe-cast",
+    "challenge:shield-grid"
+  ]
 }

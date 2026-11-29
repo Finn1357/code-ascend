@@ -7,11 +7,12 @@ import { promises as fsp } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { concealForNightmare, evaluate, toRunView } from '../core/challenges/evaluator';
-import { LANGUAGE_INFO, languageForFence, type LanguageId } from '../core/content/languages';
+import { languageForFence, type LanguageId } from '../core/content/languages';
 import { loadPacksFromDirectory } from '../core/content/nodeFs';
 import { ContentRegistry, type ReviewQuestion } from '../core/content/registry';
 import { isCodeChallenge, type CodeChallenge } from '../core/content/schema';
 import { mutationInputFor } from '../core/execution/harnessExecutor';
+import { buildStandaloneProject, mainExports } from '../core/export/standalone';
 import type { ExecutionOutcome } from '../core/execution/harnessTypes';
 import { GameError, GameService, gradeReviewAnswer, normalizeOutput, type Transaction } from '../core/game/gameService';
 import { isComebackActive } from '../core/learning/recommendations';
@@ -46,12 +47,6 @@ const MOOD: Partial<Record<NexusEvent, 'neutral' | 'success' | 'fail' | 'info'>>
   checkWrong: 'fail',
   predictWrong: 'fail',
 };
-
-function sameAnswer(a: number[], b: number[]): boolean {
-  const sa = [...new Set(a)].sort();
-  const sb = [...new Set(b)].sort();
-  return sa.length === sb.length && sa.every((v, i) => v === sb[i]);
-}
 
 export class AppController implements vscode.Disposable {
   private registry = ContentRegistry.empty();
@@ -726,36 +721,38 @@ export class AppController implements vscode.Disposable {
     const folder = picked?.[0];
     if (!folder) return;
     const target = path.join(folder.fsPath, `code-ascend-${challenge.localId}`);
+    const existing = await fsp.readdir(target).catch(() => [] as string[]);
+    if (existing.length > 0) {
+      const choice = await vscode.window.showWarningMessage(
+        `${target} already exists. Replace the project files in it? Other files in the folder stay untouched.`,
+        { modal: true },
+        'Replace',
+      );
+      if (choice !== 'Replace') return;
+    }
+    const sources = this.workspace.filesFor(challenge);
+    for (const f of sources) await this.workspace.saveIfDirty(f);
+    const files = await Promise.all(sources.map(async (f) => ({ name: path.basename(f), code: await fsp.readFile(f, 'utf8') })));
+    const tools = challenge.language === 'typescript' ? this.runtime.typescriptTools() : undefined;
+    const erase = (code: string) => {
+      const erased = tools?.eraseTypeScript(code);
+      return erased && 'js' in erased ? erased.js : null;
+    };
+    const project = buildStandaloneProject({
+      challenge,
+      files,
+      exportedNames: mainExports(challenge.language, files[0]?.code ?? '', erase),
+      ...(tools ? { typescriptVersion: tools.typescriptVersion } : {}),
+    });
     await fsp.mkdir(target, { recursive: true });
-    const source = this.workspace.fileFor(challenge);
-    const fileName = path.basename(source);
-    await fsp.copyFile(source, path.join(target, fileName));
-    const readme = [
-      `# ${challenge.title}`,
-      '',
-      challenge.objective,
-      '',
-      '## Briefing',
-      '',
-      challenge.briefing,
-      '',
-      '## Run',
-      '',
-      '```bash',
-      `${LANGUAGE_INFO[challenge.language].runCommand} ${fileName}`,
-      '```',
-      '',
-      `Skills: ${challenge.skills.join(', ')}`,
-      '',
-      '_Built while learning with CODE//ASCEND._',
-      '',
-    ].join('\n');
-    await fsp.writeFile(path.join(target, 'README.md'), readme, 'utf8');
-    const ignore = challenge.language === 'python' ? '__pycache__/\n*.pyc\n.venv/\n' : 'node_modules/\n';
-    await fsp.writeFile(path.join(target, '.gitignore'), ignore, 'utf8');
+    for (const f of project.files) await fsp.writeFile(path.join(target, f.path), f.content, 'utf8');
     await this.commit(this.game.markProjectExported(challengeId, target), { reward: false });
     from.post({ type: 'toast', level: 'success', message: `Project exported to ${target}` });
-    const choice = await vscode.window.showInformationMessage(`Project exported to ${target}. Initialise it as a Git repository with "git init" to start your own history.`, 'Open Folder');
+    for (const warning of project.warnings) void vscode.window.showWarningMessage(warning);
+    const choice = await vscode.window.showInformationMessage(
+      `Project exported to ${target} with its tests (${project.commands.test}). Initialise it as a Git repository with "git init" to start your own history.`,
+      'Open Folder',
+    );
     if (choice === 'Open Folder') await vscode.commands.executeCommand('vscode.openFolder', vscode.Uri.file(target), { forceNewWindow: true });
   }
 

@@ -7,6 +7,6 @@
   "language": "typescript",
   "locale": "en",
   "runtime": { "node": ">=18", "typescript": "6.0" },
-  "modules": ["01-type-basics", "02-narrowing-and-generics", "03-the-warden", "04-field-ops"],
+  "modules": ["01-type-basics", "02-narrowing-and-generics", "03-the-warden", "04-field-ops", "05-capstone"],
   "skillTree": "skilltree.json"
 }

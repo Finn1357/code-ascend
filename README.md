@@ -20,6 +20,7 @@ No account. No server. No telemetry. No mandatory AI. Everything runs and stays 
 - **New in 0.5.0 — Weekly Ops & specialisations** — three optional weekly objectives (no streaks, nothing lost when you skip a week) and a focus specialisation per course in the skill tree that steers your recommendations.
 - **New in 0.6.0 — Practice & statistics** — Memory Sync mixes in "what does this code print?" questions from verified lesson examples, and a statistics page shows active time (estimated, clearly labelled), solved missions per week, accuracy and when you reached each competence level per skill.
 - **New in 0.7.0 — Broken System & multi-file missions** — repair small applications spread over several files whose faults are connected (Python and JavaScript); mission files can live in a folder of your choice.
+- **New in 0.8.0 — Real projects** — project tiers from *guided* to *capstone*; two capstones built from several ES modules: *Signal Archive* (JavaScript) and *Dispatch Board* (TypeScript, type-checked across all files); typed test writing in TypeScript (*Shield Grid*). A finished project exports as a standalone project **with its own tests** (`npm test` or `python -m unittest`) — no CODE//ASCEND needed.
 - **Real execution** — an isolated Python process (or an optional locked-down Docker container) runs visible and hidden tests, AST code-quality checks and bonus objectives. Errors are underlined in the editor.
 - **Honest progression** — XP rewards effort exactly once (no farming); a separate competence model (*seen → understood → assisted → independent → transfer*) shows what you can actually do. 8 ranks, skill points, 30 achievements (some hidden), 8 themes.
 - **NEXUS** — a companion with five personalities (or none at all).
@@ -32,7 +33,7 @@ No account. No server. No telemetry. No mandatory AI. Everything runs and stays 
 
 ## Getting started
 
-1. Install the VSIX: *Extensions* view → `…` → *Install from VSIX…* → `code-ascend-0.3.0.vsix`.
+1. Install the VSIX: *Extensions* view → `…` → *Install from VSIX…* → `code-ascend-<version>.vsix` (the newest file, currently `code-ascend-0.8.0.vsix`).
 2. Click the CODE//ASCEND icon in the activity bar, or run **CODE//ASCEND: Open Command Center**.
 3. Follow the boot sequence. When a mission opens, write your code in the editor and press ▶ in the editor title bar (or `Ctrl+Alt+Enter`).
 
@@ -78,13 +79,17 @@ npm test                 # unit, execution and content verification (Vitest)
 npm run typecheck
 npm run test:integration # inside a real VS Code instance
 npm run preview          # webview in a browser with the real core engines (dev only)
+npm run lint             # ESLint · lint:tokens (design tokens) · lint:format (LF, whitespace)
+npm run check            # typecheck + all linters + tests
 npm run package          # VSIX (refuses to overwrite an existing version; bump package.json + CHANGELOG first)
 ```
 
+Contributing: [CONTRIBUTING.md](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Support](SUPPORT.md) · [Release checklist](RELEASE_CHECKLIST.md)
+
 Press **F5** in VS Code to launch an Extension Development Host.
 
-Documentation: [Product vision](PRODUCT_VISION.md) · [Architecture](ARCHITECTURE.md) · [Design system](DESIGN_SYSTEM.md) · [Game design](GAME_DESIGN.md) · [Content schema](CONTENT_SCHEMA.md) · [Security](SECURITY.md) · [Testing](TESTING.md) · [Roadmap](ROADMAP.md) · [ADRs](docs/adr/README.md)
+Documentation: [Product vision](PRODUCT_VISION.md) · [Architecture](ARCHITECTURE.md) · [Design system](DESIGN_SYSTEM.md) · [Game design](GAME_DESIGN.md) · [Content schema](CONTENT_SCHEMA.md) · [Security](SECURITY.md) · [Testing](TESTING.md) · [Roadmap](ROADMAP.md) · [Next steps](NEXT_STEPS.md) · [Technical debt](TECHNICAL_DEBT.md) · [Content backlog](CONTENT_BACKLOG.md) · [ADRs](docs/adr/README.md)
 
 ## License
 
-Not yet chosen — see `package.json` (`UNLICENSED`). Bundled third-party components: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Not yet chosen — see `package.json` (`UNLICENSED`) and the prepared options in [docs/LICENSE_DECISION.md](docs/LICENSE_DECISION.md). Bundled third-party components: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

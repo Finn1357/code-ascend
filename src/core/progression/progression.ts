@@ -2,6 +2,7 @@
  * Progression: idempotent XP ledger, level curve, ranks (level + competence gate), skill points.
  * Tuning values are documented in GAME_DESIGN.md §2–3.
  */
+import { TIER_RULES, tierOf } from '../challenges/tiers';
 import type { Challenge } from '../content/schema';
 import type { SaveData, XpEntry } from '../storage/saveData';
 
@@ -58,7 +59,7 @@ function roundTo5(n: number): number {
 export function baseXpFor(challenge: Challenge): number {
   if (challenge.xp) return challenge.xp;
   if (challenge.type === 'boss') return XP.boss;
-  if (challenge.type === 'project') return XP.project;
+  if (challenge.type === 'project') return roundTo5(XP.project * TIER_RULES[tierOf(challenge) ?? 'guided'].xpFactor);
   const base = XP.byDifficulty[challenge.difficulty] ?? 40;
   if (challenge.type === 'predict-output' || challenge.type === 'quiz') return roundTo5(base * 0.5);
   return base;

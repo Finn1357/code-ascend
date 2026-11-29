@@ -249,6 +249,37 @@ describe('CODE//ASCEND extension', function () {
     assert.ok(api.controller.snapshot.challenges[id]?.solvedAt, `the repaired system passes — ${JSON.stringify(last)}`);
   });
 
+  it('runs the TypeScript capstone: ES modules with .ts imports, type-checked across files, unsaved edits included', async () => {
+    const id = 'typescript-core:dispatch-board';
+    type Mission = { solutionCode: string; extraFiles: { name: string; solutionCode: string; starterCode: string }[] };
+    const registry = (api.controller as unknown as { registry: { challenge(id: string): Mission | undefined } }).registry;
+    const mission = registry.challenge(id);
+    assert.ok(mission && mission.extraFiles.length === 2, 'capstone with two extra files');
+    await api.controller.openChallenge(id);
+    const workspace = api.controller.workspace as unknown as { filesFor(c: unknown): string[] };
+    const files = workspace.filesFor(mission);
+    assert.deepStrictEqual(files.map((f) => f.split(/[\\/]/).pop()), ['dispatch-board.ts', 'types.ts', 'validate.ts']);
+    // the editor checks with the same rules as the grader
+    const tsconfig = JSON.parse(await fsp.readFile(files[0]!.replace(/dispatch-board\.ts$/, 'tsconfig.json'), 'utf8')) as { compilerOptions: Record<string, unknown> };
+    assert.strictEqual(tsconfig.compilerOptions.verbatimModuleSyntax, true);
+    assert.strictEqual(tsconfig.compilerOptions.allowImportingTsExtensions, true);
+
+    await api.controller.runTests(id);
+    assert.strictEqual(api.controller.snapshot.challenges[id]?.solvedAt, undefined, 'the starter does not pass');
+
+    await replaceMissionText(api, id, mission.solutionCode);
+    for (const [i, extra] of mission.extraFiles.entries()) {
+      const doc = await vscode.workspace.openTextDocument(vscode.Uri.file(files[i + 1]!));
+      const edit = new vscode.WorkspaceEdit();
+      edit.replace(doc.uri, new vscode.Range(0, 0, doc.lineCount, 0), extra.solutionCode);
+      assert.ok(await vscode.workspace.applyEdit(edit), `edit ${extra.name}`);
+      assert.ok(doc.isDirty, `${extra.name} is left unsaved on purpose`);
+    }
+    await api.controller.runTests(id);
+    const last = (api.controller as unknown as { lastResults: Map<string, unknown> }).lastResults.get(id);
+    assert.ok(api.controller.snapshot.challenges[id]?.solvedAt, `the finished board passes tests and the cross-file type check — ${JSON.stringify(last)}`);
+  });
+
   it('can still find the embedded VS Code Node runtime without a PATH entry', async () => {
     const embedded = embeddedNodeCandidate(process.execPath);
     const result = await detectNode(new LocalProcessRunner(), undefined, embedded);

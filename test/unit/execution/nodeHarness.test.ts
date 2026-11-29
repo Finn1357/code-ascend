@@ -121,10 +121,21 @@ describe.skipIf(!runtime)('node harness', () => {
     expect(o.durationMs).toBe(0);
   });
 
-  it('explains that mission files do not use export', async () => {
-    const o = await run('export function f() { return 1; }\n', [{ kind: 'call', function: 'f', expected: 1 }]);
+  // Since 0.8.0 (ADR 0011) mission files may be ES modules: they run through the CommonJS conversion.
+  it('runs a mission file that uses export, keeping its error lines', async () => {
+    const o = await run('export function f() {\n  return 1;\n}\nexport const g = () => {\n  return null.x;\n};\n', [
+      { kind: 'call', function: 'f', expected: 1 },
+      { kind: 'call', function: 'g', expected: 1 },
+    ]);
+    expect(o.result?.status).toBe('ok');
+    expect(o.result?.tests.map((t) => t.status)).toEqual(['passed', 'error']);
+    expect(o.result?.tests[1]?.error?.line).toBe(5);
+  });
+
+  it('still rejects module features the harness cannot provide', async () => {
+    const o = await run('export const f = async () => 1;\nawait f();\n', [{ kind: 'call', function: 'f', expected: 1 }]);
     expect(o.result?.status).toBe('syntax-error');
-    expect(o.result?.syntax?.message).toMatch(/plain scripts/);
+    expect(o.result?.syntax?.message).toMatch(/Top-level `await`/);
   });
 
   it('filters stack traces to the learner file and reports the line', async () => {

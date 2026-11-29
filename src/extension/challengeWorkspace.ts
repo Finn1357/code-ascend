@@ -6,7 +6,7 @@
 import * as vscode from 'vscode';
 import { promises as fsp } from 'node:fs';
 import path from 'node:path';
-import { TS_ENV_DECLARATIONS, TS_ENV_FILE, TS_MISSION_TSCONFIG } from '../core/analysis/tsEnv';
+import { TS_ENV_DECLARATIONS, TS_ENV_FILE, TS_MISSION_TSCONFIG, TS_TEST_DECLARATIONS, TS_TEST_ENV_FILE, upgradeMissionTsconfig } from '../core/analysis/tsEnv';
 import { LANGUAGE_INFO, LANGUAGES, missionFileName, type LanguageId } from '../core/content/languages';
 import type { CodeChallenge } from '../core/content/schema';
 import type { Evaluation } from '../core/challenges/evaluator';
@@ -49,7 +49,7 @@ const JSCONFIG = `${JSON.stringify({ compilerOptions: { target: 'ES2022', lib: [
 /** TypeScript mission folders get the grader's exact compiler settings plus the harness globals. */
 const TSCONFIG = `${JSON.stringify(TS_MISSION_TSCONFIG, null, 2)}\n`;
 
-const PROJECT_FILES = new Set(['jsconfig.json', 'tsconfig.json', TS_ENV_FILE]);
+const PROJECT_FILES = new Set(['jsconfig.json', 'tsconfig.json', TS_ENV_FILE, TS_TEST_ENV_FILE]);
 
 export class ChallengeWorkspace implements vscode.Disposable {
   readonly root: string;
@@ -89,7 +89,11 @@ export class ChallengeWorkspace implements vscode.Disposable {
     const dir = path.dirname(file);
     if (language === 'javascript') await this.writeIfMissing(path.join(dir, 'jsconfig.json'), JSCONFIG);
     if (language === 'typescript') {
-      await this.writeIfMissing(path.join(dir, 'tsconfig.json'), TSCONFIG);
+      const tsconfig = path.join(dir, 'tsconfig.json');
+      await this.writeIfMissing(tsconfig, TSCONFIG);
+      // Folders created by 0.3–0.7 get the current options, unless the learner edited the file.
+      const upgraded = upgradeMissionTsconfig(await fsp.readFile(tsconfig, 'utf8').catch(() => ''));
+      if (upgraded) await fsp.writeFile(tsconfig, upgraded, 'utf8');
       await this.writeIfMissing(path.join(dir, TS_ENV_FILE), TS_ENV_DECLARATIONS);
     }
   }
@@ -142,6 +146,10 @@ export class ChallengeWorkspace implements vscode.Disposable {
   /** Test-writing: the code under test sits next to the learner's tests, readable and importable (always the pristine version). */
   private async writeSubject(challenge: CodeChallenge): Promise<void> {
     if (!challenge.mutation) return;
+    if (challenge.language === 'typescript') {
+      // the editor needs the same `test` / `assert` declarations as the grader
+      await fsp.writeFile(path.join(path.dirname(this.fileFor(challenge)), TS_TEST_ENV_FILE), TS_TEST_DECLARATIONS, 'utf8');
+    }
     const subject = path.join(path.dirname(this.fileFor(challenge)), `${challenge.mutation.module}${LANGUAGE_INFO[challenge.language].extension}`);
     await fsp.writeFile(subject, challenge.mutation.subjectCode, 'utf8');
   }

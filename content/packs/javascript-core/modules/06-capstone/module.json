@@ -1,0 +1,6 @@
+{
+  "id": "capstone",
+  "title": "Capstone: Signal Archive",
+  "summary": "Your first real multi-file program: a log analyser built as ES modules in four milestones — and exportable as a standalone Node project with tests.",
+  "items": ["challenge:signal-archive"]
+}

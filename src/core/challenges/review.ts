@@ -22,7 +22,8 @@ export interface ReviewGrade {
   questionCorrect?: boolean;
 }
 
-function sameAnswer(a: number[], b: number[]): boolean {
+/** Same set of option indices (order and duplicates ignored) — used by quizzes, checks and reviews. */
+export function sameAnswer(a: number[], b: number[]): boolean {
   const sa = [...new Set(a)].sort();
   const sb = [...new Set(b)].sort();
   return sa.length === sb.length && sa.every((v, i) => v === sb[i]);

@@ -1397,7 +1397,7 @@
   min-height: 0;
   background: var(--ca-accent);
   border-radius: 4px 4px 0 0;
-  transition: filter var(--ca-dur-fast, 120ms) ease;
+  transition: filter var(--ca-dur-1) var(--ca-ease);
 }
 .ca-chart__slot[data-active='true'] .ca-chart__bar {
   filter: brightness(1.25);

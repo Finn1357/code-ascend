@@ -1,0 +1,34 @@
+{
+  "id": "shield-grid",
+  "type": "test-writing",
+  "title": "Shield Grid",
+  "difficulty": 3,
+  "minutes": 18,
+  "skills": ["ts.testing", "ts.objects", "ts.unions"],
+  "objective": "Write typed tests that tell correct code from broken code — boundaries, empty input, rounding and filtered data.",
+  "briefing": "`grid.ts` (next to your file) works correctly:\n\n- `averageCharge(panels)` — the average charge of the **online** panels, **rounded down**; `0` when no panel is online\n- `chargeStatus(charge)` — `'critical'` below 20, `'low'` below 50, otherwise `'stable'`\n- `needsRecharge(panels, threshold)` — the ids of the **online** panels below `threshold`, in grid order\n\nDo not change it — **test** it. Register tests with `test('name', () => { ... })` and check results with `assert.equal(actual, expected)` (strict) or `assert.deepEqual`. CODE//ASCEND runs your tests against the correct version and against six broken copies (*mutants*):\n\n- every test must **pass** on the correct version\n- every mutant must make **at least one** test fail\n- your tests are **type-checked** like the code: a `Panel` without `online` or a charge given as text is a type error\n\nWrite at least 4 tests.",
+  "story": "The shield grid reports \"stable\" while panels flicker out one by one. Someone patched the monitor six times last month. Before anyone patches it again, the grid gets tests.",
+  "hints": [
+    "A mutant changes one comparison, one rounding call or drops one check. For every rule in the briefing, ask: which input sits exactly on its edge?",
+    "Test a grid with an offline panel, a grid where nothing is online, an average like 12.5, the charges 20 and 50 exactly, and needsRecharge with an offline panel below the threshold.",
+    "`averageCharge([panel('a', 40), panel('b', 0, false)])` is 40, `averageCharge([])` is 0, `averageCharge([panel('a', 10), panel('b', 15)])` is 12, `chargeStatus(20)` is `'low'`, `chargeStatus(50)` is `'stable'`."
+  ],
+  "explanation": "Mutation testing measures whether tests can *detect* bugs. The six mutants are realistic slips: dividing by all panels instead of the online ones, a missing guard for an empty grid (`0 / 0` is `NaN`), `Math.round` instead of `Math.floor`, `<=` instead of `<` at either threshold, and a filter that forgets `online`. Tests with comfortable values (two online panels averaging 50) pass on every one of them. The tests that catch real bugs sit on the edges — and in TypeScript they are typed: the `panel()` helper builds valid fixtures, so a test can never accidentally pass a shape the real code would never see.",
+  "starter": "starter.ts",
+  "solution": "solution.ts",
+  "mutation": {
+    "module": "grid",
+    "subject": "grid.ts",
+    "minTests": 4,
+    "mutants": [
+      { "id": "offline-counted", "title": "Offline panels lower the average", "file": "mutants/offline-counted.ts", "hint": "Average a grid that has an offline panel." },
+      { "id": "empty-grid", "title": "A grid with nothing online gives NaN", "file": "mutants/empty-grid.ts", "hint": "What is the average of an empty grid?" },
+      { "id": "rounding", "title": "The average is rounded to the nearest number", "file": "mutants/rounding.ts", "hint": "Pick charges whose average ends in .5." },
+      { "id": "critical-edge", "title": "A charge of exactly 20 counts as critical", "file": "mutants/critical-edge.ts", "hint": "Test the lower threshold exactly." },
+      { "id": "stable-edge", "title": "A charge of exactly 50 counts as low", "file": "mutants/stable-edge.ts", "hint": "Test the upper threshold exactly." },
+      { "id": "recharge-offline", "title": "Offline panels are sent to recharge", "file": "mutants/recharge-offline.ts", "hint": "Put an offline panel below the threshold." }
+    ]
+  },
+  "quality": [{ "rule": "no-any" }],
+  "followUp": []
+}

@@ -1,6 +1,7 @@
 {
   "id": "neon-market",
   "type": "project",
+  "tier": "guided",
   "title": "Neon Market",
   "difficulty": 4,
   "minutes": 60,
