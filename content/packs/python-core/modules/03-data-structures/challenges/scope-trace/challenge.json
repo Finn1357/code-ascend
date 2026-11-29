@@ -1,0 +1,23 @@
+{
+  "id": "scope-trace",
+  "type": "predict-output",
+  "title": "Scope Trace",
+  "difficulty": 3,
+  "minutes": 6,
+  "skills": [
+    "py.parameters",
+    "py.functions"
+  ],
+  "objective": "Predict which variable each name refers to — local, enclosing or global — and what a None default does.",
+  "briefing": "Predict the output exactly, one line per `print()`. Lists print like `[0]`.",
+  "story": "Three functions, one name, three different values. The night shift swore the variable \"changed by itself\".",
+  "hints": [
+    "LEGB: local, enclosing, global, built-in. Which `level` does each function find first?",
+    "Assigning `level = \"local\"` inside `shadow` creates a new local name — the global one is untouched.",
+    "`bump` creates a fresh list on every call without an argument, because the default is `None`."
+  ],
+  "explanation": "`show` has no local `level`, so it finds the global one. `shadow` assigns, so its `level` is local. `inner` finds `level` in the enclosing function `make`. None of them changes the global, so the second line is `global`. `bump()` starts from a new empty list each time (the default is `None`, not a shared list) and appends `0`; `bump([7])` appends the current length `1`.",
+  "snippet": "snippet.py",
+  "expected": "global local enclosing\nglobal\n[0] [0] [7, 1]\n",
+  "followUp": []
+}

@@ -1,0 +1,97 @@
+{
+  "id": "cargo-manifest",
+  "type": "complete-code",
+  "title": "Cargo Manifest",
+  "difficulty": 3,
+  "minutes": 12,
+  "skills": [
+    "py.dataclasses",
+    "py.classes"
+  ],
+  "objective": "Complete a dataclass model: methods on generated classes, a default_factory list, frozen values and a duplicate check.",
+  "briefing": "The two dataclasses are declared — `Crate` is frozen, `Manifest` holds a list of crates. Implement the four methods of `Manifest`:\n\n- **`add(crate)`** — append the crate; a crate whose `id` is already on board raises a `ValueError`\n- **`total_weight()`** — the sum of all weights, rounded to 2 decimals\n- **`heaviest()`** — the heaviest crate (the first one on a tie), or `None` for an empty manifest\n- **`split_fragile()`** — a tuple `(fragile ids, other ids)`, both in loading order\n\nCheck that two manifests never share their list of crates — that is what `field(default_factory=list)` is for.",
+  "story": "Two ships left the dock with the same cargo list. Literally the same list: loading one ship loaded the other.",
+  "hints": [
+    "`any(c.id == crate.id for c in self.crates)` checks for a duplicate in one line.",
+    "For `heaviest`, keep the best crate so far and replace it only when a crate is **strictly** heavier — that keeps the first one on a tie.",
+    "Two list comprehensions give the two id lists; return them as a tuple: `return fragile, sturdy`."
+  ],
+  "explanation": "`@dataclass` already wrote `__init__`, `__repr__` and `__eq__`; you only add behaviour. `field(default_factory=list)` gives each manifest its own list — a plain `= []` would be refused by Python, precisely to prevent ships sharing cargo. Freezing `Crate` makes crates safe to share between manifests: nobody can change a weight after loading. A strict `>` in `heaviest` keeps the first crate on a tie, and returning a tuple from `split_fragile` makes \"two results\" one value the caller can unpack.",
+  "starter": "starter.py",
+  "solution": "solution.py",
+  "tests": [
+    {
+      "id": "total",
+      "name": "adds up the weights",
+      "kind": "expr",
+      "expected": 21.0,
+      "setup": "m = Manifest(\"Nomad\")\nm.add(Crate(\"A\", 2.5))\nm.add(Crate(\"B\", 9.25, fragile=True))\nm.add(Crate(\"C\", 9.25))",
+      "expr": "m.total_weight()"
+    },
+    {
+      "id": "heaviest",
+      "name": "the first of two equally heavy crates",
+      "kind": "expr",
+      "expected": "B",
+      "setup": "m = Manifest(\"Nomad\")\nm.add(Crate(\"A\", 2.5))\nm.add(Crate(\"B\", 9.25, fragile=True))\nm.add(Crate(\"C\", 9.25))",
+      "expr": "m.heaviest().id"
+    },
+    {
+      "id": "split",
+      "name": "fragile and other ids",
+      "kind": "expr",
+      "expected": [
+        [
+          "B"
+        ],
+        [
+          "A",
+          "C"
+        ]
+      ],
+      "setup": "m = Manifest(\"Nomad\")\nm.add(Crate(\"A\", 2.5))\nm.add(Crate(\"B\", 9.25, fragile=True))\nm.add(Crate(\"C\", 9.25))",
+      "expr": "m.split_fragile()"
+    },
+    {
+      "id": "duplicate",
+      "name": "an id can only be loaded once",
+      "kind": "raises",
+      "setup": "m = Manifest(\"Nomad\")\nm.add(Crate(\"A\", 2.5))\nm.add(Crate(\"B\", 9.25, fragile=True))\nm.add(Crate(\"C\", 9.25))",
+      "expr": "m.add(Crate(\"A\", 1))",
+      "exception": "ValueError"
+    },
+    {
+      "id": "empty",
+      "name": "an empty manifest",
+      "kind": "expr",
+      "expected": [
+        null,
+        0
+      ],
+      "expr": "(Manifest(\"Ghost\").heaviest(), Manifest(\"Ghost\").total_weight())",
+      "hidden": true,
+      "hint": "No crates: no heaviest, and a total of 0."
+    },
+    {
+      "id": "separate",
+      "name": "two manifests never share crates",
+      "kind": "expr",
+      "expected": 0,
+      "setup": "a = Manifest(\"A\")\nb = Manifest(\"B\")\na.add(Crate(\"X\", 1))",
+      "expr": "len(b.crates)",
+      "hidden": true,
+      "hint": "The list must be created per manifest."
+    },
+    {
+      "id": "rounding",
+      "name": "weights are rounded to 2 decimals",
+      "kind": "expr",
+      "expected": 0.3,
+      "setup": "m = Manifest(\"R\")\nm.add(Crate(\"a\", 0.1))\nm.add(Crate(\"b\", 0.2))",
+      "expr": "m.total_weight()",
+      "hidden": true,
+      "hint": "0.1 + 0.2 is not exactly 0.3 in binary — round the sum."
+    }
+  ],
+  "followUp": []
+}

@@ -12,7 +12,16 @@
     "lesson:dictionaries",
     "challenge:dict-trace",
     "challenge:inventory-count",
-    "challenge:last-transmission"
+    "challenge:last-transmission",
+    "lesson:sets-and-tuples",
+    "challenge:set-trace",
+    "challenge:crew-overlap",
+    "lesson:parameters-and-scope",
+    "challenge:log-line",
+    "challenge:scope-trace"
   ],
-  "placement": ["challenge:inventory-count", "challenge:last-transmission"]
+  "placement": [
+    "challenge:inventory-count",
+    "challenge:last-transmission"
+  ]
 }

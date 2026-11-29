@@ -1,0 +1,139 @@
+{
+  "id": "frame-stream",
+  "type": "write-code",
+  "title": "Frame Stream",
+  "difficulty": 3,
+  "minutes": 14,
+  "skills": [
+    "py.generators",
+    "py.loops"
+  ],
+  "objective": "Build a lazy pipeline with generator functions that works on an endless stream.",
+  "briefing": "The telemetry feed is an endless stream of text lines. Write three building blocks:\n\n- **`frames(lines)`** — a generator: for every line that is a whole number (optionally with `+` or `-`, spaces around allowed) yield its `int`; skip every other line\n- **`windows(values, size)`** — a generator yielding every run of `size` consecutive values as a tuple\n- **`take(n, iterable)`** — the first `n` values as a list, and **not one value more** is read from the iterable\n\nThe tests feed an endless stream into your pipeline — anything that tries to read everything first never finishes.",
+  "story": "The old telemetry tool loaded the whole feed into memory before it did anything. The feed does not end. Neither did the tool.",
+  "examples": [
+    {
+      "call": "list(frames([\"+12\", \"noise\", \" -4 \", \"7.5\", \"3\"]))",
+      "result": "[12, -4, 3]"
+    },
+    {
+      "call": "list(windows([1, 2, 3, 4], 3))",
+      "result": "[(1, 2, 3), (2, 3, 4)]"
+    }
+  ],
+  "hints": [
+    "`yield` inside a `for` loop over `lines` makes `frames` lazy. Check the text with `.strip()` and `.isdigit()` after an optional sign.",
+    "For windows, keep the last `size` values — `collections.deque(maxlen=size)` drops old values automatically.",
+    "In `take`, `break` as soon as you have `n` values, so the loop stops pulling from the iterable."
+  ],
+  "explanation": "Every stage pulls only what the next stage asks for: `take(3, frames(stream))` reads exactly as many lines as it takes to find three frames — which is why an endless stream works. A `deque` with `maxlen` is the natural sliding window: appending pushes the oldest value out. And `take` must `break` instead of collecting everything and slicing; that single line is the difference between a pipeline and a memory leak.",
+  "starter": "starter.py",
+  "solution": "solution.py",
+  "tests": [
+    {
+      "id": "frames",
+      "name": "keeps valid frames",
+      "kind": "expr",
+      "expected": [
+        12,
+        -4,
+        3
+      ],
+      "expr": "list(frames([\"+12\", \"noise\", \" -4 \", \"7.5\", \"3\", \"\", \"-\"]))"
+    },
+    {
+      "id": "windows",
+      "name": "sliding windows",
+      "kind": "expr",
+      "expected": [
+        [
+          1,
+          2,
+          3
+        ],
+        [
+          2,
+          3,
+          4
+        ]
+      ],
+      "expr": "list(windows([1, 2, 3, 4], 3))"
+    },
+    {
+      "id": "take",
+      "name": "takes the first values",
+      "kind": "call",
+      "function": "take",
+      "args": [
+        2,
+        [
+          5,
+          6,
+          7
+        ]
+      ],
+      "expected": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "endless",
+      "name": "works on an endless stream",
+      "kind": "expr",
+      "expected": [
+        7,
+        7,
+        7
+      ],
+      "expr": "take(3, frames((line for line in iter(lambda: '7', None))))",
+      "hidden": true,
+      "hint": "frames must be a generator (yield), and take must stop after n values."
+    },
+    {
+      "id": "endless-windows",
+      "name": "windows of an endless stream",
+      "kind": "expr",
+      "expected": [
+        [
+          7,
+          7
+        ],
+        [
+          7,
+          7
+        ]
+      ],
+      "expr": "take(2, windows(frames((line for line in iter(lambda: '7', None))), 2))",
+      "hidden": true,
+      "hint": "windows must also yield instead of building a list."
+    },
+    {
+      "id": "lazy",
+      "name": "take reads no further than it needs",
+      "kind": "expr",
+      "expected": [
+        [
+          1,
+          2
+        ],
+        3
+      ],
+      "expr": "(lambda it: (take(2, it), next(it)))(iter([1, 2, 3, 4]))",
+      "hidden": true,
+      "hint": "After taking two values, the third must still be there."
+    },
+    {
+      "id": "short",
+      "name": "fewer values than a window",
+      "kind": "expr",
+      "expected": [],
+      "expr": "list(windows([1, 2], 3))",
+      "hidden": true,
+      "hint": "No complete window, nothing to yield."
+    }
+  ],
+  "followUp": [
+    "spent-stream"
+  ]
+}

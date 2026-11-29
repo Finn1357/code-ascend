@@ -1,0 +1,113 @@
+{
+  "id": "log-line",
+  "type": "write-code",
+  "title": "Log Line",
+  "difficulty": 2,
+  "minutes": 10,
+  "skills": [
+    "py.parameters",
+    "py.formatting"
+  ],
+  "objective": "Write one function that accepts any number of tags and fields — with a keyword-only level and a clear error for nonsense.",
+  "briefing": "**`log_line(message, *tags, level=\"INFO\", **fields)`** returns one log line:\n\n- `[LEVEL] message`, then every tag as `#tag` in the order given, then every field as `key=value` **sorted by key** — all separated by single spaces\n- `level` may be given in any case (`\"warn\"`) and is shown upper-case; only `DEBUG`, `INFO`, `WARN` and `ERROR` exist — anything else raises a `ValueError`\n\nThe signature is already there. Your job is the body.",
+  "story": "Every module of the station logs differently. The incident report took six hours, five of them spent reading log formats.",
+  "examples": [
+    {
+      "call": "log_line(\"relay down\", \"grid\", level=\"warn\", relay=7, load=97)",
+      "result": "'[WARN] relay down #grid load=97 relay=7'"
+    },
+    {
+      "call": "log_line(\"boot\")",
+      "result": "'[INFO] boot'"
+    }
+  ],
+  "hints": [
+    "`tags` is a tuple and `fields` a dictionary — build a list of parts and `\" \".join` them.",
+    "`sorted(fields.items())` gives `(key, value)` pairs ordered by key.",
+    "Normalise with `level.upper()` and check it against a tuple of allowed levels before you build anything."
+  ],
+  "explanation": "`*tags` and `**fields` let one function serve every caller: no tags, ten tags, any fields. Because `level` comes after `*tags`, it can only be passed by name — a stray positional argument can never be mistaken for the level. Sorting the fields makes the output deterministic (dictionary order depends on the call), and validating the level early turns a typo into a clear error instead of a log line nobody filters for.",
+  "starter": "starter.py",
+  "solution": "solution.py",
+  "tests": [
+    {
+      "id": "plain",
+      "name": "a plain message",
+      "kind": "call",
+      "function": "log_line",
+      "args": [
+        "boot"
+      ],
+      "expected": "[INFO] boot"
+    },
+    {
+      "id": "full",
+      "name": "tags, level and sorted fields",
+      "kind": "call",
+      "function": "log_line",
+      "args": [
+        "relay down",
+        "grid",
+        "night"
+      ],
+      "expected": "[WARN] relay down #grid #night load=97 relay=7",
+      "kwargs": {
+        "level": "warn",
+        "relay": 7,
+        "load": 97
+      }
+    },
+    {
+      "id": "fields-only",
+      "name": "fields without tags",
+      "kind": "call",
+      "function": "log_line",
+      "args": [
+        "scan"
+      ],
+      "expected": "[DEBUG] scan zone=lab",
+      "kwargs": {
+        "level": "DEBUG",
+        "zone": "lab"
+      },
+      "hidden": true,
+      "hint": "No tags means no `#` parts."
+    },
+    {
+      "id": "bad-level",
+      "name": "an unknown level is an error",
+      "kind": "raises",
+      "function": "log_line",
+      "args": [
+        "x"
+      ],
+      "exception": "ValueError",
+      "kwargs": {
+        "level": "LOUD"
+      },
+      "hidden": true,
+      "hint": "Only DEBUG, INFO, WARN and ERROR exist."
+    },
+    {
+      "id": "order",
+      "name": "tags keep their order, fields are sorted",
+      "kind": "call",
+      "function": "log_line",
+      "args": [
+        "m",
+        "b",
+        "a"
+      ],
+      "expected": "[INFO] m #b #a a=1 b=2",
+      "kwargs": {
+        "b": 2,
+        "a": 1
+      },
+      "hidden": true,
+      "hint": "Tags are shown as given; only fields are sorted."
+    }
+  ],
+  "followUp": [
+    "scope-trace"
+  ]
+}

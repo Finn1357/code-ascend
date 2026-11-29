@@ -22,7 +22,11 @@
     { "id": "py.testing", "title": "Testing", "description": "Write tests that accept correct code and catch broken code.", "icon": "flask", "position": { "x": 4, "y": 5 }, "requires": ["py.comprehensions"] },
     { "id": "py.formatting", "title": "Formatting", "description": "Shape numbers and text exactly: width, alignment, padding, precision.", "icon": "string", "position": { "x": 4, "y": 2 }, "requires": ["py.strings"] },
     { "id": "py.op.blackout", "title": "Operation Blackout", "description": "A connected campaign: parse, validate, repair, recover and rebuild a dark relay grid.", "icon": "bolt", "position": { "x": 5, "y": 6 }, "requires": ["py.exceptions", "py.formatting"] },
-    { "id": "py.project.blackout-protocol", "kind": "project", "title": "Final Operation: The Blackout Protocol", "description": "A semi-guided project: turn a corrupted log into validated data and a report.", "icon": "blueprint", "position": { "x": 5, "y": 7 }, "requires": ["py.op.blackout"] }
+    { "id": "py.project.blackout-protocol", "kind": "project", "title": "Final Operation: The Blackout Protocol", "description": "A semi-guided project: turn a corrupted log into validated data and a report.", "icon": "blueprint", "position": { "x": 5, "y": 7 }, "requires": ["py.op.blackout"] },
+    { "id": "py.collections", "title": "Sets & Tuples", "description": "Fixed groups with tuples, unique members and set algebra with sets.", "icon": "list", "position": { "x": 3, "y": 4 }, "requires": ["py.dicts"] },
+    { "id": "py.parameters", "title": "Parameters & Scope", "description": "Defaults, keyword arguments, *args/**kwargs and where names live (LEGB).", "icon": "function", "position": { "x": 0, "y": 3 }, "requires": ["py.functions"] },
+    { "id": "py.generators", "title": "Generators", "description": "Lazy pipelines with yield: endless streams, generator expressions, itertools.", "icon": "loop", "position": { "x": 5, "y": 4 }, "requires": ["py.comprehensions"] },
+    { "id": "py.dataclasses", "title": "Dataclasses & Hints", "description": "Describe data with type hints and let @dataclass write the boilerplate.", "icon": "cube", "position": { "x": 0, "y": 7 }, "requires": ["py.classes"] }
   ],
   "specializations": [
     {"id": "bug-hunter", "title": "Bug Hunter", "description": "Read tracebacks, review code, write tests that catch regressions.", "icon": "bug", "nodes": ["core.debugging", "py.exceptions", "py.code-reading", "py.testing"]},

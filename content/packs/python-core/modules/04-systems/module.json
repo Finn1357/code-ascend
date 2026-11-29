@@ -13,6 +13,9 @@
     "lesson:clean-code",
     "challenge:spaghetti-protocol",
     "lesson:thinking-in-complexity",
-    "challenge:system-overload"
+    "challenge:system-overload",
+    "lesson:generators",
+    "challenge:frame-stream",
+    "challenge:spent-stream"
   ]
 }

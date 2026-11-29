@@ -2,5 +2,11 @@
   "id": "neon-market",
   "title": "Neon Market",
   "summary": "Classes and objects, then your first real project: a shop with a checkout terminal.",
-  "items": ["lesson:classes-and-objects", "challenge:data-drone", "challenge:neon-market"]
+  "items": [
+    "lesson:classes-and-objects",
+    "challenge:data-drone",
+    "lesson:dataclasses-and-type-hints",
+    "challenge:cargo-manifest",
+    "challenge:neon-market"
+  ]
 }

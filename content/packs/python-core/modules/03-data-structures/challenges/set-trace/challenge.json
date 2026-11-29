@@ -1,0 +1,24 @@
+{
+  "id": "set-trace",
+  "type": "predict-output",
+  "title": "Set Trace",
+  "difficulty": 2,
+  "minutes": 5,
+  "skills": [
+    "py.collections"
+  ],
+  "objective": "Predict set algebra, tuple packing and starred unpacking exactly.",
+  "briefing": "Write down exactly what the program prints, one line per `print()`; several values in one call are separated by a single space.",
+  "story": "Two patrol rosters, one overlap, and a scanner that compares words letter by letter.",
+  "hints": [
+    "`|` is everyone, `&` is the overlap, `-` is what only the left side has. `sorted()` gives a list.",
+    "`3, 4` without parentheses is still a tuple. `*rest` collects a **list**.",
+    "`set(\"listen\")` is the set of its letters. Does \"silent\" have the same letters?"
+  ],
+  "explanation": "The union has four names, the intersection one (`kai`), and `alpha - beta` leaves `ada` and `ix`. `point = 3, 4` packs a tuple; unpacking gives `x = 3`, `y = 4`. `first, *rest` takes the first element and collects the rest as a list. Finally `listen` and `silent` consist of the same letters — sets ignore order, so they are equal.",
+  "snippet": "snippet.py",
+  "expected": "['ada', 'ix', 'kai', 'vex']\n1 ['ada', 'ix']\n12 tuple\n10 [20, 30]\nTrue\n",
+  "followUp": [
+    "crew-overlap"
+  ]
+}

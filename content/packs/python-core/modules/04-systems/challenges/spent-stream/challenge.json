@@ -1,0 +1,80 @@
+{
+  "id": "spent-stream",
+  "type": "fix-bug",
+  "title": "Spent Stream",
+  "difficulty": 3,
+  "minutes": 10,
+  "skills": [
+    "py.generators",
+    "core.debugging"
+  ],
+  "objective": "Fix a generator that is not one, a generator that is used twice, and the empty case nobody thought of.",
+  "briefing": "`readings(lines)` should yield every numeric reading; `report(lines)` should say `3 readings · avg 20.0` — and `0 readings` when there are none.\n\nRight now `readings` returns too early, and `report` reads its values twice. Run the tests and look at the error messages and the actual values.",
+  "story": "The report blamed the sensors for a zero average. The sensors were fine — the report had read the data once, and then tried to count what was left.",
+  "hints": [
+    "`return` inside the loop ends the function at the first match. Which keyword hands out a value and keeps going?",
+    "After `sum(values)` the generator is used up — `list(values)` is empty. Make a list **once** and use it twice.",
+    "Use `yield int(line)`, then `values = list(readings(lines))`, and handle `if not values:` before dividing."
+  ],
+  "explanation": "`return` in a loop stops the function at the first valid line and returns a single `int` — `sum()` of an int fails. `yield` turns `readings` into a generator that produces every value. The second bug is the classic spent generator: `sum(values)` consumes every value, so `len(list(values))` counts nothing and the division by zero follows. Materialising the values once (`list(...)`) fixes both the count and the average, and the empty case gets its own early return instead of a `ZeroDivisionError`.",
+  "starter": "starter.py",
+  "solution": "solution.py",
+  "bugCount": 3,
+  "tests": [
+    {
+      "id": "report",
+      "name": "reports count and average",
+      "kind": "call",
+      "function": "report",
+      "args": [
+        [
+          "10",
+          "x",
+          "20",
+          "30"
+        ]
+      ],
+      "expected": "3 readings · avg 20.0"
+    },
+    {
+      "id": "readings",
+      "name": "yields every reading",
+      "kind": "expr",
+      "expected": [
+        5,
+        6
+      ],
+      "expr": "list(readings([\"5\", \"junk\", \"6\"]))"
+    },
+    {
+      "id": "empty",
+      "name": "no readings",
+      "kind": "call",
+      "function": "report",
+      "args": [
+        [
+          "noise",
+          ""
+        ]
+      ],
+      "expected": "0 readings",
+      "hidden": true,
+      "hint": "Check for an empty list before dividing."
+    },
+    {
+      "id": "single",
+      "name": "a single reading",
+      "kind": "call",
+      "function": "report",
+      "args": [
+        [
+          "7"
+        ]
+      ],
+      "expected": "1 readings · avg 7.0",
+      "hidden": true,
+      "hint": "The value must be counted after it was summed."
+    }
+  ],
+  "followUp": []
+}

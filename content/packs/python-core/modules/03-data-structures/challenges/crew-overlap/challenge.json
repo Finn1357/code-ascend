@@ -1,0 +1,159 @@
+{
+  "id": "crew-overlap",
+  "type": "write-code",
+  "title": "Crew Overlap",
+  "difficulty": 2,
+  "minutes": 10,
+  "skills": [
+    "py.collections",
+    "py.functions"
+  ],
+  "objective": "Answer roster questions with sets: who is everywhere, who joined, who left — and remove duplicates without losing the order.",
+  "briefing": "- **`shared(*rosters)`** — the names that appear in **every** roster given, sorted. No rosters at all: `[]`.\n- **`roster_change(old, new)`** — `{\"joined\": [...], \"left\": [...], \"stayed\": n}`: who is new, who is gone (both sorted), and how many are in both.\n- **`unique_in_order(names)`** — each name once, in the order it first appeared (a set alone would lose the order).",
+  "story": "The planner keeps scheduling Kai twice, and nobody can say who actually changed shifts this week.",
+  "examples": [
+    {
+      "call": "shared([\"ada\", \"kai\"], [\"kai\", \"ix\"])",
+      "result": "['kai']"
+    },
+    {
+      "call": "unique_in_order([\"kai\", \"ada\", \"kai\"])",
+      "result": "['kai', 'ada']"
+    }
+  ],
+  "hints": [
+    "Turn each roster into a `set` and combine them with `&`, `-` and `len()`.",
+    "`*rosters` collects any number of arguments into a tuple. Start from the first roster and intersect with the rest.",
+    "For the order: keep a `seen` set for fast checks and a result list for the order."
+  ],
+  "explanation": "Sets turn roster questions into one operator each: intersection for \"in every roster\", difference for joined/left, and the size of the intersection for \"stayed\". `*rosters` lets `shared` take any number of rosters. `unique_in_order` shows the classic pairing of a set (fast \"have I seen it?\") with a list (the order) — a set alone forgets the order, a list alone is slow to search.",
+  "starter": "starter.py",
+  "solution": "solution.py",
+  "tests": [
+    {
+      "id": "shared",
+      "name": "names in every roster",
+      "kind": "call",
+      "function": "shared",
+      "args": [
+        [
+          "ada",
+          "kai",
+          "ix"
+        ],
+        [
+          "kai",
+          "ix",
+          "vex"
+        ],
+        [
+          "ix",
+          "kai"
+        ]
+      ],
+      "expected": [
+        "ix",
+        "kai"
+      ]
+    },
+    {
+      "id": "shared-none",
+      "name": "no rosters, no names",
+      "kind": "call",
+      "function": "shared",
+      "args": [],
+      "expected": [],
+      "hidden": true,
+      "hint": "With no rosters there is nothing in common."
+    },
+    {
+      "id": "shared-one",
+      "name": "a single roster",
+      "kind": "call",
+      "function": "shared",
+      "args": [
+        [
+          "kai",
+          "ada",
+          "kai"
+        ]
+      ],
+      "expected": [
+        "ada",
+        "kai"
+      ],
+      "hidden": true,
+      "hint": "One roster: all of its names, each once."
+    },
+    {
+      "id": "change",
+      "name": "who joined, who left",
+      "kind": "call",
+      "function": "roster_change",
+      "args": [
+        [
+          "ada",
+          "kai",
+          "ix"
+        ],
+        [
+          "kai",
+          "vex",
+          "ada"
+        ]
+      ],
+      "expected": {
+        "joined": [
+          "vex"
+        ],
+        "left": [
+          "ix"
+        ],
+        "stayed": 2
+      }
+    },
+    {
+      "id": "change-dupes",
+      "name": "duplicates do not count twice",
+      "kind": "call",
+      "function": "roster_change",
+      "args": [
+        [
+          "ada",
+          "ada"
+        ],
+        [
+          "ada"
+        ]
+      ],
+      "expected": {
+        "joined": [],
+        "left": [],
+        "stayed": 1
+      },
+      "hidden": true,
+      "hint": "Compare sets, not lists."
+    },
+    {
+      "id": "unique",
+      "name": "keeps the first appearance",
+      "kind": "call",
+      "function": "unique_in_order",
+      "args": [
+        [
+          "kai",
+          "ada",
+          "kai",
+          "ix",
+          "ada"
+        ]
+      ],
+      "expected": [
+        "kai",
+        "ada",
+        "ix"
+      ]
+    }
+  ],
+  "followUp": []
+}
