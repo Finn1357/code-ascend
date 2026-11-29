@@ -1,0 +1,104 @@
+{
+  "id": "audit-trail",
+  "type": "write-code",
+  "title": "Audit Trail",
+  "difficulty": 4,
+  "minutes": 15,
+  "skills": [
+    "py.decorators",
+    "py.parameters",
+    "py.exceptions"
+  ],
+  "objective": "Write a decorator factory that logs every call, its result or its error — and a caching decorator — without changing the functions they wrap.",
+  "briefing": "- **`audited(log)`** returns a decorator. Every call of a decorated function appends one line to `log`:\n  - success: `add(2, 3) -> 5` — positional arguments with `repr()`, then keyword arguments as `key=value` **sorted by key**, then `->` and the `repr()` of the result\n  - error: `vault_open('X') !! KeyError` — and the exception continues to the caller\n- **`memoize(func)`** — calls `func` only once per tuple of (positional, hashable) arguments and returns the stored result afterwards.\n\nBoth decorators keep the decorated function's `__name__`.",
+  "story": "Someone opened the vault twice last night. The vault functions log nothing. The auditors want every call on record — without anyone editing forty functions.",
+  "examples": [
+    {
+      "call": "log = []; audited(log)(lambda a, b=0: a + b)(1, b=4)",
+      "result": "log == ['<lambda>(1, b=4) -> 5']"
+    }
+  ],
+  "hints": [
+    "Three levels: `audited(log)` returns `decorate(func)`, which returns `wrapper(*args, **kwargs)`. Put `@wraps(func)` on the wrapper.",
+    "Build the call text once: `[repr(a) for a in args]` plus `f\"{k}={v!r}\"` for `sorted(kwargs.items())`, joined with `\", \"`.",
+    "Use `try / except Exception as error: log.append(...); raise` — a bare `raise` re-raises the same exception. For memoize, a dictionary keyed by `args`."
+  ],
+  "explanation": "A decorator factory needs one level per thing it receives: the configuration (`log`), the function, and the call's arguments. Closures connect them — `wrapper` sees both `log` and `func`. Logging inside `try/except` with a bare `raise` records the failure without hiding it: the caller still gets the original exception with its traceback. `memoize` keys its cache by the argument tuple, which is why the arguments must be hashable; `@wraps` keeps the name, so audit lines and error messages still say `add`, not `wrapper`.",
+  "starter": "starter.py",
+  "solution": "solution.py",
+  "tests": [
+    {
+      "id": "calls",
+      "name": "logs calls with sorted keyword arguments",
+      "kind": "expr",
+      "expected": [
+        "add(2, 3) -> 5",
+        "add(1, b=4) -> 5"
+      ],
+      "setup": "log = []\n@audited(log)\ndef add(a, b=0):\n    return a + b\nadd(2, 3)\nadd(1, b=4)",
+      "expr": "log"
+    },
+    {
+      "id": "repr",
+      "name": "arguments and results use repr",
+      "kind": "expr",
+      "expected": [
+        "tag('vault', sep='/') -> 'vault/X'"
+      ],
+      "setup": "log = []\n@audited(log)\ndef tag(name, *, sep='-'):\n    return sep.join([name, 'X'])\ntag('vault', sep='/')",
+      "expr": "log"
+    },
+    {
+      "id": "error",
+      "name": "errors are logged and re-raised",
+      "kind": "expr",
+      "expected": [
+        "vault_open('X') !! KeyError",
+        "denied"
+      ],
+      "setup": "log = []\n@audited(log)\ndef vault_open(code):\n    raise KeyError(code)\ntry:\n    vault_open('X')\nexcept KeyError:\n    log.append('denied')",
+      "expr": "log"
+    },
+    {
+      "id": "name",
+      "name": "the name survives",
+      "kind": "expr",
+      "expected": "seal",
+      "setup": "log = []\n@audited(log)\ndef seal():\n    return True",
+      "expr": "seal.__name__",
+      "hidden": true,
+      "hint": "functools.wraps."
+    },
+    {
+      "id": "memo",
+      "name": "memoize computes once per argument",
+      "kind": "expr",
+      "expected": [
+        [
+          4,
+          5
+        ],
+        16,
+        "slow"
+      ],
+      "setup": "calls = []\n@memoize\ndef slow(n):\n    calls.append(n)\n    return n * n\nslow(4)\nslow(4)\nslow(5)",
+      "expr": "[calls, slow(4), slow.__name__]"
+    },
+    {
+      "id": "memo-args",
+      "name": "several arguments form one key",
+      "kind": "expr",
+      "expected": 2,
+      "setup": "calls = []\n@memoize\ndef route(a, b):\n    calls.append((a, b))\n    return a + b\nroute(1, 2)\nroute(2, 1)\nroute(1, 2)",
+      "expr": "len(calls)",
+      "hidden": true,
+      "hint": "(1, 2) and (2, 1) are different keys."
+    }
+  ],
+  "quality": [
+    {
+      "rule": "no-bare-except"
+    }
+  ],
+  "followUp": []
+}

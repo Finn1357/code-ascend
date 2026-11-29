@@ -1,0 +1,16 @@
+{
+  "id": "deep-core",
+  "title": "Deep Core",
+  "summary": "Advanced Python tools for real programs: regular expressions, context managers and decorators.",
+  "items": [
+    "lesson:regular-expressions",
+    "challenge:regex-trace",
+    "challenge:callsign-scanner",
+    "lesson:context-managers",
+    "challenge:airlock",
+    "challenge:leaky-session",
+    "lesson:decorators",
+    "challenge:decorator-trace",
+    "challenge:audit-trail"
+  ]
+}

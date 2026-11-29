@@ -1,0 +1,58 @@
+{
+  "id": "leaky-session",
+  "type": "fix-bug",
+  "title": "Leaky Session",
+  "difficulty": 3,
+  "minutes": 10,
+  "skills": [
+    "py.context-managers",
+    "py.generators"
+  ],
+  "objective": "Repair a @contextmanager that skips its clean-up on errors and reports a value computed too early.",
+  "briefing": "`with session(\"T1\", log) as read:` should log `open T1`, let the block call `read(value)`, and **always** end with `close T1: <n> readings` — also when the block raises.\n\nTwo things are wrong. One of them only shows up when the block fails.",
+  "story": "Sensor T1 has been \"open\" since Tuesday. The close log claims it never read anything. It read 40 000 values.",
+  "hints": [
+    "What happens to the line after `yield` when the `with` block raises an exception?",
+    "`count` is computed before `yield` — before the block has read anything.",
+    "Wrap the `yield` in `try:` / `finally:` and compute `len(readings)` inside the `finally`."
+  ],
+  "explanation": "In a `@contextmanager`, the exception from the `with` block is raised **at the `yield`**. Without `try/finally`, the clean-up after the `yield` is skipped — the sensor stays open. The second bug is about time: `count = len(readings)` runs during the set-up, when nothing has been read, so the close line always says 0. Counting inside the `finally` uses the final value.",
+  "starter": "starter.py",
+  "solution": "solution.py",
+  "bugCount": 2,
+  "tests": [
+    {
+      "id": "count",
+      "name": "counts the readings",
+      "kind": "expr",
+      "expected": [
+        "open T1",
+        "close T1: 2 readings"
+      ],
+      "setup": "log = []\nwith session('T1', log) as read:\n    read(4)\n    read(5)",
+      "expr": "log"
+    },
+    {
+      "id": "error-close",
+      "name": "closes when the block fails",
+      "kind": "expr",
+      "expected": [
+        "open T2",
+        "close T2: 1 readings"
+      ],
+      "setup": "log = []\ntry:\n    with session('T2', log) as read:\n        read(1)\n        raise ValueError('bad reading')\nexcept ValueError:\n    pass",
+      "expr": "log"
+    },
+    {
+      "id": "error-escapes",
+      "name": "the error still reaches the caller",
+      "kind": "raises",
+      "setup": "log = []\ndef run():\n    with session('T3', log):\n        raise ValueError('x')",
+      "expr": "run()",
+      "exception": "ValueError",
+      "hidden": true,
+      "hint": "finally cleans up but does not swallow the exception."
+    }
+  ],
+  "followUp": []
+}

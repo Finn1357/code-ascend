@@ -1,0 +1,94 @@
+{
+  "id": "airlock",
+  "type": "write-code",
+  "title": "Airlock",
+  "difficulty": 3,
+  "minutes": 12,
+  "skills": [
+    "py.context-managers",
+    "py.classes",
+    "py.exceptions"
+  ],
+  "objective": "Write a context manager class that always cleans up, reports errors and suppresses exactly one kind of exception.",
+  "briefing": "Implement the context manager **`Airlock(log)`** (`log` is a list it appends to):\n\n- entering the `with` block appends `\"seal\"` and gives the airlock itself to `as`\n- `cycle()` appends `\"cycle\"` and counts it in `self.cycles`\n- leaving the block appends `\"open\"` — **always**. If the block raised, first append `\"alarm: <ExceptionName>\"`\n- a `PressureWarning` (and its subclasses) is handled by the airlock: it does **not** leave the `with` block. Every other exception continues as usual.",
+  "story": "The last airlock controller crashed on a pressure warning and left both doors open. The one before swallowed every error, including the hull breach.",
+  "hints": [
+    "`__enter__` returns `self` — that is what `with Airlock(log) as a:` puts into `a`.",
+    "`__exit__(self, exc_type, exc, tb)` gets `None` for `exc_type` when the block finished normally.",
+    "Return `True` only for pressure warnings: `return exc_type is not None and issubclass(exc_type, PressureWarning)`."
+  ],
+  "explanation": "`__exit__` is the one place that runs on every way out of the block — normal end, exception, even `return` inside it — so the \"open\" log line belongs there. Its return value decides what happens to an exception: truthy suppresses it, falsy lets it continue. Checking the type with `issubclass` suppresses exactly the warnings the airlock is responsible for; everything else, from a `ValueError` to a hull breach, still reaches the code that must deal with it.",
+  "starter": "starter.py",
+  "solution": "solution.py",
+  "tests": [
+    {
+      "id": "normal",
+      "name": "a normal cycle",
+      "kind": "expr",
+      "expected": [
+        [
+          "seal",
+          "cycle",
+          "cycle",
+          "open"
+        ],
+        2
+      ],
+      "setup": "log = []\nwith Airlock(log) as a:\n    a.cycle()\n    a.cycle()",
+      "expr": "[log, a.cycles]"
+    },
+    {
+      "id": "warning",
+      "name": "a pressure warning is handled",
+      "kind": "expr",
+      "expected": [
+        "seal",
+        "alarm: PressureWarning",
+        "open",
+        "shift continues"
+      ],
+      "setup": "log = []\nwith Airlock(log):\n    raise PressureWarning('low')\nlog.append('shift continues')",
+      "expr": "log"
+    },
+    {
+      "id": "error",
+      "name": "other errors still escape",
+      "kind": "raises",
+      "setup": "log = []\ndef run():\n    with Airlock(log):\n        raise ValueError('boom')",
+      "expr": "run()",
+      "exception": "ValueError"
+    },
+    {
+      "id": "error-log",
+      "name": "and are still logged",
+      "kind": "expr",
+      "expected": [
+        "seal",
+        "alarm: KeyError",
+        "open",
+        "caught"
+      ],
+      "setup": "log = []\ntry:\n    with Airlock(log):\n        raise KeyError('door')\nexcept KeyError:\n    log.append('caught')",
+      "expr": "log",
+      "hidden": true,
+      "hint": "Log the alarm and \"open\" — then let the exception continue."
+    },
+    {
+      "id": "subclass",
+      "name": "subclasses of PressureWarning count too",
+      "kind": "expr",
+      "expected": [
+        "seal",
+        "alarm: Leak",
+        "open"
+      ],
+      "setup": "class Leak(PressureWarning):\n    pass\nlog = []\nwith Airlock(log):\n    raise Leak()",
+      "expr": "log",
+      "hidden": true,
+      "hint": "Use issubclass, not ==."
+    }
+  ],
+  "followUp": [
+    "leaky-session"
+  ]
+}

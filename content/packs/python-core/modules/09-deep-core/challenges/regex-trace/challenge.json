@@ -1,0 +1,24 @@
+{
+  "id": "regex-trace",
+  "type": "predict-output",
+  "title": "Regex Trace",
+  "difficulty": 3,
+  "minutes": 6,
+  "skills": [
+    "py.regex"
+  ],
+  "objective": "Predict groups, flags, greedy and lazy matching, match versus search, and split with a pattern.",
+  "briefing": "Six lines. Predict the exact output; lists print like `['7', '42']`.",
+  "story": "The log parser and the night shift disagree about what the pattern matches. The parser is always right. Find out why.",
+  "hints": [
+    "`findall` with one group returns the group, not the whole match. `IGNORECASE` lets `ID` match `id`.",
+    "`re.match` only looks at the **start** of the string; `search` looks everywhere.",
+    "`[;,]\\s*` eats a separator and the spaces **after** it — not the spaces before it."
+  ],
+  "explanation": "With one group, `findall` returns what the group matched: `7` and `42` (`x` is not a digit, `ID` has the wrong case). With `IGNORECASE`, `ID=9` counts too. `re.sub(r\"\\d\", \"#\", …)` replaces each digit separately. `re.match` must match at position 0, where `a` is not a digit; `re.search` finds the `1`. The greedy `<.*>` spans both tags, the lazy `<.*?>` stops at the first `>`. And the split pattern removes the separator plus the whitespace after it, which leaves the space in `\"c \"`.",
+  "snippet": "snippet.py",
+  "expected": "['7', '42']\n['7', '42', '9']\nR#-##\nFalse True\n['<a><b>'] ['<a>', '<b>']\n['a', 'b', 'c ', 'd']\n",
+  "followUp": [
+    "callsign-scanner"
+  ]
+}

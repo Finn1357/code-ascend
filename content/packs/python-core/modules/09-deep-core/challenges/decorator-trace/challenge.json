@@ -1,0 +1,24 @@
+{
+  "id": "decorator-trace",
+  "type": "predict-output",
+  "title": "Decorator Trace",
+  "difficulty": 3,
+  "minutes": 6,
+  "skills": [
+    "py.decorators"
+  ],
+  "objective": "Predict how stacked decorators wrap a function — and in which order their code runs.",
+  "briefing": "Two decorators on one function. Predict the exact output, line by line.",
+  "story": "The relay ping went through two layers of instrumentation. The log shows them in an order nobody expected.",
+  "hints": [
+    "Stacked decorators apply from the bottom up: `ping = tag(\"outer\")(tag(\"inner\")(ping))`.",
+    "When the outer wrapper runs, it prints first, then calls the inner wrapper, which prints and calls the real function.",
+    "Thanks to `@wraps`, both wrappers report the name `ping`."
+  ],
+  "explanation": "Decorators are applied bottom-up, so the outermost wrapper is the top one. A call goes through the wrappers from the outside in: `[outer] ping`, then `[inner] ping`, then the function itself (`ping 1`). The return value `2` travels back out and is printed. `@wraps` copied the original name onto each wrapper, so `ping.__name__` is still `ping`.",
+  "snippet": "snippet.py",
+  "expected": "[outer] ping\n[inner] ping\nping 1\n2\nping\n",
+  "followUp": [
+    "audit-trail"
+  ]
+}

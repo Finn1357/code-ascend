@@ -1,0 +1,131 @@
+{
+  "id": "callsign-scanner",
+  "type": "write-code",
+  "title": "Callsign Scanner",
+  "difficulty": 3,
+  "minutes": 14,
+  "skills": [
+    "py.regex",
+    "py.strings"
+  ],
+  "objective": "Find, validate and rewrite patterns in free text — with word boundaries, groups and fullmatch.",
+  "briefing": "Radio traffic is free text. Write three scanners:\n\n- **`find_callsigns(text)`** — every callsign: two **capital** letters, a dash, exactly three digits (`NX-204`). Not part of a longer word or number (`NX-2045`, `ANX-204` do not count). Each callsign once, in the order of first appearance.\n- **`parse_coordinates(text)`** — `\"x:12 y:-4\"` → `(12, -4)`. Whole numbers, optional minus, spaces allowed after the colons and around the text, `x` first. Anything else → `None`.\n- **`redact_codes(text)`** — every access code `AC-1234-5678` becomes `AC-****-5678`; nothing else changes.",
+  "story": "Somebody broadcast the dock access codes in clear text, between two hundred callsigns. Find the ships — and black out the codes before the log is archived.",
+  "examples": [
+    {
+      "call": "find_callsigns(\"NX-204 calling QA-310, NX-204 out\")",
+      "result": "['NX-204', 'QA-310']"
+    },
+    {
+      "call": "parse_coordinates(\"x:12 y:-4\")",
+      "result": "(12, -4)"
+    }
+  ],
+  "hints": [
+    "`\\b` (a word boundary) at both ends stops `NX-2045` and `ANX-204` from matching. Remember the `r` prefix.",
+    "For coordinates, `re.fullmatch` with two groups `(-?\\d+)` — then convert each group with `int()`.",
+    "In `re.sub`, a group in the pattern can be reinserted with `\\1` in the replacement: `r\"AC-****-\\1\"`."
+  ],
+  "explanation": "Word boundaries make a pattern match whole tokens only — that is the difference between finding callsigns and finding pieces of serial numbers. `fullmatch` turns a pattern into a validator: the entire input must fit, so `\"x:1.5 y:2\"` and `\"y:1 x:2\"` are rejected instead of half-parsed. Groups do double duty: they extract values (`int(match.group(1))`) and they carry text into a replacement (`\\1` keeps the last four digits of the code).",
+  "starter": "starter.py",
+  "solution": "solution.py",
+  "tests": [
+    {
+      "id": "callsigns",
+      "name": "finds callsigns once, in order",
+      "kind": "call",
+      "function": "find_callsigns",
+      "args": [
+        "Contacts: NX-204, kr-111, VX-9, QA-310 and NX-204 again"
+      ],
+      "expected": [
+        "NX-204",
+        "QA-310"
+      ]
+    },
+    {
+      "id": "boundaries",
+      "name": "parts of longer tokens do not count",
+      "kind": "call",
+      "function": "find_callsigns",
+      "args": [
+        "serial NX-2045, ANX-204, then ZZ-001."
+      ],
+      "expected": [
+        "ZZ-001"
+      ],
+      "hidden": true,
+      "hint": "Use word boundaries on both sides."
+    },
+    {
+      "id": "coords",
+      "name": "parses coordinates",
+      "kind": "call",
+      "function": "parse_coordinates",
+      "args": [
+        "x:12 y:-4"
+      ],
+      "expected": [
+        12,
+        -4
+      ]
+    },
+    {
+      "id": "coords-spaces",
+      "name": "spaces are allowed",
+      "kind": "call",
+      "function": "parse_coordinates",
+      "args": [
+        "  x: 3   y: 7 "
+      ],
+      "expected": [
+        3,
+        7
+      ],
+      "hidden": true,
+      "hint": "Allow spaces after the colons and around the text."
+    },
+    {
+      "id": "coords-bad",
+      "name": "anything else is None",
+      "kind": "expr",
+      "expected": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "expr": "[parse_coordinates(t) for t in [\"x:1.5 y:2\", \"y:1 x:2\", \"x:1\", \"x:a y:b\"]]"
+    },
+    {
+      "id": "redact",
+      "name": "blacks out the access codes",
+      "kind": "call",
+      "function": "redact_codes",
+      "args": [
+        "codes AC-1234-5678 and AC-0000-0001."
+      ],
+      "expected": "codes AC-****-5678 and AC-****-0001."
+    },
+    {
+      "id": "redact-only-codes",
+      "name": "only real access codes",
+      "kind": "call",
+      "function": "redact_codes",
+      "args": [
+        "AC-123-4567 stays, XAC-1234-5678 stays"
+      ],
+      "expected": "AC-123-4567 stays, XAC-1234-5678 stays",
+      "hidden": true,
+      "hint": "Four digits, a dash, four digits — as a whole word."
+    }
+  ],
+  "quality": [
+    {
+      "rule": "require-call",
+      "name": "compile",
+      "message": "Compile the patterns once with `re.compile`."
+    }
+  ],
+  "followUp": []
+}

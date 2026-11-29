@@ -26,7 +26,10 @@
     { "id": "py.collections", "title": "Sets & Tuples", "description": "Fixed groups with tuples, unique members and set algebra with sets.", "icon": "list", "position": { "x": 3, "y": 4 }, "requires": ["py.dicts"] },
     { "id": "py.parameters", "title": "Parameters & Scope", "description": "Defaults, keyword arguments, *args/**kwargs and where names live (LEGB).", "icon": "function", "position": { "x": 0, "y": 3 }, "requires": ["py.functions"] },
     { "id": "py.generators", "title": "Generators", "description": "Lazy pipelines with yield: endless streams, generator expressions, itertools.", "icon": "loop", "position": { "x": 5, "y": 4 }, "requires": ["py.comprehensions"] },
-    { "id": "py.dataclasses", "title": "Dataclasses & Hints", "description": "Describe data with type hints and let @dataclass write the boilerplate.", "icon": "cube", "position": { "x": 0, "y": 7 }, "requires": ["py.classes"] }
+    { "id": "py.dataclasses", "title": "Dataclasses & Hints", "description": "Describe data with type hints and let @dataclass write the boilerplate.", "icon": "cube", "position": { "x": 0, "y": 7 }, "requires": ["py.classes"] },
+    { "id": "py.regex", "title": "Regular Expressions", "description": "Find, validate, extract and replace text patterns with re.", "icon": "filter", "position": { "x": 5, "y": 2 }, "requires": ["py.formatting"] },
+    { "id": "py.context-managers", "title": "Context Managers", "description": "Reliable set-up and clean-up with with, __enter__/__exit__ and @contextmanager.", "icon": "shield", "position": { "x": -1, "y": 5 }, "requires": ["py.exceptions"] },
+    { "id": "py.decorators", "title": "Decorators", "description": "Wrap functions in reusable behaviour: logging, retries, caching.", "icon": "sparkle", "position": { "x": -1, "y": 3 }, "requires": ["py.parameters"] }
   ],
   "specializations": [
     {"id": "bug-hunter", "title": "Bug Hunter", "description": "Read tracebacks, review code, write tests that catch regressions.", "icon": "bug", "nodes": ["core.debugging", "py.exceptions", "py.code-reading", "py.testing"]},
