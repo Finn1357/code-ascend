@@ -15,7 +15,8 @@ export function nodeFs(root: string): FsLike {
     return full;
   };
   return {
-    readText: (relative) => fsp.readFile(resolve(relative), 'utf8'),
+    // async, so a path outside the pack is a rejected promise like every other read error
+    readText: async (relative) => fsp.readFile(resolve(relative), 'utf8'),
     exists: async (relative) => {
       try {
         await fsp.access(resolve(relative));

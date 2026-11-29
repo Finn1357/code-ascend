@@ -1538,3 +1538,49 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* quick session (0.9.0): budget label + one suggestion per row */
+.ca-quick {
+  display: grid;
+  gap: var(--ca-s-1);
+}
+.ca-quick__row {
+  display: grid;
+  grid-template-columns: 7.5rem 1fr;
+  align-items: center;
+  gap: var(--ca-s-2);
+  min-width: 0;
+}
+.ca-quick__row .ca-btn {
+  justify-self: start;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ca-quick__budget {
+  font-size: var(--ca-fs-sm);
+}
+@media (max-width: 520px) {
+  .ca-quick__row {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* capabilities (0.9.0): competence phrased as what the learner can do */
+.ca-capabilities {
+  display: grid;
+  gap: var(--ca-s-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ca-capabilities li {
+  display: grid;
+  gap: 2px;
+  font-size: var(--ca-fs-sm);
+}
+.ca-capabilities strong {
+  display: inline;
+  margin-right: var(--ca-s-1);
+}

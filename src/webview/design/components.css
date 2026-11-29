@@ -458,7 +458,8 @@
   transition: background var(--ca-dur-1) var(--ca-ease), opacity var(--ca-dur-1) var(--ca-ease);
 }
 .ca-breakdown__frag::after {
-  content: attr(data-part);
+  /* only the active part shows its number — adjacent one-character parts would crowd otherwise */
+  content: none;
   position: absolute;
   top: -1.1em;
   left: 0;
@@ -475,6 +476,7 @@
   outline: 1px solid var(--ca-accent-3);
 }
 .ca-breakdown__frag.is-active::after {
+  content: attr(data-part);
   color: var(--ca-accent-3);
   font-weight: 700;
 }

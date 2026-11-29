@@ -76,6 +76,23 @@ describe.skipIf(!node)('node multi-file missions', () => {
     expect(tests[2]?.error?.traceback).toMatch(/counter\.js, line 8, in boom/);
   });
 
+  it('refuses a symbolic link that leads out of the mission folder', async (ctx) => {
+    const outside = await tempDir('outside');
+    await fsp.writeFile(path.join(outside, 'secret.js'), 'module.exports = { token: 42 };\n', 'utf8');
+    const sub = path.join(await tempDir('linked'), 'mission');
+    await fsp.mkdir(sub, { recursive: true });
+    try {
+      await fsp.symlink(path.join(outside, 'secret.js'), path.join(sub, 'secret.js'), 'file');
+    } catch {
+      ctx.skip(); // creating symlinks needs extra rights on Windows (developer mode); the check itself is platform-neutral
+      return;
+    }
+    await fsp.writeFile(path.join(sub, 'station.js'), "function load() {\n  return require('./secret').token;\n}\n", 'utf8');
+    const outcome = await js().runTests(node!, { solutionPath: path.join(sub, 'station.js'), tests: [{ id: 't', name: 't', hidden: false, kind: 'call', function: 'load', args: [], kwargs: {}, expected: 42, compare: 'exact' }], quality: [], bonus: [] });
+    expect(outcome.result?.tests[0]?.status).toBe('error');
+    expect(outcome.result?.tests[0]?.message).toMatch(/only files in the mission folder/);
+  });
+
   it('refuses to load files outside the mission folder', async () => {
     const tests = await run(js(), node!, { 'station.js': "function load() {\n  return require('../secret');\n}\n" }, 'station.js', [{ kind: 'call', function: 'load', expected: null }]);
     expect(tests[0]?.status).toBe('error');

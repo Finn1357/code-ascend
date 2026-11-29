@@ -161,6 +161,11 @@ export class RuntimeService {
     return { runtime: s.runtime, executor };
   }
 
+  /** The runtime detected for a language so far (no detection is started). */
+  detected(language: LanguageId): RuntimeInfo | undefined {
+    return this.state(language).runtime;
+  }
+
   /** The TypeScript tools (compiler, erasure), loaded on first use. */
   typescriptTools(): TsTools {
     return this.loadTsTools();

@@ -17,34 +17,59 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   check:
-    name: ${{ matrix.os }}
+    name: ${{ matrix.os }} · Node ${{ matrix.node }} · Python ${{ matrix.python }}
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        include:
+          # the three platforms with current runtimes
+          - { os: ubuntu-latest, node: 22, python: '3.12' }
+          - { os: windows-latest, node: 22, python: '3.12' }
+          - { os: macos-latest, node: 22, python: '3.12' }
+          # the oldest supported Python (README: 3.9+) on the cheapest runner
+          - { os: ubuntu-latest, node: 22, python: '3.9' }
     runs-on: ${{ matrix.os }}
+    env:
+      ASCEND_PYTHON: python
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: ${{ matrix.node }}
           cache: npm
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: ${{ matrix.python }}
+      - name: Runtime versions
+        run: node --version && python --version
       - run: npm ci
       - run: npm run typecheck
       - run: npm run lint
       - run: npm run lint:tokens
       - run: npm run lint:format
-      - name: Unit, execution and content tests
-        run: npm test
+      - name: Unit, execution, content and export tests
+        run: npx vitest run --reporter=default --reporter=junit --outputFile.junit=test-results/vitest.xml
       - run: npm run build
       - name: Integration tests (Linux, virtual display)
-        if: ${{ inputs.integration && runner.os == 'Linux' }}
+        if: ${{ inputs.integration && runner.os == 'Linux' && matrix.python != '3.9' }}
         run: xvfb-run -a npm run test:integration
       - name: Integration tests
         if: ${{ inputs.integration && runner.os != 'Linux' }}
         run: npm run test:integration
+      - name: Keep the test results
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-${{ matrix.os }}-py${{ matrix.python }}
+          path: |
+            test-results/
+            .vscode-test/logs/
+          if-no-files-found: ignore
+          retention-days: 7

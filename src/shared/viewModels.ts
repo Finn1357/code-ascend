@@ -257,6 +257,19 @@ export interface TrialResultView {
   first: boolean;
 }
 
+export type QuickSessionView =
+  | { budget: 5 | 15 | 30 | 60; kind: 'review'; dueSkills: number }
+  | { budget: 5 | 15 | 30 | 60; kind: 'item'; item: ItemSummary }
+  | { budget: 5 | 15 | 30 | 60; kind: 'none'; reason: 'nofit' | 'locked' | 'done' };
+
+export interface CapabilityView {
+  skillId: string;
+  title: string;
+  description: string;
+  level: number;
+  at: string;
+}
+
 export interface AppState {
   version: string;
   profile: Profile | null;
@@ -285,6 +298,10 @@ export interface AppState {
   activeTrial: ActiveTrialView | null;
   /** optional weekly objectives (no streaks, nothing is lost when skipped) */
   weekly: WeeklyView | null;
+  /** one suggestion per rough time budget (0.9.0) — guidance, never a timer */
+  quickSessions: QuickSessionView[];
+  /** the latest competence levels reached, as capabilities */
+  capabilities: CapabilityView[];
   /** statistics page (milestone 2.5) */
   insights: InsightsView;
   path: {

@@ -12,6 +12,7 @@ import { REVIEW_CATEGORIES, isCodeChallenge, isReviewChallenge, type Challenge, 
 import { COMPETENCE, competenceSummary } from '../learning/competence';
 import { isComebackActive, nextPathItem, recommend } from '../learning/recommendations';
 import { dueSkills, nextDueAt } from '../learning/spacedRepetition';
+import { quickSessions, recentCapabilities } from '../learning/sessions';
 import { weeklyStatus } from '../learning/weekly';
 import { buildInsights } from '../stats/insights';
 import { MODE_IDS, MODE_KIND, collectionChallenges, isTrialCandidate, trialBlocker } from '../modes/modes';
@@ -33,6 +34,7 @@ import type {
   ModeEntryView,
   ModeView,
   OperationView,
+  QuickSessionView,
   ReviewQuestionView,
   RuntimeView,
   StatsView,
@@ -390,6 +392,12 @@ export function buildAppState({ registry, data, now, runtimes, trusted, version 
     modes: buildModes(registry, data, nodes),
     activeTrial: buildActiveTrial(registry, data),
     weekly: data.profile ? weeklyStatus(registry, data, now) : null,
+    quickSessions: quickSessions(registry, data, now, nodes).map((s): QuickSessionView => {
+      if (s.kind !== 'item') return s;
+      const item = registry.get(s.itemId);
+      return item ? { budget: s.budget, kind: 'item', item: itemSummary(item, data, nodes) } : { budget: s.budget, kind: 'none', reason: 'nofit' };
+    }),
+    capabilities: recentCapabilities(registry, data),
     insights: buildInsights(registry, data, now),
     path: {
       packId: pathPack?.manifest.id ?? '',

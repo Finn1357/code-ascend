@@ -280,6 +280,39 @@ describe('CODE//ASCEND extension', function () {
     assert.ok(api.controller.snapshot.challenges[id]?.solvedAt, `the finished board passes tests and the cross-file type check — ${JSON.stringify(last)}`);
   });
 
+  it('runs an edited lesson block for real — and compares only the original with its expected output', async () => {
+    type Message = { type: string; output?: { target: string; stdout: string; edited?: boolean; matchesExpected?: boolean } };
+    type Block = { id: string; type: string; runnable?: boolean };
+    const ctl = api.controller as unknown as {
+      registry: { lesson(id: string): { blocks: Block[] } | undefined };
+      dispatch(msg: unknown, from: { post(m: Message): void }): Promise<void>;
+      broadcast(m: Message): void;
+    };
+    const lessonId = 'python-core:format-spec';
+    const block = ctl.registry.lesson(lessonId)!.blocks.find((b) => b.type === 'code' && b.runnable)!;
+    const captured: Message[] = [];
+    const original = ctl.broadcast.bind(ctl);
+    ctl.broadcast = (m) => {
+      captured.push(m);
+      original(m);
+    };
+    try {
+      const from = { post: (m: Message) => captured.push(m) };
+      await ctl.dispatch({ type: 'code.run', target: { kind: 'lesson', lessonId, blockId: block.id, code: 'print(f"CH-{7:03d}")' } }, from);
+      const edited = captured.filter((m) => m.type === 'run.output').at(-1)?.output;
+      assert.strictEqual(edited?.stdout.trim(), 'CH-007', 'the edited code ran');
+      assert.strictEqual(edited?.edited, true);
+      assert.strictEqual(edited?.matchesExpected, undefined, 'an experiment is not compared with the expected output');
+
+      await ctl.dispatch({ type: 'code.run', target: { kind: 'lesson', lessonId, blockId: block.id } }, from);
+      const unchanged = captured.filter((m) => m.type === 'run.output').at(-1)?.output;
+      assert.strictEqual(unchanged?.edited, undefined);
+      assert.strictEqual(unchanged?.matchesExpected, true, 'the original block matches its verified output');
+    } finally {
+      ctl.broadcast = original;
+    }
+  });
+
   it('can still find the embedded VS Code Node runtime without a PATH entry', async () => {
     const embedded = embeddedNodeCandidate(process.execPath);
     const result = await detectNode(new LocalProcessRunner(), undefined, embedded);

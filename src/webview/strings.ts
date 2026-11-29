@@ -612,6 +612,16 @@ export const en: Dict = {
   'op.progress': '{restored}/{steps} systems restored — every mission can be played on its own',
   'op.complete': 'Operation complete',
   'op.step': 'Operation {codename} · {step}/{steps}',
+  'home.quick': 'Quick session',
+  'home.quick.budget': '≈ {n} min',
+  'home.quick.long': '1 h or more',
+  'home.quick.review': 'Memory Sync — {n} skills due',
+  'home.quick.nofit': 'Nothing open fits this slot — try a longer one.',
+  'home.quick.locked': 'Locked for now — the step above unlocks what comes next.',
+  'home.quick.done': 'Everything in this course is done — switch course or replay a mission as a trial.',
+  'home.quick.note': "Rough guides from the content's own estimates. There is no timer — take as long as you need.",
+  'home.capabilities': 'What you can do now',
+  'home.capabilities.empty': 'Your first competence levels will show up here — as skills you can use, not as points.',
 };
 
 export const de: Dict = {
@@ -1223,4 +1233,14 @@ export const de: Dict = {
   'op.progress': '{restored}/{steps} Systeme wiederhergestellt — jede Mission ist auch einzeln spielbar',
   'op.complete': 'Operation abgeschlossen',
   'op.step': 'Operation {codename} · {step}/{steps}',
+  'home.quick': 'Kurze Session',
+  'home.quick.budget': '≈ {n} Min.',
+  'home.quick.long': '1 Std. oder mehr',
+  'home.quick.review': 'Memory Sync — {n} Skills fällig',
+  'home.quick.nofit': 'Für dieses Zeitfenster ist nichts offen — probier ein längeres.',
+  'home.quick.locked': 'Noch gesperrt — der Schritt darüber schaltet das Nächste frei.',
+  'home.quick.done': 'In diesem Kurs ist alles erledigt — wechsle den Kurs oder spiel eine Mission als Prüfung.',
+  'home.quick.note': 'Grobe Richtwerte aus den Schätzungen der Inhalte. Es läuft kein Timer — nimm dir die Zeit, die du brauchst.',
+  'home.capabilities': 'Was du jetzt kannst',
+  'home.capabilities.empty': 'Deine ersten Kompetenzstufen erscheinen hier — als Fähigkeiten, nicht als Punkte.',
 };

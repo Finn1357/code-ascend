@@ -12,7 +12,7 @@ import { loadPacksFromDirectory } from '../core/content/nodeFs';
 import { ContentRegistry, type ReviewQuestion } from '../core/content/registry';
 import { isCodeChallenge, type CodeChallenge } from '../core/content/schema';
 import { mutationInputFor } from '../core/execution/harnessExecutor';
-import { buildStandaloneProject, mainExports } from '../core/export/standalone';
+import { buildStandaloneProject, mainExports, nodeRunsTypeScript } from '../core/export/standalone';
 import type { ExecutionOutcome } from '../core/execution/harnessTypes';
 import { GameError, GameService, gradeReviewAnswer, normalizeOutput, type Transaction } from '../core/game/gameService';
 import { isComebackActive } from '../core/learning/recommendations';
@@ -752,7 +752,14 @@ export class AppController implements vscode.Disposable {
     for (const f of project.files) await fsp.writeFile(path.join(target, f.path), f.content, 'utf8');
     await this.commit(this.game.markProjectExported(challengeId, target), { reward: false });
     from.post({ type: 'toast', level: 'success', message: `Project exported to ${target}` });
-    for (const warning of project.warnings) void vscode.window.showWarningMessage(warning);
+    const warnings = [...project.warnings];
+    if (challenge.language === 'typescript') {
+      // exported TypeScript runs on Node's own type stripping — say so when the Node we know is too old
+      const node = this.runtime.detected('typescript') ?? this.runtime.detected('javascript');
+      if (node && /built-in/i.test(node.source)) warnings.push("CODE//ASCEND runs TypeScript with VS Code's built-in Node. To run the exported project yourself (npm test), install Node.js 22.18 or newer.");
+      else if (node && !nodeRunsTypeScript(node.version)) warnings.push(`Your Node.js is ${node.version}. The exported TypeScript project needs Node.js 22.18 or newer to run (npm test); inside CODE//ASCEND it keeps working.`);
+    }
+    for (const warning of warnings) void vscode.window.showWarningMessage(warning);
     const choice = await vscode.window.showInformationMessage(
       `Project exported to ${target} with its tests (${project.commands.test}). Initialise it as a Git repository with "git init" to start your own history.`,
       'Open Folder',

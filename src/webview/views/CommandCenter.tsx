@@ -281,6 +281,49 @@ export function CommandCenter({ app }: { app: AppState }) {
           </div>
         </Card>
 
+        {/* Quick session: a next step per rough time budget — guidance, no timer */}
+        <Card className="ca-col-8">
+          <SectionTitle>{t('home.quick')}</SectionTitle>
+          <div className="ca-quick">
+            {app.quickSessions.map((s) => (
+              <div key={s.budget} className="ca-quick__row">
+                <span className="ca-mono ca-accent-3 ca-quick__budget">{s.budget === 60 ? t('home.quick.long') : t('home.quick.budget', { n: s.budget })}</span>
+                {s.kind === 'review' ? (
+                  <Button size="sm" variant="ghost" icon="sync" onClick={() => navigate('review')}>
+                    {t('home.quick.review', { n: s.dueSkills })}
+                  </Button>
+                ) : s.kind === 'item' ? (
+                  <Button size="sm" variant="ghost" icon="chevron-right" onClick={() => openItem(s.item)}>
+                    {t(`type.${s.item.type}`)}: {s.item.title}
+                  </Button>
+                ) : (
+                  <span className="ca-faint">{t(`home.quick.${s.reason}`)}</span>
+                )}
+              </div>
+            ))}
+          </div>
+          <p className="ca-faint" style={{ fontSize: 'var(--ca-fs-sm)', margin: 'var(--ca-s-3) 0 0' }}>
+            {t('home.quick.note')}
+          </p>
+        </Card>
+
+        {/* What you can do now: competence as capabilities, not points */}
+        <Card className="ca-col-4">
+          <SectionTitle>{t('home.capabilities')}</SectionTitle>
+          {app.capabilities.length ? (
+            <ul className="ca-capabilities">
+              {app.capabilities.map((c) => (
+                <li key={c.skillId}>
+                  <strong>{c.title}</strong> <Tag tone="accent">{t(`competence.${c.level}`)}</Tag>
+                  <span className="ca-muted">{c.description}</span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="ca-muted">{t('home.capabilities.empty')}</p>
+          )}
+        </Card>
+
         {/* Active / recent */}
         <Card className="ca-col-4">
           <SectionTitle>{t('home.active')}</SectionTitle>

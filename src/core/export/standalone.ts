@@ -446,10 +446,22 @@ function extensionWarnings(files: StandaloneSource[]): string[] {
   return out;
 }
 
+/** Node runs TypeScript files directly (type stripping, no flag) from 22.18 on, and in every 23.6+ release. */
+export function nodeRunsTypeScript(version: string): boolean {
+  const m = /^v?(\d+)\.(\d+)/.exec(version.trim());
+  if (!m) return false;
+  const [major, minor] = [Number(m[1]), Number(m[2])];
+  return major > 23 || (major === 23 && minor >= 6) || (major === 22 && minor >= 18);
+}
+
+const PLAIN_FILE = /^[A-Za-z0-9_][A-Za-z0-9_.-]*$/;
+
 export function buildStandaloneProject(input: StandaloneInput): StandaloneProject {
   const { challenge, files } = input;
   const main = files[0];
   if (!main) throw new Error('A project export needs at least the main file.');
+  // defence in depth: content schemas already restrict names; an export never writes outside its folder
+  for (const f of files) if (!PLAIN_FILE.test(f.name)) throw new Error(`"${f.name}" is not a plain file name`);
   const warnings: string[] = [];
   const base = main.name.replace(/\.[^.]+$/, '');
   const out: StandaloneFile[] = files.map((f) => ({ path: f.name, content: f.code }));

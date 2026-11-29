@@ -190,6 +190,10 @@ function makeRequire(solutionPath, stdinText, ctx) {
     if (!fs.existsSync(file) && fs.existsSync(`${file}.js`)) file = `${file}.js`;
     if (!sameDir(path.dirname(file), missionDir)) throw new Error(`require('${id}'): only files in the mission folder can be loaded`);
     if (!fs.existsSync(file)) throw new Error(`Cannot find module '${id}' in the mission folder`);
+    // A symbolic link inside the mission folder must not lead out of it: compare the real locations.
+    if (!sameDir(path.dirname(fs.realpathSync(file)), fs.realpathSync(missionDir))) {
+      throw new Error(`require('${id}'): only files in the mission folder can be loaded`);
+    }
     const key = path.resolve(file);
     const cached = local.get(key);
     if (cached) return cached.exports;
