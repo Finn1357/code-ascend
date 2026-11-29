@@ -1,0 +1,110 @@
+{
+  "id": "event-router",
+  "type": "write-code",
+  "title": "Event Router",
+  "difficulty": 3,
+  "minutes": 12,
+  "skills": [
+    "ts.discriminated",
+    "ts.narrowing"
+  ],
+  "objective": "Handle every member of a discriminated union with a narrowing switch — and make a forgotten case a compile error.",
+  "briefing": "Station events come in four kinds (see `StationEvent`). Implement:\n\n- **`describeEvent(event)`** — `DOCK Nomad`, `CARGO Vex 12 t`, `ALARM L2 lab`, `SHUTDOWN: reactor`\n- **`priority(event)`** — shutdown `100`; alarm `10 × level`; cargo `5` when it is over 10 tonnes, otherwise `2`; dock `1`\n- **`triage(events)`** — a **new** list ordered by priority, highest first; events with equal priority keep their order\n\nUse `switch (event.kind)` and finish each switch with a `never` check, so a fifth kind of event would not compile until it is handled.",
+  "story": "The event bus learned a new kind of event last week. Nobody told the router, so for six days cargo arrivals were logged as \"unknown\".",
+  "hints": [
+    "Inside `case \"cargo\":` TypeScript knows `event.tonnes` exists. Let the switch do the narrowing.",
+    "A helper `function assertNever(value: never): never { throw new Error(...) }` in the `default:` branch makes the switch exhaustive.",
+    "`[...events].sort((a, b) => priority(b) - priority(a))` — `Array.prototype.sort` is stable, so equal priorities keep their order."
+  ],
+  "explanation": "A discriminated union plus a `switch` on its tag gives each branch the exact shape it needs — `event.tonnes` only exists in the cargo branch. The `never` check in `default` costs one line and turns \"we added an event kind\" from a silent runtime fallback into a compile error that names the missing case. `triage` copies before sorting (the parameter is `readonly`, so the checker would refuse an in-place sort anyway) and relies on the stable sort to keep equal priorities in order.",
+  "starter": "starter.ts",
+  "solution": "solution.ts",
+  "tests": [
+    {
+      "id": "describe",
+      "name": "describes each kind",
+      "kind": "expr",
+      "expected": [
+        "DOCK Nomad",
+        "ALARM L2 lab",
+        "CARGO Vex 12 t",
+        "SHUTDOWN: reactor",
+        "CARGO Ix 3 t"
+      ],
+      "expr": "([{\"kind\": \"dock\", \"ship\": \"Nomad\"}, {\"kind\": \"alarm\", \"zone\": \"lab\", \"level\": 2}, {\"kind\": \"cargo\", \"ship\": \"Vex\", \"tonnes\": 12}, {\"kind\": \"shutdown\", \"reason\": \"reactor\"}, {\"kind\": \"cargo\", \"ship\": \"Ix\", \"tonnes\": 3}]).map(describeEvent)"
+    },
+    {
+      "id": "priority",
+      "name": "prioritises an alarm",
+      "kind": "call",
+      "function": "priority",
+      "args": [
+        {
+          "kind": "alarm",
+          "zone": "lab",
+          "level": 3
+        }
+      ],
+      "expected": 30
+    },
+    {
+      "id": "cargo",
+      "name": "heavy cargo counts more",
+      "kind": "expr",
+      "expected": [
+        2,
+        5
+      ],
+      "expr": "[priority({ kind: 'cargo', ship: 'a', tonnes: 10 }), priority({ kind: 'cargo', ship: 'b', tonnes: 10.5 })]",
+      "hidden": true,
+      "hint": "\"Over 10 tonnes\" — exactly 10 is not over."
+    },
+    {
+      "id": "triage",
+      "name": "orders by priority",
+      "kind": "expr",
+      "expected": [
+        "shutdown",
+        "alarm",
+        "cargo",
+        "cargo",
+        "dock"
+      ],
+      "expr": "triage([{\"kind\": \"dock\", \"ship\": \"Nomad\"}, {\"kind\": \"alarm\", \"zone\": \"lab\", \"level\": 2}, {\"kind\": \"cargo\", \"ship\": \"Vex\", \"tonnes\": 12}, {\"kind\": \"shutdown\", \"reason\": \"reactor\"}, {\"kind\": \"cargo\", \"ship\": \"Ix\", \"tonnes\": 3}]).map((e) => e.kind)"
+    },
+    {
+      "id": "stable",
+      "name": "equal priorities keep their order",
+      "kind": "expr",
+      "expected": [
+        "alarm",
+        "A",
+        "B",
+        "C"
+      ],
+      "expr": "triage([{ kind: 'dock', ship: 'A' }, { kind: 'dock', ship: 'B' }, { kind: 'alarm', zone: 'z', level: 1 }, { kind: 'dock', ship: 'C' }]).map((e) => e.kind === 'dock' ? e.ship : 'alarm')",
+      "hidden": true,
+      "hint": "A stable sort keeps the input order of equal elements."
+    },
+    {
+      "id": "pure",
+      "name": "the input list is not reordered",
+      "kind": "expr",
+      "expected": "dock",
+      "expr": "(() => { const list = [{ kind: 'dock', ship: 'A' }, { kind: 'shutdown', reason: 'r' }]; triage(list); return list[0].kind; })()",
+      "hidden": true,
+      "hint": "Sort a copy."
+    }
+  ],
+  "quality": [
+    {
+      "rule": "no-any"
+    },
+    {
+      "rule": "strict-equality"
+    }
+  ],
+  "followUp": [
+    "missing-case"
+  ]
+}

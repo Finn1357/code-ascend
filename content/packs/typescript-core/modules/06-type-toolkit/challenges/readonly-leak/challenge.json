@@ -1,0 +1,74 @@
+{
+  "id": "readonly-leak",
+  "type": "fix-bug",
+  "title": "Readonly Leak",
+  "difficulty": 3,
+  "minutes": 10,
+  "skills": [
+    "ts.utility-types",
+    "ts.objects"
+  ],
+  "objective": "Fix two functions that change their input — one the type checker catches, one it cannot see because readonly is shallow.",
+  "briefing": "Both cargo tools promise a **new** manifest and leave the original alone. Both lie.\n\n- `dropHeavy(manifest, maxWeight)` — the type checker already refuses it. Read the error.\n- `toKilograms(manifest)` — compiles cleanly, and still changes every crate of the original. Why does `readonly` not protect it?\n\nFix both by building new data instead of changing the old.",
+  "story": "After one run of the converter, the manifest said a crate weighed 2 000 000 kilograms. The converter had run twice.",
+  "hints": [
+    "The first error says `splice` does not exist on a readonly array. What can you do with a readonly array? (filter, map, spread …)",
+    "`crates` is readonly — but each crate's `weight` is not. `readonly` protects one level only.",
+    "Return `{ ...manifest, crates: manifest.crates.filter(...) }` and `{ ...manifest, crates: manifest.crates.map((c) => ({ ...c, weight: c.weight * 1000 })) }`."
+  ],
+  "explanation": "`readonly Crate[]` removes every method that changes the array, so `splice` is a type error — the checker found the first bug for you. The second one hides one level deeper: the *array* is readonly, the crate objects inside are not (`weight` has no `readonly`), so `crate.weight = …` compiles and changes the caller's data. The cure for both is the same: build new data. `filter` and `map` return new arrays, and `{ ...crate, weight }` returns a new crate — the original manifest stays exactly as it was.",
+  "starter": "starter.ts",
+  "solution": "solution.ts",
+  "bugCount": 2,
+  "tests": [
+    {
+      "id": "drop",
+      "name": "drops the heavy crates",
+      "kind": "expr",
+      "expected": [
+        "a",
+        "c"
+      ],
+      "expr": "dropHeavy({ ship: 'Nomad', crates: [{ id: 'a', weight: 2 }, { id: 'b', weight: 9 }, { id: 'c', weight: 4 }] }, 5).crates.map((c) => c.id)"
+    },
+    {
+      "id": "drop-pure",
+      "name": "the original keeps all crates",
+      "kind": "expr",
+      "expected": 3,
+      "expr": "(() => { const m = { ship: 'Nomad', crates: [{ id: 'a', weight: 2 }, { id: 'b', weight: 9 }, { id: 'c', weight: 4 }] }; dropHeavy(m, 5); return m.crates.length; })()"
+    },
+    {
+      "id": "kg",
+      "name": "converts to kilograms",
+      "kind": "expr",
+      "expected": [
+        2000,
+        9000,
+        4000
+      ],
+      "expr": "toKilograms({ ship: 'Nomad', crates: [{ id: 'a', weight: 2 }, { id: 'b', weight: 9 }, { id: 'c', weight: 4 }] }).crates.map((c) => c.weight)"
+    },
+    {
+      "id": "kg-pure",
+      "name": "the original stays in tonnes",
+      "kind": "expr",
+      "expected": [
+        2,
+        9,
+        4
+      ],
+      "expr": "(() => { const m = { ship: 'Nomad', crates: [{ id: 'a', weight: 2 }, { id: 'b', weight: 9 }, { id: 'c', weight: 4 }] }; toKilograms(m); toKilograms(m); return m.crates.map((c) => c.weight); })()",
+      "hidden": true,
+      "hint": "Convert copies of the crates, not the crates themselves."
+    }
+  ],
+  "quality": [
+    {
+      "rule": "no-any"
+    }
+  ],
+  "followUp": [
+    "type-toolkit"
+  ]
+}

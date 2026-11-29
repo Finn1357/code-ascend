@@ -1,0 +1,200 @@
+{
+  "id": "patch-profile",
+  "type": "write-code",
+  "title": "Patch Profile",
+  "difficulty": 2,
+  "minutes": 12,
+  "skills": [
+    "ts.utility-types",
+    "ts.objects"
+  ],
+  "objective": "Implement functions whose types are derived with Partial, Omit, Pick, Readonly and Record — and keep the inputs unchanged.",
+  "briefing": "The crew database stores `Profile`s. The types are ready — the functions are not:\n\n- **`applyPatch(profile, patch)`** — a **new** profile with the patch applied. `patch` can never contain `id` (see `ProfilePatch`); properties that are `undefined` in it are ignored. The original stays unchanged.\n- **`card(profile)`** — `ADA · R3 · pilot, medic`; without tags just `ADA · R3`\n- **`countByRank(profiles)`** — how many profiles have each rank: `{ 1: 2, 3: 1 }`\n\nThe parameter types already say what each function may touch. Let them guide you — no `any`.",
+  "story": "The old profile editor wrote straight into the database. One typo in a patch and Ada was \"undefined\", rank NaN.",
+  "examples": [
+    {
+      "call": "card({ name: 'Ada', rank: 3, tags: ['pilot', 'medic'] })",
+      "result": "'ADA · R3 · pilot, medic'"
+    }
+  ],
+  "hints": [
+    "Start with a copy: `const next: Profile = { ...profile };` — then apply each property of the patch only when it is not `undefined`.",
+    "`Record<number, number>` is an object with number keys: `counts[rank] = (counts[rank] ?? 0) + 1`.",
+    "For the card, build the head first and add `· tags` only when `tags.length > 0`."
+  ],
+  "explanation": "The derived types do real work here: `ProfilePatch = Partial<Omit<Profile, \"id\">>` makes an id change impossible to even write, `Readonly<Profile>` on the parameter stops `applyPatch` from changing the input by accident, and `Pick<…>` on `card` documents (and enforces) that the card needs only three fields — so a partial object from a search result is enough. Skipping `undefined` explicitly separates \"not in the patch\" from real values like an empty tag list.",
+  "starter": "starter.ts",
+  "solution": "solution.ts",
+  "tests": [
+    {
+      "id": "patch",
+      "name": "applies a patch",
+      "kind": "call",
+      "function": "applyPatch",
+      "args": [
+        {
+          "id": "c1",
+          "name": "Ada",
+          "rank": 3,
+          "tags": [
+            "pilot"
+          ]
+        },
+        {
+          "rank": 4
+        }
+      ],
+      "expected": {
+        "id": "c1",
+        "name": "Ada",
+        "rank": 4,
+        "tags": [
+          "pilot"
+        ]
+      }
+    },
+    {
+      "id": "tags",
+      "name": "replaces the tag list",
+      "kind": "call",
+      "function": "applyPatch",
+      "args": [
+        {
+          "id": "c1",
+          "name": "Ada",
+          "rank": 3,
+          "tags": [
+            "pilot"
+          ]
+        },
+        {
+          "tags": []
+        }
+      ],
+      "expected": {
+        "id": "c1",
+        "name": "Ada",
+        "rank": 3,
+        "tags": []
+      }
+    },
+    {
+      "id": "undefined",
+      "name": "undefined values are ignored",
+      "kind": "expr",
+      "expected": {
+        "id": "c1",
+        "name": "Ada",
+        "rank": 5,
+        "tags": []
+      },
+      "expr": "applyPatch({ id: 'c1', name: 'Ada', rank: 3, tags: [] }, { name: undefined, rank: 5 })",
+      "hidden": true,
+      "hint": "Only apply a property when it is not undefined."
+    },
+    {
+      "id": "pure",
+      "name": "the original stays unchanged",
+      "kind": "expr",
+      "expected": [
+        3,
+        [
+          "x"
+        ]
+      ],
+      "expr": "(() => { const p = { id: 'c1', name: 'Ada', rank: 3, tags: ['x'] }; applyPatch(p, { rank: 9, tags: ['y'] }); return [p.rank, p.tags]; })()",
+      "hidden": true,
+      "hint": "Copy first, change the copy."
+    },
+    {
+      "id": "card",
+      "name": "a crew card with tags",
+      "kind": "call",
+      "function": "card",
+      "args": [
+        {
+          "name": "Ada",
+          "rank": 3,
+          "tags": [
+            "pilot",
+            "medic"
+          ]
+        }
+      ],
+      "expected": "ADA · R3 · pilot, medic"
+    },
+    {
+      "id": "card-plain",
+      "name": "a card without tags",
+      "kind": "call",
+      "function": "card",
+      "args": [
+        {
+          "name": "kai",
+          "rank": 1,
+          "tags": []
+        }
+      ],
+      "expected": "KAI · R1",
+      "hidden": true,
+      "hint": "No tags, no trailing separator."
+    },
+    {
+      "id": "count",
+      "name": "counts per rank",
+      "kind": "call",
+      "function": "countByRank",
+      "args": [
+        [
+          {
+            "id": "c1",
+            "name": "Ada",
+            "rank": 3,
+            "tags": [
+              "pilot"
+            ]
+          },
+          {
+            "id": "c2",
+            "name": "Kai",
+            "rank": 1,
+            "tags": []
+          },
+          {
+            "id": "c3",
+            "name": "Ix",
+            "rank": 1,
+            "tags": []
+          }
+        ]
+      ],
+      "expected": {
+        "1": 2,
+        "3": 1
+      }
+    },
+    {
+      "id": "count-empty",
+      "name": "no profiles",
+      "kind": "call",
+      "function": "countByRank",
+      "args": [
+        []
+      ],
+      "expected": {},
+      "hidden": true,
+      "hint": "An empty list gives an empty object."
+    }
+  ],
+  "quality": [
+    {
+      "rule": "no-any"
+    },
+    {
+      "rule": "strict-equality"
+    }
+  ],
+  "followUp": [
+    "readonly-leak"
+  ]
+}

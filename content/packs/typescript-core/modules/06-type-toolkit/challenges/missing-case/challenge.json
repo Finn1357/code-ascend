@@ -1,0 +1,80 @@
+{
+  "id": "missing-case",
+  "type": "fix-bug",
+  "title": "Missing Case",
+  "difficulty": 3,
+  "minutes": 10,
+  "skills": [
+    "ts.discriminated",
+    "ts.narrowing"
+  ],
+  "objective": "Let a never check point you to a forgotten union member — then find the inverted condition the checker cannot see.",
+  "briefing": "A new alert kind, `quarantine`, was added to the `Alert` union. Since then the program does not compile.\n\n- `badge(alert)` — `FIRE · DECK 3`, `BREACH · DECK 2 (sealed)`, `MEDICAL · Ada`, and for quarantines `QUARANTINE · DECK 4 · 14 days`\n- `wakesCaptain(alert)` — `true` for a fire, an **unsealed** breach, a critical patient and every quarantine\n\nOne fault is a compile error that tells you exactly what is missing. The other compiles — it is a plain logic error.",
+  "story": "The captain slept through a hull breach, and was woken twice for one that had been sealed hours ago. The quarantine badge never printed at all.",
+  "hints": [
+    "Read the type error in `badge`: which type is \"not assignable to type never\"?",
+    "Compare `wakesCaptain` with its comment word by word. What does \"unsealed\" mean for the boolean `sealed`?",
+    "Add `case \"quarantine\": return `QUARANTINE · DECK ${alert.deck} · ${alert.days} days`;` and invert the breach condition: `return !alert.sealed;`."
+  ],
+  "explanation": "The `assertNever` in `badge` did its job: after the three handled cases, `alert` can still be a quarantine, and a quarantine is not assignable to `never` — the error names the missing case. `wakesCaptain` was updated correctly for the new kind but hides an older bug the checker cannot see: `return alert.sealed` wakes the captain for sealed breaches and lets him sleep through open ones. Exhaustiveness checks catch *forgotten* cases; *wrong* cases still need tests.",
+  "starter": "starter.ts",
+  "solution": "solution.ts",
+  "bugCount": 2,
+  "tests": [
+    {
+      "id": "quarantine",
+      "name": "prints the quarantine badge",
+      "kind": "call",
+      "function": "badge",
+      "args": [
+        {
+          "kind": "quarantine",
+          "deck": 4,
+          "days": 14
+        }
+      ],
+      "expected": "QUARANTINE · DECK 4 · 14 days"
+    },
+    {
+      "id": "others",
+      "name": "the other badges stay the same",
+      "kind": "expr",
+      "expected": [
+        "FIRE · DECK 3",
+        "BREACH · DECK 2 (sealed)",
+        "MEDICAL · Ada"
+      ],
+      "expr": "[badge({ kind: 'fire', deck: 3 }), badge({ kind: 'breach', deck: 2, sealed: true }), badge({ kind: 'medical', patient: 'Ada', critical: false })]"
+    },
+    {
+      "id": "breach",
+      "name": "an open breach wakes the captain",
+      "kind": "expr",
+      "expected": [
+        true,
+        false
+      ],
+      "expr": "[wakesCaptain({ kind: 'breach', deck: 2, sealed: false }), wakesCaptain({ kind: 'breach', deck: 2, sealed: true })]"
+    },
+    {
+      "id": "medical",
+      "name": "only critical patients wake the captain",
+      "kind": "expr",
+      "expected": [
+        true,
+        false
+      ],
+      "expr": "[wakesCaptain({ kind: 'medical', patient: 'a', critical: true }), wakesCaptain({ kind: 'medical', patient: 'b', critical: false })]",
+      "hidden": true,
+      "hint": "This branch was right all along."
+    }
+  ],
+  "quality": [
+    {
+      "rule": "no-any"
+    }
+  ],
+  "followUp": [
+    "result-pipeline"
+  ]
+}

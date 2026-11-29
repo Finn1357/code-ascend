@@ -1,0 +1,16 @@
+{
+  "id": "type-toolkit",
+  "title": "Type Toolkit",
+  "summary": "Derive types instead of copying them, model \"one of several shapes\" with tags, and handle failures as values — with never and readonly as safety nets.",
+  "items": [
+    "lesson:utility-types",
+    "challenge:patch-profile",
+    "challenge:readonly-leak",
+    "challenge:type-toolkit",
+    "lesson:discriminated-unions",
+    "challenge:event-router",
+    "challenge:missing-case",
+    "lesson:result-types",
+    "challenge:result-pipeline"
+  ]
+}

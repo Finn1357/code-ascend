@@ -1,0 +1,177 @@
+{
+  "id": "result-pipeline",
+  "type": "write-code",
+  "title": "Result Pipeline",
+  "difficulty": 3,
+  "minutes": 14,
+  "skills": [
+    "ts.result",
+    "ts.narrowing",
+    "ts.discriminated"
+  ],
+  "objective": "Validate untrusted configuration with Result types: small parsers, one combinator, the first error wins — and no exceptions.",
+  "briefing": "The relay reads its configuration from a file — so the input is `unknown`. Return a `Result` from every function; **never throw**.\n\n| Function | Valid | Error message |\n|---|---|---|\n| `parseHost(raw)` | a non-empty string without spaces | `host: must be a name without spaces` |\n| `parsePort(raw)` | a whole **number** from 1 to 65535 | `port: must be a whole number from 1 to 65535` |\n| `parseRetries(raw)` | a whole number from 0 to 10; `undefined` means `3` | `retries: must be a whole number from 0 to 10` |\n\n**`parseConfig(raw)`** returns `{ ok: true, value: { host, port, retries } }`, or the **first** error in the order host, port, retries. Anything that is not a plain object fails with `config: not an object`.",
+  "story": "The relay crashed on boot because someone wrote `\"port\": \"8080\"` — with quotes. The crash message said \"undefined is not a function\". This time, the error will say what is wrong.",
+  "examples": [
+    {
+      "call": "parseConfig({ host: 'relay', port: 8080 })",
+      "result": "{ ok: true, value: { host: 'relay', port: 8080, retries: 3 } }"
+    },
+    {
+      "call": "parsePort('8080')",
+      "result": "{ ok: false, error: 'port: must be a whole number from 1 to 65535' }"
+    }
+  ],
+  "hints": [
+    "Two tiny helpers keep every parser on one line: `const ok = <T>(value: T): Result<T> => ({ ok: true, value });` and a `fail(error)` that returns `Result<never>`.",
+    "In `parseConfig`, check each field and `return` the failure as soon as one is not ok — after `if (!host.ok) return host;` TypeScript knows `host.value` is a string.",
+    "Read the fields from `raw as Record<string, unknown>` only after you checked it is an object (and not null or an array)."
+  ],
+  "explanation": "Each parser is a small, total function: every input — of any type — maps to exactly one `Result`, so nothing can throw at the boundary. `parseConfig` is then a straight line of \"check, return early on failure\": the early return narrows each result, so the final object is built from plain values with no `!` or casts. Because the failures are values with clear messages, the caller can log them, show them in a UI or collect several — the type system makes sure nobody forgets to look.",
+  "starter": "starter.ts",
+  "solution": "solution.ts",
+  "tests": [
+    {
+      "id": "config",
+      "name": "parses a config with the default retries",
+      "kind": "call",
+      "function": "parseConfig",
+      "args": [
+        {
+          "host": "relay",
+          "port": 8080
+        }
+      ],
+      "expected": {
+        "ok": true,
+        "value": {
+          "host": "relay",
+          "port": 8080,
+          "retries": 3
+        }
+      }
+    },
+    {
+      "id": "port-text",
+      "name": "a port as text is rejected",
+      "kind": "call",
+      "function": "parsePort",
+      "args": [
+        "8080"
+      ],
+      "expected": {
+        "ok": false,
+        "error": "port: must be a whole number from 1 to 65535"
+      }
+    },
+    {
+      "id": "host-space",
+      "name": "a host with spaces is rejected",
+      "kind": "call",
+      "function": "parseConfig",
+      "args": [
+        {
+          "host": "re lay",
+          "port": 80
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "error": "host: must be a name without spaces"
+      }
+    },
+    {
+      "id": "first-error",
+      "name": "the first error wins",
+      "kind": "call",
+      "function": "parseConfig",
+      "args": [
+        {
+          "host": "",
+          "port": 0,
+          "retries": 99
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "error": "host: must be a name without spaces"
+      },
+      "hidden": true,
+      "hint": "Check host first and return as soon as something fails."
+    },
+    {
+      "id": "retries",
+      "name": "explicit retries are kept",
+      "kind": "call",
+      "function": "parseConfig",
+      "args": [
+        {
+          "host": "relay",
+          "port": 1,
+          "retries": 0
+        }
+      ],
+      "expected": {
+        "ok": true,
+        "value": {
+          "host": "relay",
+          "port": 1,
+          "retries": 0
+        }
+      },
+      "hidden": true,
+      "hint": "`0` is a valid number of retries."
+    },
+    {
+      "id": "bad-retries",
+      "name": "retries out of range",
+      "kind": "call",
+      "function": "parseRetries",
+      "args": [
+        11
+      ],
+      "expected": {
+        "ok": false,
+        "error": "retries: must be a whole number from 0 to 10"
+      },
+      "hidden": true,
+      "hint": "Whole numbers from 0 to 10 only."
+    },
+    {
+      "id": "port-range",
+      "name": "ports outside 1–65535",
+      "kind": "expr",
+      "expected": [
+        false,
+        true,
+        false,
+        false
+      ],
+      "expr": "[parsePort(0).ok, parsePort(65535).ok, parsePort(65536).ok, parsePort(80.5).ok]",
+      "hidden": true,
+      "hint": "Both ends are valid; decimals are not."
+    },
+    {
+      "id": "not-object",
+      "name": "values that are not a config",
+      "kind": "expr",
+      "expected": [
+        "config: not an object",
+        "config: not an object",
+        "config: not an object"
+      ],
+      "expr": "[parseConfig(null), parseConfig([]), parseConfig('relay')].map((r) => r.ok ? 'ok' : r.error)",
+      "hidden": true,
+      "hint": "null and arrays are objects for typeof — rule them out explicitly."
+    }
+  ],
+  "quality": [
+    {
+      "rule": "no-any"
+    },
+    {
+      "rule": "strict-equality"
+    }
+  ],
+  "followUp": []
+}

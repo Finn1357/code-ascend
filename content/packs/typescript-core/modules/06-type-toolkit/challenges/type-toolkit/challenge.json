@@ -1,0 +1,95 @@
+{
+  "id": "type-toolkit",
+  "type": "quiz",
+  "title": "Type Toolkit",
+  "difficulty": 2,
+  "minutes": 5,
+  "skills": [
+    "ts.utility-types",
+    "ts.discriminated"
+  ],
+  "objective": "Choose the right utility type, and recognise what never and readonly really guarantee.",
+  "briefing": "Five questions from the type toolbox. Answer from memory first — the explanations say why.",
+  "story": "The armoury of the type system: every tool saves you from writing (and maintaining) a type by hand.",
+  "hints": [
+    "Partial makes properties optional, Pick keeps some, Omit removes some, Record builds an object type from keys.",
+    "readonly protects one level; never has no values at all.",
+    "A forgotten case in a discriminated union stays in the type until the default branch."
+  ],
+  "explanation": "Utility types derive types instead of duplicating them; `readonly` is shallow; `never` turns \"every case handled\" into something the checker can prove.",
+  "questions": [
+    {
+      "id": "record",
+      "prompt": "A lookup table with exactly one number for each of `\"day\" | \"night\"` — which type?",
+      "options": [
+        "`Partial<number>`",
+        "`Record<\"day\" | \"night\", number>`",
+        "`Pick<number, \"day\">`",
+        "`number[]`"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "`Record<K, V>` creates an object type with every key of `K` and values of `V` — and requires all of them."
+    },
+    {
+      "id": "pick",
+      "prompt": "Which type has only `name` and `rank` of `Crew`?",
+      "options": [
+        "`Omit<Crew, \"name\" | \"rank\">`",
+        "`Partial<Crew>`",
+        "`Pick<Crew, \"name\" | \"rank\">`",
+        "`Readonly<Crew>`"
+      ],
+      "answer": [
+        2
+      ],
+      "explanation": "`Pick` keeps the listed properties; `Omit` would remove them."
+    },
+    {
+      "id": "shallow",
+      "prompt": "`const ship: Readonly<{ crew: string[] }> = { crew: [] };` — which line compiles?",
+      "options": [
+        "`ship.crew = [];`",
+        "`ship.crew.push(\"ada\");`",
+        "neither",
+        "both"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "`Readonly` stops reassigning `crew`, but the array itself is a normal, mutable array."
+    },
+    {
+      "id": "never",
+      "prompt": "What is `never`?",
+      "options": [
+        "the type of `null`",
+        "a type with no values at all",
+        "another name for `unknown`",
+        "the return type of every `void` function"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "No value has the type `never`. That is why assigning a forgotten union member to it is an error."
+    },
+    {
+      "id": "tag",
+      "prompt": "Which union can TypeScript narrow with `switch (event.kind)`?",
+      "options": [
+        "`{ kind: string; ship?: string }`",
+        "`{ kind: \"dock\"; ship: string } | { kind: \"alarm\"; level: number }`",
+        "`{ dock?: string; alarm?: number }`",
+        "`string | number`"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Narrowing needs a literal tag in every member of the union."
+    }
+  ],
+  "followUp": [
+    "event-router"
+  ]
+}
