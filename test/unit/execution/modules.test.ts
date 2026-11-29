@@ -50,24 +50,59 @@ describe('toCommonJs', () => {
     if (!r.ok) return;
     expect(r.isModule).toBe(true);
     const out = r.code.split('\n');
-    // every original statement stays on its line; exports are assigned on one extra line at the end
-    expect(out[0]).toBe('const __ascend_m1 = require("./x"); const { a, "b": c } = __ascend_m1;');
-    expect(out[1]).toContain('const d = ((m) => (m && Object.prototype.hasOwnProperty.call(m, "default") ? m.default : m))(require("./y"));');
-    expect(out[2]).toBe('const ns = require("./z");');
+    // every original statement stays on its line; exports become getters on one extra line at the end
+    // (no export manifest here: `export * from` makes the list of names unknown before run time)
+    expect(out[0]).toMatch(/^const __ascend_m1 = require\("\.\/x"\); \(\(m, names\) => \{ .*\}\)\(__ascend_m1, \["a","b"\]\); const \{ a, "b": c \} = __ascend_m1;$/);
+    expect(out[1]).toContain('const d = ((m) => (m && Object.prototype.hasOwnProperty.call(m, "default") ? m.default : m))(__ascend_m2);');
+    expect(out[2]).toBe('const __ascend_m3 = require("./z"); const ns = __ascend_m3;');
     expect(out[3]).toBe('require("./side");');
     expect(out[4]).toBe('function f() {');
+    // references to named imports read the exporter's current value (live bindings)
+    expect(out[5]).toBe('  return __ascend_m1.a + __ascend_m1.b + d + ns.k;');
     expect(out[7]).toBe('const g = 1, { h } = { h: 2 };');
     expect(out[10]).toContain('get: () => require("./x")["q"]');
-    expect(out[11]).toBe('Object.assign(module.exports, require("./w"));');
+    expect(out[11]).toContain('Object.defineProperty(module.exports, k, { enumerable: true, configurable: true, get: () => m[k] })');
     expect(out[12]).toBe('class Thing {}');
     expect(lines(r.code)).toBe(lines(src) + 1);
-    expect(out.at(-2)).toBe('module.exports.f = f; module.exports.g = g; module.exports.h = h; module.exports["renamed"] = local; module.exports.default = Thing;');
+    const trailer = out.at(-2)!;
+    for (const [name, expr] of [['f', 'f'], ['g', 'g'], ['h', 'h'], ['renamed', 'local'], ['default', 'Thing']]) {
+      expect(trailer).toContain(`Object.defineProperty(module.exports, "${name}", { enumerable: true, configurable: true, get: () => ${expr} });`);
+    }
   });
 
   it('keeps multi-line imports on the same lines', () => {
     const src = "import {\n  a,\n  b,\n} from './x';\nconsole.log(a, b);\n";
     const r = toCommonJs(src);
-    expect(r.ok && r.code.split('\n')[4]).toBe('console.log(a, b);');
+    expect(r.ok && r.code.split('\n')[4]).toBe('console.log(__ascend_m1.a, __ascend_m1.b);');
+  });
+
+  it('rewrites only real references to an import — shadowing, properties and labels stay', () => {
+    const src = [
+      "import { count, label } from './c.js';",
+      'const o = { count, label: 1, [label]: 2 };',
+      'o.count = count;',
+      'function f(count) { return count + label; }',
+      'const g = () => { const label = 2; return label; };',
+      'for (const count of [1]) console.log(count);',
+      'try { x(); } catch (count) { console.log(count); }',
+      'class K { count() { return count; } }',
+      'export { count as total };',
+      '',
+    ].join('\n');
+    const r = toCommonJs(src);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    const out = r.code.split('\n');
+    expect(out[1]).toBe('const o = { count: __ascend_m1.count, label: 1, [__ascend_m1.label]: 2 };');
+    expect(out[2]).toBe('o.count = __ascend_m1.count;');
+    expect(out[3]).toBe('function f(count) { return count + __ascend_m1.label; }');
+    expect(out[4]).toBe('const g = () => { const label = 2; return label; };');
+    expect(out[5]).toBe('for (const count of [1]) console.log(count);');
+    expect(out[6]).toBe('try { x(); } catch (count) { console.log(count); }');
+    expect(out[7]).toBe('class K { count() { return __ascend_m1.count; } }');
+    // the export list is removed as a whole (no partial rewrite inside it); the getter line follows the last statement
+    expect(out[8]).toMatch(/^Object\.defineProperty\(module\.exports, "total"/);
+    expect(out.at(-2)).toContain('"total", { enumerable: true, configurable: true, get: () => __ascend_m1.count }');
   });
 
   it('explains module features the harness cannot provide', () => {
@@ -105,6 +140,56 @@ describe.skipIf(!node)('JavaScript ES modules across files', () => {
       [{ kind: 'call', function: 'total', args: [3], expected: '9.0 cr' }],
     );
     expect(o.result?.tests.map((t) => [t.status, t.message])).toEqual([['passed', undefined]]);
+  });
+
+  it('keeps imports live: an exported counter changes for the importer, as in real ES modules', async () => {
+    const o = await run(
+      nodeExecutor(path.join(dir, 'runs')),
+      node!,
+      {
+        'app.js': "import { count, inc } from './counter.js';\nimport * as counter from './counter.js';\nexport function demo() {\n  inc();\n  inc();\n  return [count, counter.count];\n}\n",
+        'counter.js': 'export let count = 0;\nexport function inc() {\n  count += 1;\n}\n',
+      },
+      'app.js',
+      [{ kind: 'call', function: 'demo', expected: [2, 2] }],
+    );
+    // the harness compared the returned [count, counter.count] with [2, 2] — a copied binding would give [0, 2]
+    expect(o.result?.tests.map((t) => t.status)).toEqual(['passed']);
+  });
+
+  it('reports an import of a name the other module does not export — at the import line, like Node', async () => {
+    const files = {
+      'app.js': "// shop\nimport { formatPrice } from './format.js';\nexport const show = (n) => formatPrice(n);\n",
+      'format.js': 'export default function formatPrice(n) {\n  return `${n.toFixed(2)} cr`;\n}\n',
+    };
+    const wrong = await run(nodeExecutor(path.join(dir, 'runs')), node!, files, 'app.js', [{ kind: 'call', function: 'show', args: [2], expected: '2.00 cr' }]);
+    const t = wrong.result?.tests[0];
+    expect(t?.status).toBe('error');
+    expect(t?.message).toBe("SyntaxError: The requested module './format.js' does not provide an export named 'formatPrice'");
+    expect(t?.error?.line).toBe(2);
+    // the default import works, and so does a module whose names are all exported
+    const fixed = await run(nodeExecutor(path.join(dir, 'runs')), node!, { ...files, 'app.js': files['app.js'].replace('{ formatPrice }', 'formatPrice') }, 'app.js', [
+      { kind: 'call', function: 'show', args: [2], expected: '2.00 cr' },
+    ]);
+    expect(fixed.result?.tests[0]?.status).toBe('passed');
+  });
+
+  it('resolves a circular import once both modules have run', async () => {
+    const o = await run(
+      nodeExecutor(path.join(dir, 'runs')),
+      node!,
+      {
+        'main.js': "import { isEven } from './even.js';\nexport const check = (n) => isEven(n);\n",
+        'even.js': "import { isOdd } from './odd.js';\nexport function isEven(n) {\n  return n === 0 ? true : isOdd(n - 1);\n}\n",
+        'odd.js': "import { isEven } from './even.js';\nexport function isOdd(n) {\n  return n === 0 ? false : isEven(n - 1);\n}\n",
+      },
+      'main.js',
+      [
+        { kind: 'call', function: 'check', args: [10], expected: true },
+        { kind: 'call', function: 'check', args: [7], expected: false },
+      ],
+    );
+    expect(o.result?.tests.map((t) => t.status)).toEqual(['passed', 'passed']);
   });
 
   it('reports a syntax error in a sibling with its file name', async () => {

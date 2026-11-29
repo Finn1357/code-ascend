@@ -1,0 +1,371 @@
+{
+  "id": "crew-ledger",
+  "type": "project",
+  "tier": "independent",
+  "title": "Crew Ledger",
+  "difficulty": 4,
+  "minutes": 60,
+  "skills": [
+    "js.project.crew-ledger",
+    "js.objects",
+    "js.arrays",
+    "js.errors"
+  ],
+  "objective": "Design and build a small tool from a specification alone: split shared expenses and settle them with as few transfers as possible.",
+  "briefing": "After every mission the crew shares costs — fuel, food, a bribe for the dock guard. Someone always pays, everyone owes, and nobody wants to do the math. Build the ledger.\n\n## Requirements\n\nAn **expense** is `{ paidBy: \"ada\", amount: 30, split: [\"ada\", \"kai\", \"ix\"] }`: Ada paid 30 credits for something the three of them share equally.\n\n1. **`balances(expenses)`** → an object with one entry per person that appears anywhere (as payer or in a split), keys sorted alphabetically. A balance is what the person paid minus their shares, in credits: positive means they get money back, negative means they owe.\n2. **`settle(balances)`** → a list of transfers `{ from, to, amount }` that brings everyone to zero, using this rule: repeatedly, the person who owes the most pays the person who is owed the most, as much as one of them needs. Ties are decided alphabetically.\n3. **`ledger(expenses)`** → one line per transfer, `kai pays ada 9.58 cr` (two decimals), or `ALL SETTLED` when nobody owes anything.\n\n## Acceptance criteria\n\n- money is exact to the cent: a cost that does not split evenly gives the rest cents to the first people in `split`, one cent each (10 credits for three → 3.34, 3.33, 3.33)\n- an invalid expense — no payer, an amount that is not a positive number, an empty split — throws an `Error` whose message is `invalid expense #<n>` (counted from 1)\n- `settle` throws an `Error` when the balances do not add up to zero\n- the three functions are exported (`export function …`)\n\n## Sample data\n\n```js\nconst trip = [\n  { paidBy: \"ada\", amount: 30, split: [\"ada\", \"kai\", \"ix\"] },\n  { paidBy: \"kai\", amount: 10, split: [\"ada\", \"kai\", \"ix\"] },\n  { paidBy: \"ix\", amount: 12.5, split: [\"ix\", \"kai\"] },\n];\nbalances(trip)  // { ada: 16.66, ix: -7.08, kai: -9.58 }\nledger(trip)    // \"kai pays ada 9.58 cr\\nix pays ada 7.08 cr\"\n```\n\n## Constraints\n\nNo libraries; plain JavaScript. Floating-point credits are not exact (`0.1 + 0.2`) — decide how you avoid that. This is an **independent** project: there are no hints and no solution to reveal, and most checks are hidden. The specification is all you get.",
+  "story": "The last mission paid well. The argument about who owes whom has now lasted longer than the mission itself.",
+  "hints": [],
+  "explanation": "Two design decisions carry this project. **Money as integers:** credits are converted to whole cents at the border (`Math.round(amount * 100)`), every calculation happens in cents, and only the output turns cents back into credits — that is how exact rounding rules like \"the rest cents go to the first people\" become possible at all. **Balances before transfers:** instead of tracking who owes whom per expense, each person gets one net balance; the balances always add up to zero, and settling becomes a simple loop — the biggest debtor pays the biggest creditor until one of them is at zero. Each step zeroes at least one person, so there are at most `people − 1` transfers. Validation at the start (with the position of the broken expense in the message) keeps bad data from ever reaching the arithmetic.",
+  "starter": "starter.js",
+  "solution": "solution.js",
+  "sequential": true,
+  "stages": [
+    {
+      "id": "balances",
+      "title": "Balances",
+      "briefing": "Net balance per person, exact to the cent, with validation.",
+      "weight": 40
+    },
+    {
+      "id": "settle",
+      "title": "Settle",
+      "briefing": "Transfers that bring everyone to zero.",
+      "weight": 35
+    },
+    {
+      "id": "ledger",
+      "title": "Ledger",
+      "briefing": "The settlement as text.",
+      "weight": 25
+    }
+  ],
+  "quality": [
+    {
+      "rule": "strict-equality"
+    },
+    {
+      "rule": "no-var"
+    },
+    {
+      "rule": "require-export",
+      "name": "balances"
+    },
+    {
+      "rule": "require-export",
+      "name": "settle"
+    },
+    {
+      "rule": "require-export",
+      "name": "ledger"
+    }
+  ],
+  "tests": [
+    {
+      "id": "balances",
+      "name": "one shared expense",
+      "kind": "call",
+      "function": "balances",
+      "args": [
+        [
+          {
+            "paidBy": "ada",
+            "amount": 30,
+            "split": [
+              "ada",
+              "kai",
+              "ix"
+            ]
+          }
+        ]
+      ],
+      "expected": {
+        "ada": 20,
+        "ix": -10,
+        "kai": -10
+      },
+      "stage": "balances"
+    },
+    {
+      "id": "settle",
+      "name": "settles a simple trip",
+      "kind": "call",
+      "function": "settle",
+      "args": [
+        {
+          "ada": 20,
+          "ix": -10,
+          "kai": -10
+        }
+      ],
+      "expected": [
+        {
+          "from": "ix",
+          "to": "ada",
+          "amount": 10
+        },
+        {
+          "from": "kai",
+          "to": "ada",
+          "amount": 10
+        }
+      ],
+      "stage": "settle"
+    },
+    {
+      "id": "ledger",
+      "name": "the ledger of a whole trip",
+      "kind": "call",
+      "function": "ledger",
+      "args": [
+        [
+          {
+            "paidBy": "ada",
+            "amount": 30,
+            "split": [
+              "ada",
+              "kai",
+              "ix"
+            ]
+          },
+          {
+            "paidBy": "kai",
+            "amount": 10,
+            "split": [
+              "ada",
+              "kai",
+              "ix"
+            ]
+          },
+          {
+            "paidBy": "ix",
+            "amount": 12.5,
+            "split": [
+              "ix",
+              "kai"
+            ]
+          }
+        ]
+      ],
+      "expected": "kai pays ada 9.58 cr\nix pays ada 7.08 cr",
+      "stage": "ledger"
+    },
+    {
+      "id": "invalid",
+      "name": "rejects an expense of 0",
+      "kind": "raises",
+      "function": "balances",
+      "args": [
+        [
+          {
+            "paidBy": "ada",
+            "amount": 0,
+            "split": [
+              "ada"
+            ]
+          }
+        ]
+      ],
+      "exception": "Error",
+      "stage": "balances"
+    },
+    {
+      "id": "uneven",
+      "name": "cents that do not split evenly",
+      "kind": "call",
+      "function": "balances",
+      "args": [
+        [
+          {
+            "paidBy": "kai",
+            "amount": 10,
+            "split": [
+              "ada",
+              "kai",
+              "ix"
+            ]
+          }
+        ]
+      ],
+      "expected": {
+        "ada": -3.34,
+        "ix": -3.33,
+        "kai": 6.67
+      },
+      "hidden": true,
+      "hint": "Work in whole cents. The rest cents go to the first people in `split`, one each.",
+      "stage": "balances"
+    },
+    {
+      "id": "trip",
+      "name": "balances over several expenses",
+      "kind": "call",
+      "function": "balances",
+      "args": [
+        [
+          {
+            "paidBy": "ada",
+            "amount": 30,
+            "split": [
+              "ada",
+              "kai",
+              "ix"
+            ]
+          },
+          {
+            "paidBy": "kai",
+            "amount": 10,
+            "split": [
+              "ada",
+              "kai",
+              "ix"
+            ]
+          },
+          {
+            "paidBy": "ix",
+            "amount": 12.5,
+            "split": [
+              "ix",
+              "kai"
+            ]
+          }
+        ]
+      ],
+      "expected": {
+        "ada": 16.66,
+        "ix": -7.08,
+        "kai": -9.58
+      },
+      "hidden": true,
+      "hint": "Sum every expense per person; all balances together add up to zero.",
+      "stage": "balances"
+    },
+    {
+      "id": "outsider",
+      "name": "the payer does not have to share the cost",
+      "kind": "call",
+      "function": "balances",
+      "args": [
+        [
+          {
+            "paidBy": "zed",
+            "amount": 4,
+            "split": [
+              "ada",
+              "kai"
+            ]
+          }
+        ]
+      ],
+      "expected": {
+        "ada": -2,
+        "kai": -2,
+        "zed": 4
+      },
+      "hidden": true,
+      "hint": "Paying and sharing are separate.",
+      "stage": "balances"
+    },
+    {
+      "id": "empty",
+      "name": "no expenses",
+      "kind": "call",
+      "function": "balances",
+      "args": [
+        []
+      ],
+      "expected": {},
+      "hidden": true,
+      "hint": "No expenses, no people, an empty object.",
+      "stage": "balances"
+    },
+    {
+      "id": "message",
+      "name": "the error names the broken expense",
+      "kind": "expr",
+      "expected": "invalid expense #2",
+      "expr": "(() => { try { balances([{ paidBy: 'ada', amount: 5, split: ['ada'] }, { paidBy: 'kai', amount: 3, split: [] }]); return 'no error'; } catch (e) { return e.message; } })()",
+      "hidden": true,
+      "hint": "Count expenses from 1. An empty split is invalid.",
+      "stage": "balances"
+    },
+    {
+      "id": "ties",
+      "name": "equal creditors are paid alphabetically",
+      "kind": "call",
+      "function": "settle",
+      "args": [
+        {
+          "ada": 5,
+          "kai": 5,
+          "ix": -10
+        }
+      ],
+      "expected": [
+        {
+          "from": "ix",
+          "to": "ada",
+          "amount": 5
+        },
+        {
+          "from": "ix",
+          "to": "kai",
+          "amount": 5
+        }
+      ],
+      "hidden": true,
+      "hint": "The biggest debtor pays the biggest creditor; on a tie the name decides.",
+      "stage": "settle"
+    },
+    {
+      "id": "unbalanced",
+      "name": "balances that do not add up are an error",
+      "kind": "raises",
+      "function": "settle",
+      "args": [
+        {
+          "ada": 5,
+          "kai": -4
+        }
+      ],
+      "exception": "Error",
+      "hidden": true,
+      "hint": "Check the sum (in cents) before you start.",
+      "stage": "settle"
+    },
+    {
+      "id": "self",
+      "name": "paying only for yourself settles nothing",
+      "kind": "call",
+      "function": "ledger",
+      "args": [
+        [
+          {
+            "paidBy": "ada",
+            "amount": 9,
+            "split": [
+              "ada"
+            ]
+          }
+        ]
+      ],
+      "expected": "ALL SETTLED",
+      "hidden": true,
+      "hint": "A balance of 0 needs no transfer.",
+      "stage": "ledger"
+    },
+    {
+      "id": "nothing",
+      "name": "an empty ledger",
+      "kind": "call",
+      "function": "ledger",
+      "args": [
+        []
+      ],
+      "expected": "ALL SETTLED",
+      "hidden": true,
+      "hint": "No expenses, nothing to settle.",
+      "stage": "ledger"
+    }
+  ],
+  "followUp": []
+}

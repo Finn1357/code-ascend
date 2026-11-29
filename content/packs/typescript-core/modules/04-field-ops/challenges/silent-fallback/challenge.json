@@ -1,0 +1,109 @@
+{
+  "id": "silent-fallback",
+  "type": "debug-detective",
+  "title": "The Silent Fallback",
+  "difficulty": 3,
+  "minutes": 12,
+  "skills": [
+    "ts.debugging",
+    "ts.null-safety",
+    "ts.narrowing"
+  ],
+  "objective": "Trace two wrong results back to their causes — a fallback that swallows a valid 0 and a cast that lets broken data through.",
+  "briefing": "**Incident #4471** — *\"The shift board says shift C has 8 free slots. Shift C is closed — it has capacity 0. And when shift D came in from the old terminal, the whole board crashed.\"*\n\nThe program type-checks cleanly in strict mode. The evidence below is the real output of `shift_board.ts`. Form a hypothesis for each symptom, find the lines that **cause** them (not the lines that print them), and explain the first one.",
+  "story": "The type checker found nothing. That was the first clue: the bugs live exactly where the code tells the compiler to stop looking.",
+  "hints": [
+    "Shift B (no capacity) is right, shift C (capacity 0) is wrong. What do `undefined` and `0` have in common that `3` does not?",
+    "For D: which line promises the compiler that the data is a `Shift` — and does anything check that promise at run time?",
+    "Line 12: `||` falls back for every falsy value, `??` only for `null`/`undefined`. Line 8: `as Shift` is an assertion, not a check — validate with a type guard."
+  ],
+  "explanation": "`shift.capacity || 8` treats **every falsy value** as missing — and `0` is falsy, so a closed shift gets the default of 8. The nullish operator `??` falls back only for `null` and `undefined`, which is what \"missing\" means here. The crash has a different cause: `JSON.parse(json) as Shift` tells the compiler to trust data it has never seen. Shift D has no `jobs`, so `shift.jobs.length` reads a property of `undefined`. Types describe what code *expects*; at a boundary (JSON, user input, the network) only a runtime check — a type guard such as `isShift(value): value is Shift` — makes the expectation true.",
+  "snippet": "shift_board.ts",
+  "fixed": "fixed.ts",
+  "maxFalsePositives": 1,
+  "evidence": {
+    "stdout": "A: 2 free\nB: 6 free\nC: 8 free\n",
+    "error": "TypeError: Cannot read properties of undefined (reading 'length')"
+  },
+  "question": {
+    "id": "cause",
+    "prompt": "Why does shift C report 8 free slots?",
+    "options": [
+      "`JSON.parse` turns `0` into `undefined`",
+      "`||` falls back to 8 for every falsy value — and `0` is falsy",
+      "`Math.max(0, …)` raises 0 to the default",
+      "shift C has no `jobs` array"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "`0 || 8` is `8`. Use `??`, which only replaces `null` and `undefined`."
+  },
+  "findings": [
+    {
+      "id": "or-fallback",
+      "lines": [
+        12
+      ],
+      "category": "bug",
+      "title": "`||` replaces a valid capacity of 0 with the default",
+      "explanation": "`||` falls back for 0, \"\" and false as well. \"Missing\" means `undefined` here — use `shift.capacity ?? 8`."
+    },
+    {
+      "id": "unchecked-cast",
+      "lines": [
+        8
+      ],
+      "category": "bug",
+      "title": "`as Shift` trusts unvalidated JSON",
+      "explanation": "A type assertion checks nothing at run time. Parse to `unknown` and narrow with a type guard; reject data without `jobs`."
+    }
+  ],
+  "tests": [
+    {
+      "id": "closed",
+      "name": "a closed shift has no free slots",
+      "kind": "call",
+      "function": "freeSlots",
+      "args": [
+        {
+          "id": "C",
+          "capacity": 0,
+          "jobs": []
+        }
+      ],
+      "expected": 0
+    },
+    {
+      "id": "closed-summary",
+      "name": "a closed shift is full",
+      "kind": "call",
+      "function": "summary",
+      "args": [
+        "{\"id\":\"C\",\"capacity\":0,\"jobs\":[]}"
+      ],
+      "expected": "C: full"
+    },
+    {
+      "id": "default",
+      "name": "a missing capacity still means 8",
+      "kind": "call",
+      "function": "summary",
+      "args": [
+        "{\"id\":\"B\",\"jobs\":[\"x\",\"y\"]}"
+      ],
+      "expected": "B: 6 free"
+    },
+    {
+      "id": "invalid",
+      "name": "broken data is rejected, not crashed on",
+      "kind": "call",
+      "function": "summary",
+      "args": [
+        "{\"id\":\"D\",\"capacity\":2}"
+      ],
+      "expected": "invalid shift"
+    }
+  ],
+  "followUp": []
+}

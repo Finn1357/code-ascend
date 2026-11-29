@@ -11,7 +11,9 @@
     { "id": "ts.boss.type-warden", "kind": "boss", "title": "The Type Warden", "description": "Boss battle: validate untrusted data and restore a broken access gate.", "icon": "skull", "position": { "x": 2, "y": 4 }, "requires": ["ts.generics", "ts.null-safety"] },
     { "id": "ts.code-reading", "title": "Code Reading", "description": "Spot where types promise more than the code guarantees.", "icon": "eye", "position": { "x": 4, "y": 4 }, "requires": ["ts.null-safety"] },
     { "id": "ts.testing", "title": "Testing", "description": "Write typed tests that accept correct code and catch broken code.", "icon": "flask", "position": { "x": 0, "y": 4 }, "requires": ["ts.generics"] },
-    { "id": "ts.project.dispatch-board", "kind": "project", "title": "Capstone: Dispatch Board", "description": "A typed multi-file scheduler — validation from unknown, generics and a Result type across modules.", "icon": "blueprint", "position": { "x": 2, "y": 5.4 }, "requires": ["ts.boss.type-warden"] }
+    { "id": "ts.project.dispatch-board", "kind": "project", "title": "Capstone: Dispatch Board", "description": "A typed multi-file scheduler — validation from unknown, generics and a Result type across modules.", "icon": "blueprint", "position": { "x": 2, "y": 5.4 }, "requires": ["ts.boss.type-warden"] },
+    { "id": "ts.modules", "title": "Typed Modules", "description": "Export and import types between files; import type and erasable syntax for Node.", "icon": "branch", "position": { "x": 0, "y": 2 }, "requires": ["ts.objects"] },
+    { "id": "ts.debugging", "title": "Debugging", "description": "Trace wrong results through types that promise more than the data delivers.", "icon": "bug", "position": { "x": 4, "y": 2 }, "requires": ["ts.narrowing"] }
   ],
   "specializations": [
     {"id": "type-guardian", "title": "Type Guardian", "description": "Narrow, guard and null-check — make invalid states impossible.", "icon": "shield", "nodes": ["ts.narrowing", "ts.null-safety", "ts.code-reading"]},

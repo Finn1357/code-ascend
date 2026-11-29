@@ -99,6 +99,7 @@ const JS_HELPERS: Record<string, string> = {
   normalize: `// Values are compared like CODE//ASCEND compares them: Sets become sorted lists, Maps plain objects,
 // Dates ISO strings, and objects keep their own enumerable data fields.
 function normalize(value, seen = new Set()) {
+  if (Object.is(value, -0)) return 0; // CODE//ASCEND compares numbers with ===, so -0 equals 0
   if (value === null || typeof value !== 'object') return value;
   if (seen.has(value)) return '[Circular]';
   seen.add(value);
@@ -183,8 +184,8 @@ function jsCheck(actual: string, test: Extract<TestCase, { kind: 'call' | 'expr'
       need.add('text');
       return `assertText(${actual}, ${expected});`;
     default:
-      if (test.expected === null || typeof test.expected !== 'object') return `assert.equal(${actual}, ${expected});`;
       need.add('normalize').add('canonical');
+      if (test.expected === null || typeof test.expected !== 'object') return `assert.equal(normalize(${actual}), ${expected});`;
       return `assert.deepStrictEqual(normalize(${actual}), ${expected});`;
   }
 }

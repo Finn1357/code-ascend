@@ -4,6 +4,7 @@
   "summary": "Review typed code that lies to the compiler and write typed tests that catch broken implementations.",
   "items": [
     "challenge:unsafe-cast",
-    "challenge:shield-grid"
+    "challenge:shield-grid",
+    "challenge:silent-fallback"
   ]
 }

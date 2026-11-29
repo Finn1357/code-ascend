@@ -1,6 +1,10 @@
 {
   "id": "capstone",
-  "title": "Capstone: Signal Archive",
-  "summary": "Your first real multi-file program: a log analyser built as ES modules in four milestones — and exportable as a standalone Node project with tests.",
-  "items": ["challenge:signal-archive"]
+  "title": "Modules & Capstone: Signal Archive",
+  "summary": "Split programs into files with ES modules, repair the borders between them — then build a real multi-file log analyser in four milestones.",
+  "items": [
+    "lesson:modules",
+    "challenge:import-fault",
+    "challenge:signal-archive"
+  ]
 }

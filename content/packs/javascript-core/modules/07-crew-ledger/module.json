@@ -1,0 +1,8 @@
+{
+  "id": "crew-ledger",
+  "title": "Independent: Crew Ledger",
+  "summary": "No prepared code, no hints: a specification, sample data and acceptance criteria. Design the tool yourself.",
+  "items": [
+    "challenge:crew-ledger"
+  ]
+}

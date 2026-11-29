@@ -1,6 +1,9 @@
 {
   "id": "capstone",
-  "title": "Capstone: Dispatch Board",
-  "summary": "A typed multi-file program: validation from unknown, a generic helper and a scheduler — checked across files and exportable as a standalone project with tests.",
-  "items": ["challenge:dispatch-board"]
+  "title": "Typed Modules & Capstone: Dispatch Board",
+  "summary": "Share types between files with import type and Node-compatible syntax — then build a typed multi-file scheduler in four milestones.",
+  "items": [
+    "lesson:modules-and-types",
+    "challenge:dispatch-board"
+  ]
 }

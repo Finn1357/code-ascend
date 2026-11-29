@@ -1,0 +1,130 @@
+{
+  "id": "import-fault",
+  "type": "broken-system",
+  "title": "Import Fault",
+  "difficulty": 3,
+  "minutes": 12,
+  "skills": [
+    "js.modules",
+    "js.functions",
+    "js.code-reading"
+  ],
+  "objective": "Repair a program whose modules do not fit together — read the module errors, match every import to an export.",
+  "briefing": "The checkout service is three modules — and it stops before it serves a single order:\n\n- `import-fault.js` — `checkout(items, code)` builds the order line, e.g. `2 items · 26.99 cr`\n- `format.js` — formats a price\n- `pricing.js` — `subtotal(items)` and `total(sum, code)` with discount codes\n\nEvery function is correct on its own. The faults are in the **borders** between the files: three places where an import does not match what the other module exports. Fix one, run again — the next error message tells you where the next fault is. Either side of a border may be the one to change.",
+  "story": "Three teams wrote three modules on the same night. Each team swears its file works. They are all right — and the service still does not start.",
+  "hints": [
+    "Read the first error message word by word: it names the module and the exact name that is missing.",
+    "Compare each `import { … }` with the `export` lines of the file it points to: default vs named, spelling, and whether the `export` keyword is there at all.",
+    "`format.js` has a **default** export (import it without braces), `pricing.js` exports `subTotal` (capital T) and does not export `total` at all."
+  ],
+  "explanation": "An ES module import is a contract: the importer asks for names, the exporter must provide exactly those names. The three faults are the three ways the contract breaks — asking for a named export where there is only a default (`import { formatPrice }` vs `export default`), a spelling difference (`subtotal` vs `subTotal` — names are case-sensitive), and a missing `export` keyword (private functions cannot be imported). Node reports each one at the import line, before any code runs, with the module and the name — reading that message is the whole debugging step.",
+  "starter": "starter/import-fault.js",
+  "solution": "solution/import-fault.js",
+  "files": [
+    {
+      "name": "format.js",
+      "starter": "starter/format.js",
+      "solution": "solution/format.js"
+    },
+    {
+      "name": "pricing.js",
+      "starter": "starter/pricing.js",
+      "solution": "solution/pricing.js"
+    }
+  ],
+  "bugCount": 3,
+  "tests": [
+    {
+      "id": "plain",
+      "name": "an order without a code",
+      "kind": "call",
+      "function": "checkout",
+      "args": [
+        [
+          {
+            "price": 12.5,
+            "qty": 2
+          },
+          {
+            "price": 1.99,
+            "qty": 1
+          }
+        ]
+      ],
+      "expected": "2 items · 26.99 cr"
+    },
+    {
+      "id": "neon",
+      "name": "10 % off",
+      "kind": "call",
+      "function": "checkout",
+      "args": [
+        [
+          {
+            "price": 12.5,
+            "qty": 2
+          },
+          {
+            "price": 1.99,
+            "qty": 1
+          }
+        ],
+        "NEON10"
+      ],
+      "expected": "2 items · 24.29 cr"
+    },
+    {
+      "id": "floor",
+      "name": "a discount never goes below zero",
+      "kind": "call",
+      "function": "checkout",
+      "args": [
+        [
+          {
+            "price": 3,
+            "qty": 1
+          }
+        ],
+        "GLITCH5"
+      ],
+      "expected": "1 item · 0.00 cr"
+    },
+    {
+      "id": "empty",
+      "name": "an empty order",
+      "kind": "call",
+      "function": "checkout",
+      "args": [
+        [],
+        "NEON10"
+      ],
+      "expected": "0 items · 0.00 cr"
+    },
+    {
+      "id": "unknown-code",
+      "name": "an unknown code changes nothing",
+      "kind": "call",
+      "function": "checkout",
+      "args": [
+        [
+          {
+            "price": 4,
+            "qty": 2
+          }
+        ],
+        "FREE100"
+      ],
+      "expected": "1 item · 8.00 cr",
+      "hidden": true,
+      "hint": "Codes that are not in the list leave the total as it is."
+    }
+  ],
+  "quality": [
+    {
+      "rule": "strict-equality"
+    }
+  ],
+  "followUp": [
+    "signal-archive"
+  ]
+}
