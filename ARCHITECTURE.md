@@ -63,6 +63,9 @@ The host is the **single source of truth**. The webview is a projection of `AppS
 | Mission / Challenge Engine | `src/core/challenges` | Turns raw harness output into an `Evaluation` (pass/fail, stages, boss HP, bonus objectives, mutation checks); grades code reviews (`review.ts`) |
 | Project tiers | `src/core/challenges/tiers.ts` | Rules per tier (hints, reveal, hidden share, milestones, XP factor) and their content contract ([ADR 0011](docs/adr/0011-modules-typescript-projects-and-tiers.md)) |
 | Modules & projects | `src/core/analysis/modules.ts`, `src/core/execution/missionFiles.ts` | Line-preserving ES module → CommonJS conversion; prepared copies of a mission in a private temp folder |
+| Lesson building blocks | `src/core/content/lessonParser.ts` (`:::breakdown` → parts + segments, `:::mistake`, `:::try`), `src/webview/markdownBlocks.ts` (tables), `LessonView.tsx` (breakdown, experiments) | [ADR 0012](docs/adr/0012-lesson-blocks-operations-live-bindings.md) |
+| Operation chains | `ModuleSchema.operation`, `operationView`/`operationStep` in `src/core/state/views.ts`, achievement *Lights On* | Framing and progress on top of modules |
+| Sessions & capabilities | `src/core/learning/sessions.ts` | Quick-session suggestions per rough time budget; latest competence levels as capabilities |
 | Project export | `src/core/export/standalone.ts` | Pure generator of a standalone project: the learner's files, tests generated from the mission's checks (unittest / node:test), package.json / tsconfig.json, README |
 | Modes | `src/core/modes/modes.ts` | Trial eligibility (Speed Run / Nightmare), mode collections, planned modes ([ADR 0009](docs/adr/0009-modes-and-new-mission-types.md)) |
 | Skill Tree Engine | `src/core/skilltree` | Derives `Locked/Available/InProgress/Completed/Mastered` from content + save data |
@@ -159,7 +162,8 @@ abstract class HarnessExecutor implements CodeExecutor      // core/execution/ha
                   dist/ts/ts-tools.js), then the erased JS runs on the Node harness (ADR 0008)
                   since 0.8.0: all .ts files of the mission checked as one program (virtual /mission/ dir,
                   Node type-stripping rules), each erased + module-converted, run from a temp folder (ADR 0011)
-  ES modules      JS/TS files with import/export → toCommonJs (core/analysis/modules.ts, line-preserving)
+  ES modules      JS/TS files with import/export → toCommonJs (core/analysis/modules.ts, line-preserving; since 0.9.0
+                  live bindings via scope-aware rewrites, getters for exports, an export manifest on line 1)
                   → withPreparedMission (core/execution/missionFiles.ts) → harness require (mission folder only)
 
 createExecutor(language, options)                           // core/execution/executors.ts

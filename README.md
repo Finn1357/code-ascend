@@ -21,6 +21,7 @@ No account. No server. No telemetry. No mandatory AI. Everything runs and stays 
 - **New in 0.6.0 — Practice & statistics** — Memory Sync mixes in "what does this code print?" questions from verified lesson examples, and a statistics page shows active time (estimated, clearly labelled), solved missions per week, accuracy and when you reached each competence level per skill.
 - **New in 0.7.0 — Broken System & multi-file missions** — repair small applications spread over several files whose faults are connected (Python and JavaScript); mission files can live in a folder of your choice.
 - **New in 0.8.0 — Real projects** — project tiers from *guided* to *capstone*; two capstones built from several ES modules: *Signal Archive* (JavaScript) and *Dispatch Board* (TypeScript, type-checked across all files); typed test writing in TypeScript (*Shield Grid*). A finished project exports as a standalone project **with its own tests** (`npm test` or `python -m unittest`) — no CODE//ASCEND needed.
+- **New in 0.9.0 — Knowledge Expansion** — 41 lessons and 100 missions across the three courses (format specs, sets, generators, dataclasses, regex, context managers, decorators; coercion, destructuring, closures, modules, async and the event loop; utility types, discriminated unions, Result types). Lessons take syntax apart piece by piece, show common mistakes and let you **experiment** with every example for real. *Operation Blackout* links six missions into one story, ending in the first semi-guided project; *Crew Ledger* is the first independent project — just a specification. The Command Center suggests a step for 5, 15 or 30 minutes and shows what you can now do, not just your XP.
 - **Real execution** — an isolated Python process (or an optional locked-down Docker container) runs visible and hidden tests, AST code-quality checks and bonus objectives. Errors are underlined in the editor.
 - **Honest progression** — XP rewards effort exactly once (no farming); a separate competence model (*seen → understood → assisted → independent → transfer*) shows what you can actually do. 8 ranks, skill points, 30 achievements (some hidden), 8 themes.
 - **NEXUS** — a companion with five personalities (or none at all).
@@ -33,7 +34,7 @@ No account. No server. No telemetry. No mandatory AI. Everything runs and stays 
 
 ## Getting started
 
-1. Install the VSIX: *Extensions* view → `…` → *Install from VSIX…* → `code-ascend-<version>.vsix` (the newest file, currently `code-ascend-0.8.0.vsix`).
+1. Install the VSIX: *Extensions* view → `…` → *Install from VSIX…* → `code-ascend-<version>.vsix` (the newest file, currently `code-ascend-0.9.0.vsix`).
 2. Click the CODE//ASCEND icon in the activity bar, or run **CODE//ASCEND: Open Command Center**.
 3. Follow the boot sequence. When a mission opens, write your code in the editor and press ▶ in the editor title bar (or `Ctrl+Alt+Enter`).
 

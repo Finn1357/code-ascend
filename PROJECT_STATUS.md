@@ -4,7 +4,7 @@
 >
 > **Regel:** Nach jeder Änderung am Projekt wird diese Datei aktualisiert (Kurzstatus, offene Punkte abhaken/ergänzen, Eintrag im Änderungsprotokoll). Der öffentliche Phasenplan steht in [ROADMAP.md](ROADMAP.md) — beide müssen zueinander passen.
 
-**Stand:** 2026-11-29 · Version 0.8.0 · Phase 1 abgeschlossen · **Phase 2 abgeschlossen (2.1–2.6)** · nächster Schritt: v0.9.0 Inhaltsausbau (siehe [NEXT_STEPS.md](NEXT_STEPS.md))
+**Stand:** 2026-11-29 · Version 0.9.0 „Knowledge Expansion“ · Phase 1 und 2 abgeschlossen, 0.9.0 abgeschlossen · nächster Schritt: v0.10.0 Developer Codex & Lokalisierung (siehe [NEXT_STEPS.md](NEXT_STEPS.md), [ADR 0013](docs/adr/0013-developer-codex-and-content-localisation.md))
 
 ---
 
@@ -14,11 +14,11 @@
 |---|---|
 | Build | ✅ `npm run build` (esbuild + Vite 8) |
 | Typecheck | ✅ `npm run typecheck` sauber (Host/Core/Tests + Webview) |
-| Statische Prüfungen | ✅ `npm run lint` (ESLint 10 + typescript-eslint, 0 Befunde), `npm run lint:tokens` (54 Tokens, 8 Themes), `npm run lint:format` (423 Dateien: LF, Endzeilenumbruch, keine Tabs/Leerzeichen am Zeilenende); alles zusammen: `npm run check` |
-| CI | 🟡 `.github/workflows/ci.yml` (Windows/Linux/macOS) — **nur manueller Start**, automatische Trigger = Entscheidung des Nutzers (Actions-Minuten); noch nie gelaufen |
-| Tests | ✅ **436 Vitest-Tests** (26 Dateien) · ✅ **10 VS-Code-Integrationstests** (neu: TS-Capstone mit `.ts`-Importen, Typcheck über drei Dateien, ungespeicherte Dokumente) — beides grün am 2026-11-29 (0.8.0). Neu: Export-Test exportiert jedes eingebaute Projekt und führt die generierten Tests mit `node --test` / `python -m unittest` aus (Referenz grün, Starter rot). — Stand 0.7.0: 401 Vitest-Tests (Doku nannte 397), 22 Dateien, davon 211 Inhaltsprüfungen mit echter Ausführung für Python, JavaScript **und** TypeScript — inkl. Beweis-Tests jeder Review-Mission, echter Detective-Evidence und echter Mutanten) · ✅ 9 VS-Code-Integrationstests (inkl. JS-, TS-, Test-Writing- und Mehrdatei-Mission, Speed Run mit Datei-Reset, Wochen-Ops nach echtem Onboarding) — zuletzt grün am 2026-11-29 (0.7.0): 5 Läufe in Folge grün, nachdem die gelegentlichen Fehlschläge als Windows-EPERM beim Umbenennen der Ergebnisdatei erkannt und behoben wurden |
-| Paket | ✅ `code-ascend-0.8.0.vsix` (siehe Änderungsprotokoll). Vorher: `code-ascend-0.7.0.vsix`. Alle VSIX im Projektordner geprüft: Dateiname = Version im Paket = Inhalt (0.1.0, 0.3.0, 0.4.0, 0.5.0, 0.6.0, 0.7.0 — 0.7.0 nach dem EPERM-Fix bewusst mit `ASCEND_REPACKAGE=1` neu gebaut, noch vor Release/Tag). Die falsch benannte `code-ascend-0.2.0.vsix` (enthielt einen Vorab-Stand von 0.3.0) liegt im Windows-Papierkorb; ein echtes 0.2.0 lässt sich nicht mehr bauen (nie committet). **Release-Wächter** `scripts/check-release.mjs` läuft vor `npm run package`: Version muss oberster CHANGELOG-Eintrag sein, vorhandene VSIX derselben Version werden nicht überschrieben (bewusst neu bauen: `ASCEND_REPACKAGE=1`) |
-| Git | ✅ Eigenes Repo, Branch `main`, Remote `origin` = **privates** GitHub-Repo `code-ascend`. Commits je Meilenstein, Tags `v0.3.0` (6a0e63e), `v0.4.0` (0cd259c), `v0.5.0` (32b9df1), `v0.6.0` (cac322b), `v0.7.0` (535fc93), `v0.8.0` — alle gepusht. Bestehende Tags werden nie verschoben. Nutzerwunsch: nach jedem Arbeitsblock committen + pushen. `.gitattributes` erzwingt LF. Build-Artefakte (`dist/`, `*.vsix`, `node_modules/`, `.vscode-test/`) sind per `.gitignore` ausgeschlossen |
+| Statische Prüfungen | ✅ `npm run lint` (ESLint 10 + typescript-eslint, 0 Befunde), `npm run lint:tokens` (54 Tokens, 8 Themes), `npm run lint:format` (564 Dateien: LF, Endzeilenumbruch, keine Tabs/Leerzeichen am Zeilenende); alles zusammen: `npm run check` |
+| CI | 🟡 `.github/workflows/ci.yml` (Windows/Linux/macOS + Python 3.9, Timeouts, JUnit-Ergebnisse als Artefakt) — **nur manueller Start**, automatische Trigger = Entscheidung des Nutzers (Actions-Minuten); noch nie gelaufen |
+| Tests | ✅ **605 Vitest-Tests bestanden, 1 übersprungen** (30 Dateien; übersprungen: Symlink-Regressionstest, braucht unter Windows den Entwicklermodus — läuft auf Linux/macOS), davon 347 Inhaltsprüfungen mit echter Ausführung · ✅ **11 VS-Code-Integrationstests** (neu: bearbeiteter Lektionsblock läuft echt über den Host) — beides grün am 2026-11-29 (0.9.0). Stand 0.8.0: 436 Vitest + 10 Integrationstests
+| Paket | ✅ `code-ascend-0.9.0.vsix` (siehe Änderungsprotokoll). Vorher: `code-ascend-0.8.0.vsix` (1,86 MB). Release-Wächter `scripts/check-release.mjs`: Version = oberster CHANGELOG-Eintrag, vorhandene VSIX werden nie überschrieben |
+| Git | ✅ Eigenes Repo, Branch `main`, Remote `origin` = **privates** GitHub-Repo `code-ascend`. Commits je Meilenstein, Tags `v0.3.0` (6a0e63e), `v0.4.0` (0cd259c), `v0.5.0` (32b9df1), `v0.6.0` (cac322b), `v0.7.0` (535fc93), `v0.8.0` (40071af), `v0.9.0` — alle gepusht. Bestehende Tags werden nie verschoben. Nutzerwunsch: nach jedem Arbeitsblock committen + pushen. `.gitattributes` erzwingt LF. Build-Artefakte (`dist/`, `*.vsix`, `node_modules/`, `.vscode-test/`) sind per `.gitignore` ausgeschlossen |
 | Lizenz | ⚠️ `UNLICENSED` — Entscheidung des Nutzers offen; Optionen vorbereitet in [docs/LICENSE_DECISION.md](docs/LICENSE_DECISION.md) |
 | Marketplace-Doku | ✅ README, CHANGELOG, SECURITY, CONTRIBUTING, CODE_OF_CONDUCT, SUPPORT, THIRD_PARTY_NOTICES, RELEASE_CHECKLIST; Planung: NEXT_STEPS, TECHNICAL_DEBT, CONTENT_BACKLOG. Offen (Nutzer): Lizenz, Publisher, öffentliches Repo, Kontakt für Verhaltenskodex/Sicherheitsmeldungen |
 | Abhängigkeiten | ✅ `npm audit --omit=dev`: 0 · ⚠️ 9 Befunde nur in Dev-Werkzeugen (`@vscode/test-cli`/`mocha`/`vsce`), nicht im VSIX → TECHNICAL_DEBT #8 |
@@ -40,7 +40,7 @@
 ## 3. Was existiert — Karte
 
 ### Funktionen
-Boot-Intro · Onboarding (Sprachwahl Python/JavaScript/TypeScript, Modul-Skip) · TypeScript mit striktem Typcheck als Pflichtprüfung · Command Center · Lernpfad mit **Kurswechsel** · Lektionen mit echter Codeausführung + Wissenschecks · Missionen (13 Typen, neu: Code Review, Debugging Detective, Test Writing) · **Wochen-Ops** (3 freiwillige Wochenziele, keine Serie) · **Spezialisierungen** pro Kurs im Skill Tree (Fokus-Empfehlung) · **Modi-Seite** mit Speed Run und Nightmare (Wiederholung gelöster Missionen), Sammlungen und geplantem Broken System · 2 Bosskämpfe · **Projektstufen** (geführt/halbgeführt/selbstständig/Capstone) · 3 Projekte mit **Standalone-Export inkl. generierter Tests** (Neon Market, Signal Archive, Dispatch Board) · **ES-Module** (JS/TS) · **TS-Mehrdatei** mit Typcheck über alle Dateien · **TS-Test-Writing** · Skill Tree pro Kurs (Zoom/Pan/Tastatur) · XP-Ledger, Level, 8 Ränge, Skill Points · Kompetenzmodell 0–5 · Memory Sync (Leitner, mit „Was gibt dieser Code aus?“-Fragen) · **Mehrdatei-Missionen** + Modus **Broken System** (Python, JS) · konfigurierbarer **Missionsordner** · **Statistikseite** (aktive Zeit geschätzt, gelöst pro Woche, Quoten, Skill-Verlauf) · Daily Challenge (nur aktiver Kurs, nie gleich der Hauptempfehlung) · Comeback-Modus · 30 erreichbare Erfolge (31 definiert; „Git Happens“ ohne Inhalt) · 8 Themes · NEXUS (5 Persönlichkeiten, geskriptet) · EN/DE-Oberfläche · Export/Import/Löschen · Workspace-Trust-Sperre · optionale Docker-Sandbox · Statusleiste · Seitenleiste · Sandbox pro Sprache · Laufzeitstatus pro Sprache.
+Boot-Intro · Onboarding (Sprachwahl Python/JavaScript/TypeScript, Modul-Skip) · TypeScript mit striktem Typcheck als Pflichtprüfung · Command Center · Lernpfad mit **Kurswechsel** · Lektionen mit echter Codeausführung + Wissenschecks · Missionen (13 Typen, neu: Code Review, Debugging Detective, Test Writing) · **Wochen-Ops** (3 freiwillige Wochenziele, keine Serie) · **Spezialisierungen** pro Kurs im Skill Tree (Fokus-Empfehlung) · **Modi-Seite** mit Speed Run und Nightmare (Wiederholung gelöster Missionen), Sammlungen und geplantem Broken System · 2 Bosskämpfe · **Projektstufen** (geführt/halbgeführt/selbstständig/Capstone) · 3 Projekte mit **Standalone-Export inkl. generierter Tests** (Neon Market, Signal Archive, Dispatch Board) · **ES-Module** (JS/TS) · **TS-Mehrdatei** mit Typcheck über alle Dateien · **TS-Test-Writing** · Skill Tree pro Kurs (Zoom/Pan/Tastatur) · XP-Ledger, Level, 8 Ränge, Skill Points · Kompetenzmodell 0–5 · Memory Sync (Leitner, mit „Was gibt dieser Code aus?“-Fragen) · **Mehrdatei-Missionen** + Modus **Broken System** (Python, JS) · konfigurierbarer **Missionsordner** · **Statistikseite** (aktive Zeit geschätzt, gelöst pro Woche, Quoten, Skill-Verlauf) · Daily Challenge (nur aktiver Kurs, nie gleich der Hauptempfehlung) · **Lektionsbausteine** (Syntax Breakdown, typische Fehler, Experimente mit echter Ausführung, Tabellen; 0.9.0) · **Operation Chains** (Operation Blackout, Erfolg „Lights On“) · **Quick Session** (≈ 5/15/30/60+ Min., kein Timer) · **„Was du jetzt kannst“** (Kompetenzen statt XP) · **Live Bindings** in ES-Modulen · Comeback-Modus · 30 erreichbare Erfolge (31 definiert; „Git Happens“ ohne Inhalt) · 8 Themes · NEXUS (5 Persönlichkeiten, geskriptet) · EN/DE-Oberfläche · Export/Import/Löschen · Workspace-Trust-Sperre · optionale Docker-Sandbox · Statusleiste · Seitenleiste · Sandbox pro Sprache · Laufzeitstatus pro Sprache.
 
 ### Code-Karte (wo was liegt)
 
@@ -66,7 +66,10 @@ Boot-Intro · Onboarding (Sprachwahl Python/JavaScript/TypeScript, Modul-Skip) �
 | ES-Module / Projekte | `src/core/analysis/modules.ts` (`toCommonJs`, zeilentreu), `src/core/execution/missionFiles.ts` (`withPreparedMission`, `siblingFiles`, `convertModules`) | Umwandlung + private Kopien im Temp-Ordner (ADR 0011) |
 | Projektstufen | `src/core/challenges/tiers.ts` (`TIER_RULES`, `tierIssues`, `maxHintsFor`, `revealAllowed`) | Hinweis-Obergrenze, kein Aufdecken, Anteil versteckter Tests, XP-Faktor |
 | Projekt-Export | `src/core/export/standalone.ts` (`buildStandaloneProject`, `mainExports`, `literal`) + `AppController.exportProject` | Dateien + generierte Tests (unittest / node:test) + package.json/tsconfig + README |
-| Werkzeuge | `eslint.config.mjs`, `scripts/lint-tokens.mjs`, `scripts/check-format.mjs`, `.editorconfig`, `.github/workflows/ci.yml` | `npm run check` |
+| Werkzeuge | `eslint.config.mjs`, `scripts/lint-tokens.mjs`, `scripts/check-format.mjs`, `.editorconfig`, `.github/workflows/ci.yml`, `test/authoring/fill-outputs.test.ts` + `vitest.authoring.config.mts` | `npm run check`; `npm run content:fill` füllt `?fill`-Ausgaben aus echten Läufen |
+| Lektionsbausteine | `src/core/content/lessonParser.ts` (`:::breakdown`, `:::mistake`, `:::try`), `src/webview/markdownBlocks.ts` (Tabellen, DOM-frei getestet), `LessonView.tsx` (Breakdown-Ansicht, Experiment-Editor) | ADR 0012 |
+| Operation Chains | `ModuleSchema.operation`, `operationView`/`operationStep` in `views.ts`, Erfolg `lights-on` | |
+| Sessions & Fähigkeiten | `src/core/learning/sessions.ts` (`quickSessions`, `recentCapabilities`) | Command-Center-Karten |
 | Missionsordner | `src/core/util/missionRoot.ts`, `ChallengeWorkspace` (`filesFor`, `resetFile`; aktualisiert unveränderte alte `tsconfig.json`) | Standard: Extension-Speicher; mit `codeAscend.missions.folder` eigener Unterordner `code-ascend-missions` (nur dort wird geschrieben/gelöscht) |
 | Speicherstand | `src/core/storage/*` | `SaveData` v1 (Zod), Migrationen, atomarer FileStore |
 | View-Modelle | `src/core/state/views.ts`, `src/shared/viewModels.ts` | AppState (`runtimes` pro Sprache, `path.packId/language`, `packs[].active`), Lektions-/Missionsansicht (`language`) |
@@ -84,42 +87,47 @@ Boot-Intro · Onboarding (Sprachwahl Python/JavaScript/TypeScript, Modul-Skip) �
 
 | Modul | Lektionen | Missionen |
 |---|---|---|
-| 01 Boot Sequence | hello-operator, variables-and-types, strings-and-fstrings | echo-chamber (predict), type-check (quiz), type-mismatch (fix), string-slicer (predict), access-granted (write), signal-formatter (complete) |
+| 01 Boot Sequence | hello-operator, variables-and-types, strings-and-fstrings, format-spec | echo-chamber (predict), type-check (quiz), type-mismatch (fix), string-slicer (predict), access-granted (write), signal-formatter (complete) |
 | 02 Control Flow | decisions, loops | clearance-level (write), loop-trace (predict), off-by-one (fix), neon-buzz (write), burst-detector (algorithm) |
-| 03 Data Structures | functions, lists, dictionaries | power-grid (write), mutation-trap (predict), message-filter (complete), ghost-in-the-machine (fix), dict-trace (predict), inventory-count (write), last-transmission (write) |
-| 04 Systems | reading-tracebacks, exceptions, comprehensions, clean-code, thinking-in-complexity | signal-lost (fix), exception-flow (quiz), safe-parse (write), comprehension-upgrade (refactor), spaghetti-protocol (refactor), system-overload (optimize) |
-| 05 The Core | — | corrupted-core (boss, 3 Stages) |
-| 06 Neon Market | classes-and-objects | data-drone (write), neon-market (project · guided, 4 Meilensteine) |
-| 07 Field Ops (neu in 0.4.0) | — | pull-request-7741 (code-review, 4 Befunde), scan-count (debug-detective, veränderliches Standardargument), cargo-tests (test-writing, 4 Mutanten), relay-station (broken-system, 3 Dateien, 4 Fehler; 0.7.0) |
+| 03 Data Structures | functions, lists, dictionaries, sets-and-tuples, parameters-and-scope | power-grid (write), mutation-trap (predict), message-filter (complete), ghost-in-the-machine (fix), dict-trace (predict), inventory-count (write), last-transmission (write), set-trace (predict), crew-overlap (write), log-line (write), scope-trace (predict) |
+| 04 Systems | reading-tracebacks, exceptions, comprehensions, clean-code, thinking-in-complexity, generators | signal-lost (fix), exception-flow (quiz), safe-parse (write), comprehension-upgrade (refactor), spaghetti-protocol (refactor), system-overload (optimize), frame-stream (write), spent-stream (fix) |
+| 05 The Core | — | corrupted-core (boss) |
+| 06 Neon Market | classes-and-objects, dataclasses-and-type-hints | data-drone (write), cargo-manifest (complete), neon-market (project · guided) |
+| 07 Field Ops | — | pull-request-7741 (review), scan-count (detective), cargo-tests (test-writing), relay-station (broken-system) |
+| 08 Operation Blackout — Operation BLACKOUT | — | lost-transmission (write), signal-decoder (write), relay-repair (fix), system-recovery (complete), network-reconstruction (write), blackout-protocol (project · semi-guided) |
+| 09 Deep Core | regular-expressions, context-managers, decorators | regex-trace (predict), callsign-scanner (write), airlock (write), leaky-session (fix), decorator-trace (predict), audit-trail (write) |
 
-Summe: 14 Lektionen, 31 Missionen. Neue Blatt-Knoten `py.code-reading`, `py.testing`.
+Summe: 22 Lektionen, 50 Missionen.
 
-### JavaScript: Neon Runtime (`javascript-core`, neu in 0.2.0)
-
-| Modul | Lektionen | Missionen |
-|---|---|---|
-| 01 First Contact | hello-runtime, strings-and-templates | boot-log (predict), const-crash (fix), callsign-format (write, Bonus), type-scan (quiz) |
-| 02 Logic & Loops | decisions, loops | access-level (write), signal-trace (predict), loose-equality (fix), longest-rise (algorithm, Performance-Test) |
-| 03 Functions & Data | functions-and-arrays, objects-and-errors | array-upgrade (refactor, Bonus), shared-reference (predict), inventory-value (write, Bonus), safe-config (write) |
-| 04 The Kernel | — | kernel-daemon (boss, 3 Stages) |
-| 05 Field Ops (neu in 0.4.0) | — | merge-request-88 (code-review, 4 Befunde inkl. XSS), leaderboard-glitch (debug-detective, `sort()` ohne Vergleich), frequency-tests (test-writing, 5 Mutanten), cargo-router (broken-system, 3 Dateien mit `require`, 4 Fehler; 0.7.0) |
-| 06 Capstone (0.8.0) | — | signal-archive (project · capstone, 4 ES-Module, 4 Meilensteine, 14 Tests davon 8 versteckt, `require-export`) |
-
-Summe: 6 Lektionen, 18 Missionen. Blatt-Knoten `js.code-reading`, `js.testing`, `js.project.signal-archive` (0.8.0).
-
-### TypeScript: Type Grid (`typescript-core`, neu in 0.3.0)
+### JavaScript: Neon Runtime (`javascript-core`)
 
 | Modul | Lektionen | Missionen |
 |---|---|---|
-| 01 Type Basics | types-and-annotations, interfaces-and-unions | type-leak (fix, Typfehler zeigt den Bug), compile-check (quiz), drone-registry (write), status-light (write, Bonus) |
-| 02 Narrowing & Generics | narrowing, generics | shape-shift (write, Bonus), narrow-trace (predict), null-route (fix), any-purge (refactor, `no-any`), first-match (write, generisch) |
-| 03 The Warden | — | type-warden (boss, 3 Stages, `unknown`-Validierung) |
-| 04 Field Ops (neu in 0.4.0) | — | unsafe-cast (code-review: `!`, `any`, `as` ohne Prüfung), shield-grid (test-writing, 6 Mutanten, typisierte Tests; 0.8.0) |
-| 05 Capstone (0.8.0) | — | dispatch-board (project · capstone, `types.ts`/`validate.ts`/Hauptdatei mit `.ts`-Importen, `Result<T>`, generisches `groupBy`, 16 Tests davon 10 versteckt) |
+| 01 First Contact | hello-runtime, strings-and-templates | boot-log (predict), const-crash (fix), callsign-format (write), type-scan (quiz) |
+| 02 Logic & Loops | decisions, loops, coercion-and-truthiness | access-level (write), signal-trace (predict), loose-equality (fix), longest-rise (algorithm), coercion-lab (predict), truthy-scan (quiz), form-reader (write) |
+| 03 Functions & Data | functions-and-arrays, objects-and-errors, destructuring-and-spread, closures-and-scope | array-upgrade (refactor), shared-reference (predict), inventory-value (write), safe-config (write), spread-trace (predict), settings-merge (write), loop-capture (fix), signal-throttle (write) |
+| 04 The Kernel | — | kernel-daemon (boss) |
+| 05 Field Ops | — | merge-request-88 (review), leaderboard-glitch (detective), frequency-tests (test-writing), cargo-router (broken-system) |
+| 06 Modules & Capstone: Signal Archive | modules | import-fault (broken-system), signal-archive (project · capstone) |
+| 07 Independent: Crew Ledger | — | crew-ledger (project · independent) |
+| 08 Async Ops | async-and-the-event-loop | queue-order (predict), relay-retry (write), forgotten-await (fix) |
 
-Summe: 4 Lektionen, 13 Missionen. Blatt-Knoten `ts.code-reading`, `ts.testing`, `ts.project.dispatch-board` (0.8.0).
+Summe: 11 Lektionen, 30 Missionen.
 
-**Gesamt: 24 Lektionen, 62 Missionen** (gezählt 0.8.0). Neue Missionen kommen nur auf **neue Blatt-Knoten** — sonst würden bereits freigeschaltete Knoten bei bestehenden Spielständen wieder gesperrt (ein Knoten gilt erst als erfüllt, wenn *alle* seine Items erledigt sind). Jede Inhaltsänderung → `npm run test:content` (prüft bei TS zusätzlich, dass lauffähige Beispiele typfehlerfrei sind).
+### TypeScript: Type Grid (`typescript-core`)
+
+| Modul | Lektionen | Missionen |
+|---|---|---|
+| 01 Type Basics | types-and-annotations, interfaces-and-unions | type-leak (fix), compile-check (quiz), drone-registry (write), status-light (write) |
+| 02 Narrowing & Generics | narrowing, generics | shape-shift (write), narrow-trace (predict), null-route (fix), any-purge (refactor), first-match (write) |
+| 03 The Warden | — | type-warden (boss) |
+| 04 Field Ops | — | unsafe-cast (review), shield-grid (test-writing), silent-fallback (detective) |
+| 05 Typed Modules & Capstone: Dispatch Board | modules-and-types | dispatch-board (project · capstone) |
+| 06 Type Toolkit | utility-types, discriminated-unions, result-types | patch-profile (write), readonly-leak (fix), type-toolkit (quiz), event-router (write), missing-case (fix), result-pipeline (write) |
+
+Summe: 8 Lektionen, 20 Missionen.
+
+**Gesamt: 41 Lektionen, 100 Missionen, 5 Projekte** (aus den Packs gezählt, 0.9.0). Kompetenzmatrix und Lücken: [CONTENT_BACKLOG.md](CONTENT_BACKLOG.md). Neue Inhalte didaktisch einordnen, aber immer auf **neue Blatt-Knoten** setzen — sonst würden bereits freigeschaltete Knoten bei bestehenden Spielständen wieder gesperrt (ein Knoten gilt erst als erfüllt, wenn *alle* seine Items erledigt sind). Ausgaben nie von Hand schreiben: `?fill` + `npm run content:fill`, danach `npm run test:content`.
 
 ## 5. Offene Punkte (priorisiert)
 
@@ -155,9 +163,12 @@ Summe: 4 Lektionen, 13 Missionen. Blatt-Knoten `ts.code-reading`, `ts.testing`, 
 - [x] **2.5 Übung & Statistik** (0.6.0) — Memory Sync mit Code-Lese-Fragen; Statistikseite (aktive Zeit als ehrliche Schätzung, gelöst pro Woche, Quoten, Aufschlüsselungen, Skill-Verlauf); Fix: geteilte zod-Standardobjekte in Speicherständen
 - [x] **2.6 Teil 1** (0.7.0) — Mehrdatei-Missionen (Python, JS), Broken System (Relay Station, Cargo Router), konfigurierbarer Missionsordner, Release-Wächter + Git-Tags
 - [x] **2.6 Teil 2** (0.8.0, ADR 0011) — ES-Module, TS-Mehrdatei mit Typcheck über alle Dateien (Node-Type-Stripping-Regeln), TS-Test-Writing (Shield Grid), Projektstufen, Capstones Signal Archive (JS) + Dispatch Board (TS), Standalone-Export mit generierten Tests, ESLint + Token-Lint + Format-Check + CI-Workflow
-- [ ] Projekte für die Stufen **halbgeführt** und **selbstständig** (Regeln + Tests existieren, Inhalte fehlen) → CONTENT_BACKLOG P1
+- [x] ~~Projekte für die Stufen halbgeführt und selbstständig~~ → The Blackout Protocol (semi-guided), Crew Ledger (independent) in 0.9.0
+- [x] ~~TS-Detective~~ → The Silent Fallback (0.9.0)
+- [x] **0.9.0 „Knowledge Expansion“** — 41 Lektionen / 100 Missionen, Lektionsbausteine, Operation Chains, Quick Session, Live Bindings, Sicherheitsregressionen (ADR 0012)
 - [ ] CI-Workflow einmal manuell auf allen drei Betriebssystemen starten (Nutzer) und Ergebnis eintragen
-- [ ] Mehr Field-Ops-Inhalte (je Kurs weitere Reviews/Fälle/Testaufgaben; TS-Detective)
+- [ ] **v0.10.0** Developer Codex + deutsche Kursinhalte nach ADR 0013 (Schritte in NEXT_STEPS.md)
+- [ ] Weitere Inhalte laut CONTENT_BACKLOG P1 (Python Testing/Module/Dateien, JS JSON & Klassen, TS Klassen & Intersections, zweite Operation Chain)
 
 ### Später (Phase 3–5, Details in ROADMAP.md)
 KI-Tutor NEXUS (Provider-Interface, SecretStorage) · weitere Sprachen & Content Creator SDK · Audits, Prestige, Marketplace-Release.
@@ -205,3 +216,4 @@ Missionen im echten Editor (ADR 0001) · deklarative Tests + vertrauenswürdiger
 | 2026-11-29 | **Fehler behoben (0.7.0):** gelegentlicher Testläufer-Absturz „EPERM … rename“ unter Windows (Virenscanner/OneDrive halten frische Dateien kurz fest; im Projekt-OneDrive-Ordner etwa jeder dritte Integrationslauf). Beide Harnesses (`writeResult` mit Wiederholung + Direktschreiben) und der Speicherstand (`src/core/storage/replaceFile.ts`) sind jetzt robust; Absturzmeldungen nennen die erste Zeile der Ursache. 5 Integrationsläufe in Folge grün |
 | 2026-11-29 | **Meilenstein 2.6 Teil 1 (0.7.0):** Mehrdatei-Missionen (Schema `files`, Workspace legt/setzt alle Dateien, Läufe speichern alle Dateien, Datei-Liste mit Öffnen-Knopf), Harness-Unterstützung (Python: frische Nachbarmodule; Node: eigener `require`-Lader im Sandbox-Kontext, nur Missionsordner; Stacktraces mit Dateinamen), Missionstyp **Broken System** + Relay Station (Python) und Cargo Router (JS), konfigurierbarer Missionsordner (eigener Unterordner), zentrale Dateinamen-Regel `missionFileName`; 397 Vitest + 9 Integrationstests grün, VSIX 0.7.0, Tag `v0.7.0` |
 | 2026-11-29 | **Meilenstein 2.6 Teil 2 „Project Systems & Multi-File TypeScript“ (0.8.0, ADR 0011):** ES-Module in JS/TS (zeilentreue Umwandlung, Laden über den Missionsordner-Lader), TS-Mehrdatei mit Typcheck über alle Dateien und `.ts`-Importen, Node-Type-Stripping-Regeln (`verbatimModuleSyntax`, `erasableSyntaxOnly`; alte unveränderte Missions-tsconfigs werden aktualisiert), TS-Test-Writing (Shield Grid, neuer Knoten `ts.testing`), Projektstufen (guided/semi-guided/independent/capstone; Hinweisgrenze, kein Aufdecken, XP-Faktor), Capstones Signal Archive (JS) und Dispatch Board (TS) auf neuen Blatt-Knoten, Standalone-Export mit generierten Tests (unittest / node:test, package.json, tsconfig, README; Rückfrage vor Überschreiben), ESLint + Token-Lint + Format-Check + `npm run check` + manueller CI-Workflow; Lint-Funde behoben, `sameAnswer` zusammengeführt; Doku: CONTENT_SCHEMA, SECURITY, TESTING, ARCHITECTURE, README (falscher VSIX-Name 0.3.0 im Installationsschritt korrigiert), ROADMAP (0.7.0-Testzahl auf gemessene 401 korrigiert), neu: NEXT_STEPS, TECHNICAL_DEBT, CONTENT_BACKLOG, RELEASE_CHECKLIST, CONTRIBUTING, CODE_OF_CONDUCT, SUPPORT, docs/LICENSE_DECISION; 436 Vitest + 10 Integrationstests grün |
+| 2026-11-29 | **0.9.0 „Knowledge Expansion“ (ADR 0012, ADR 0013 vorgeschlagen):** Inhalte von 24/62 auf **41 Lektionen / 100 Missionen / 5 Projekte** (Python: Format-Minisprache, Sets & Tuples, Parameter & Scope, Generatoren, Dataclasses, Deep Core mit Regex, Context Managern, Decorators; JavaScript: Coercion, Destructuring, Closures, Module, Async Ops; TypeScript: Module & import type, Type Toolkit mit Utility Types, Discriminated Unions, Result Types, Detective „The Silent Fallback“); erstes halbgeführtes Projekt (The Blackout Protocol) und erstes selbstständiges Projekt (Crew Ledger); Operation Chains (Operation Blackout, „Lights On“); Lektionsbausteine (Syntax Breakdown, Mistake/Try-Callouts, Experimente, Tabellen); Quick Session + „Was du jetzt kannst“; Live Bindings, Zyklen und Node-Fehler für fehlende Exporte in ES-Modulen; Sicherheit: realpath-Prüfung im Modul-Lader, Export-Namensprüfung, Node-Versionswarnung beim TS-Export, Regressionstests; CI-Review (Python 3.9, Artefakte); `npm run content:fill`; Audit analysiert (Dev-only, Lockfile-Neuaufbau als eigener Schritt); Visuelle Prüfung per headless Edge; 605 Vitest (1 übersprungen) + 11 Integrationstests grün |

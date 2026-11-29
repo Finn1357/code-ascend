@@ -13,5 +13,7 @@
 | [0009](0009-modes-and-new-mission-types.md) | Trials replay solved missions; Code Review / Debugging Detective with proof tests and real evidence; Test Writing as mutation testing in the harnesses; new content only on new leaf nodes | Accepted |
 | [0010](0010-weekly-ops-and-specializations.md) | Weekly Ops derived from real activity and settled as their own reward, no weekly streak; specialisations steer recommendations but never gate content | Accepted |
 | [0011](0011-modules-typescript-projects-and-tiers.md) | ES modules converted line-preservingly to CommonJS; TypeScript projects checked as one program under Node's type-stripping rules; project tiers with fixed rules; standalone export with generated tests | Accepted |
+| [0012](0012-lesson-blocks-operations-live-bindings.md) | Lesson building blocks (breakdown, mistakes, experiments, tables), operation chains on modules, live module bindings and Node's missing-export error | Accepted |
+| [0013](0013-developer-codex-and-content-localisation.md) | Developer Codex as pack content with stable concept ids; localisation as text-only overlays with structural checks | Proposed (0.10.0) |
 
 Template: *Context → Decision → Consequences*. New ADRs get the next number and are never rewritten — superseded ones are marked as such.

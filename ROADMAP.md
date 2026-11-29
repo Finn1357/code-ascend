@@ -1,6 +1,6 @@
 # CODE//ASCEND — Roadmap & honest status
 
-Last updated: 2026-11-29 · Version 0.8.0
+Last updated: 2026-11-29 · Version 0.9.0
 
 Legend: ✅ done and verified · 🟡 implemented, partially verified · ⏳ planned · ❌ not started
 
@@ -91,14 +91,38 @@ Legend: ✅ done and verified · 🟡 implemented, partially verified · ⏳ pla
 - The Docker sandbox for JavaScript (`node:22-alpine`) is implemented like the Python one but, like it, not verified against a live Docker daemon.
 - Course content is English only; the UI is English and German.
 
+## 0.9.0 — Knowledge Expansion — ✅ done (2026-11-29)
+
+| Goal | Status | Evidence |
+|---|---|---|
+| First semi-guided project | ✅ | *The Blackout Protocol* (Python, finale of Operation Blackout); generated standalone tests pass on the solution, fail on the starter |
+| First independent project | ✅ | *Crew Ledger* (JavaScript): specification, sample data and acceptance criteria only; comment-only starter |
+| Modules taught | ✅ | lessons *Modules: import & export* (JS) and *Modules & import type* (TS); *Import Fault* broken system |
+| TypeScript detective | ✅ | *The Silent Fallback* — real evidence, proof tests |
+| Content expansion (target 40 lessons / 100 missions) | ✅ | **41 lessons, 100 missions, 5 projects**; competence matrix and gaps in [CONTENT_BACKLOG.md](CONTENT_BACKLOG.md) |
+| Tutorial experience | ✅ | syntax breakdown, common mistakes, experiments with real execution, tables ([ADR 0012](docs/adr/0012-lesson-blocks-operations-live-bindings.md)) |
+| Operation chains | ✅ | *Operation Blackout*: 5 missions + semi-guided finale, progress in path and mission view, *Lights On* |
+| Short sessions & meaningful progress | ✅ | quick session (≈ 5/15/30/60+ min, no timer), "What you can do now" |
+| Technical debt & security | ✅ | live module bindings, missing-export errors, symlink-safe module loader, export guards, Node version warning, security regression tests; dev-only audit findings analysed (TECHNICAL_DEBT #8) |
+| Codex & localisation prepared | ✅ design | [ADR 0013](docs/adr/0013-developer-codex-and-content-localisation.md) — proposed, implementation in 0.10.0 |
+| Verification | ✅ / 🟡 | 605 Vitest tests (1 skipped: symlinks on Windows), 11 VS Code integration tests, browser screenshots — **on Windows only**; CI (macOS/Linux/Python 3.9) prepared but not run |
+
+### Known limitations (0.9.0)
+
+- Course content is English only; German content is 0.10.0 (design ready).
+- The Codex does not exist yet — breakdowns explain syntax inside lessons only.
+- Only one operation chain (Python). JavaScript and TypeScript have no chain yet.
+- Quick-session budgets come from the content's `minutes` estimates, not from the learner's own pace.
+- `import.meta`, dynamic `import()` and top-level `await` remain unsupported in missions (clear errors).
+- macOS, Linux, Python 3.9 and the Docker sandbox are still unverified.
+
 ## Next releases (plan, see [NEXT_STEPS.md](NEXT_STEPS.md))
 
 | Version | Focus |
 |---|---|
-| 0.9.0 | Content expansion: semi-guided and independent projects, more Field Ops cases, TypeScript detective, more lessons per course |
-| 0.10.0 | Developer Codex (reference entries linked from lessons and errors) and German course content |
+| 0.10.0 | Developer Codex (searchable entries linked from lessons, breakdowns and errors) and German course content (overlays, ADR 0013) |
 | 0.11.0 | NEXUS Phase 3 foundation: provider interface, SecretStorage, opt-in, no automatic paid use |
-| … | Phase 4 preparation (Content Creator SDK, pack import with trust levels), audits |
+| … | More content (CONTENT_BACKLOG P1), Phase 4 preparation (Content Creator SDK, pack import with trust levels), audits |
 | 1.0.0 | Marketplace release after the license decision, audits and cross-platform verification |
 
 ## Phase 3 — NEXUS Protocol — ⏳

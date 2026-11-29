@@ -1,5 +1,34 @@
 # Changelog
 
+## 0.9.0 — "Knowledge Expansion" (2026-11-29)
+
+**Content: 41 lessons (was 24), 100 missions (was 62), 5 projects (was 3)** — every new lesson output and every mission verified by real execution.
+
+- **Python:** The Format Mini-Language, Sets & Tuples, Parameters & Scope, Iterators & Generators, Dataclasses & Type Hints, and a new module *Deep Core* with Regular Expressions, Context Managers and Decorators — each with write, predict and fix missions (endless-stream generators, a context-manager airlock, an audit-trail decorator, a regex scanner …).
+- **JavaScript:** Coercion & Truthiness, Destructuring/Spread/Rest, Scope & Closures, Modules (import/export), and a new module *Async Ops* (promises, async/await, the event loop) — with missions such as *Queue Order*, *Relay Retry*, *Forgotten Await*, *Loop Capture* and *Import Fault*.
+- **TypeScript:** Modules & `import type`, and a new module *Type Toolkit* with Utility Types & Readonly, Discriminated Unions & `never`, and Result Types — plus a debugging detective case, *The Silent Fallback* (`||` vs `??` and an unchecked cast).
+- **First semi-guided project:** *The Blackout Protocol* (Python) — clean, parse, validate and report a corrupted log; the architecture is prepared, the implementation is yours.
+- **First independent project:** *Crew Ledger* (JavaScript) — split shared expenses and settle them, exact to the cent. Only a specification, sample data and acceptance criteria; no hints, no prepared code.
+- **Operation chains:** missions can tell one connected story. *Operation Blackout* (Python) is six missions — parse, decode, repair, recover, rebuild — ending in the semi-guided project. Each mission stays playable on its own; the path shows "n/6 systems restored". New achievement *Lights On*.
+
+### Lessons that explain more
+
+- **Syntax breakdown:** a line of code taken apart piece by piece; pointing at (or focusing) a part highlights it in the code. Used for format specs, imports, destructuring, closures, `never` checks and more.
+- **Experiments:** press *Experiment* on any runnable example, change it, and run your version for real.
+- **Common mistakes** and **try this** boxes in the new lessons; tables in lessons. The existing strings lesson got a breakdown of `f"{credits:.2f}"`.
+
+### Command Center
+
+- **Quick session:** a next step for about 5, 15, 30 minutes or an hour+ (Memory Sync when skills are due). No timer — just a suggestion that fits; it says when the rest of a course is still locked.
+- **What you can do now:** your latest competence levels as skills ("Shape numbers and text exactly …"), not as points.
+
+### Under the hood
+
+- **ES modules behave like Node's:** imports are live (an exported counter changes for the importer), circular imports resolve, and importing a name another module does not export stops at the import line with Node's own message.
+- **Security:** the mission module loader compares real paths, so a symbolic link cannot lead out of the mission folder; exports only write plain file names; exporting a TypeScript project warns when your Node.js is too old (or only VS Code's built-in Node is available) to run it. New security regression tests.
+- **CI** (manual start only): Python 3.9 is tested too, plus timeouts and test results as artifacts. Not run yet — starting it is the owner's decision.
+- `npm run content:fill` fills lesson and predict outputs from real runs, so authors never type an output by hand.
+
 ## 0.8.0 — Phase 2, milestone 2.6 part 2 "Project systems & multi-file TypeScript" (2026-11-29)
 
 - **ES modules in JavaScript missions**: `import` / `export` work across the files of a mission (named, default, namespace and side-effect imports, re-exports, `export *`). The code is converted to the harness's module loader line by line, so error lines still point at your code. `import.meta`, dynamic `import()` and top-level `await` are reported with a hint.

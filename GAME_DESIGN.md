@@ -114,6 +114,16 @@ A boss is a single file with several defects and gaps, tested in **stages** (tes
 
 Guided projects are staged like bosses but **sequential**: milestone *n+1* is tested once milestone *n* passes. Completing a project adds a **Portfolio** entry and enables "Export to folder" so the learner can put it in their own Git repository. Phase 1 ships **NEON MARKET** (shop & cart system, 4 milestones).
 
+Since 0.8.0 projects come in **tiers** that differ in how much help they give (ADR 0011): *guided* (Neon Market), *semi-guided* (The Blackout Protocol — prepared architecture, two hints, most checks hidden), *independent* (Crew Ledger — specification, sample data and acceptance criteria only, no hints) and *capstone* (Signal Archive, Dispatch Board). A finished project exports as a standalone project with its own tests.
+
+## 7a. Operation chains (since 0.9.0)
+
+An operation is a module whose missions tell **one story with a technical thread**: in *Operation Blackout* the parser of mission 1 produces the data that mission 2 decodes, mission 3 repairs the planner that mission 4 restarts, mission 5 rebuilds the network, and the semi-guided finale writes the report. Rules:
+
+- every mission stays playable on its own — only skill nodes gate content, never the chain;
+- the story is short (an intro, an outro, one line per mission) and serves the task;
+- progress is shown as "systems restored", the finale is a real project, and completing every mission earns *Lights On*.
+
 ## 8. Motivation engine — ethics first
 
 | Mechanic | How it respects the learner |
@@ -125,6 +135,8 @@ Guided projects are staged like bosses but **sequential**: milestone *n+1* is te
 | Comeback Mode | ≥ 7 days away → "Welcome back, Operator. Your progress is right where you left it." + optional refresher |
 | Notifications | None. The extension never interrupts you outside its own UI |
 | Rewards | No loot boxes, no randomised rewards, no scarcity timers, no purchases |
+| Quick session (0.9.0) | One sensible next step for about 5, 15, 30 minutes or an hour+, from the content's own estimates. **No timer**, no countdown, nothing lost for taking longer; it says honestly when the rest of a course is still locked |
+| What you can do now (0.9.0) | Progress is shown as **capabilities** — the latest competence levels with what the skill lets you do — not as points |
 
 ## 8a. Weekly Ops and specialisations (since 0.5.0)
 

@@ -74,9 +74,18 @@ Node membership is implicit: a lesson or challenge belongs to the node of its **
   "title": "Boot Sequence",
   "summary": "Output, variables, strings.",
   "items": ["lesson:hello-operator", "challenge:echo-chamber"],
-  "placement": ["challenge:hello-operator-io"]   // optional: solving all = module tested out
+  "placement": ["challenge:hello-operator-io"],  // optional: solving all = module tested out
+  "operation": {                                 // optional since 0.9.0: an operation chain
+    "codename": "BLACKOUT",                      // 2–24 upper-case letters, digits, spaces, dashes
+    "intro": "03:12 — the city relay grid went dark. …",
+    "outro": "06:40 — the grid hums again. …"
+  }
 }
 ```
+
+**Operation chains** ([ADR 0012](docs/adr/0012-lesson-blocks-operations-live-bindings.md)): the module's missions (at least three) are the steps of one story; its lessons are briefings. Missions stay individually playable — only skill nodes gate them. The path shows the intro (the outro once every mission is solved) and "n/m systems restored"; each mission shows "Operation CODENAME · step/steps". Keep the story short and let it connect the *technical* tasks (the output of one mission is the input of the next).
+
+**Placing new content:** put a new lesson or mission into the module where it belongs didactically, but give it a **new leaf skill node** as its first skill — a node is fulfilled only when all of its items are done, so adding an item to an existing node would re-lock its dependents in existing saves.
 
 ## 5. Lessons (Markdown)
 
@@ -114,7 +123,37 @@ Callouts: tip | warning | nexus | info
 
 - A ` ```python run ` block gets a **Run** button (real execution). An immediately following ` ```output ` block is the expected output and is verified by content tests.
 - A `:::check` block is a retrieval-practice question: `?` prompt, `-` options, `[x]` marks correct ones (≥ 1), `>` explanation. Checks also feed **Memory Sync**.
-- Markdown subset only (no raw HTML, no links to remote images). Rendered to React elements, never via `innerHTML`.
+- Markdown subset only (no raw HTML, no links to remote images). Rendered to React elements, never via `innerHTML`. Since 0.9.0 the subset includes **pipe tables** (`| a | b |` + `|---|---|`, alignment with `:`; a pipe inside a cell is `\|`).
+- Every runnable block has an **Experiment** button in the lesson view: the learner edits the code and runs their version for real (shown as "your version", not compared with the expected output).
+
+### 5.1 Lesson building blocks (since 0.9.0, [ADR 0012](docs/adr/0012-lesson-blocks-operations-live-bindings.md))
+
+````markdown
+:::breakdown
+```python
+channel_text = f"CH-{channel:02d}"
+```
+- `f"` — the f prefix makes this an f-string
+- `{channel` — the value to show
+- `02` — zero-padded, minimum width 2
+:::
+
+:::mistake
+**A float where `d` expects an integer.** Why it fails, how to recognise it, what to do instead.
+:::
+
+:::try
+Press **Experiment** on the block above and change …
+:::
+````
+
+- `:::breakdown` — exactly one fenced code block, then one line per part: `- \`fragment\` explanation` (separators `—`, `–`, `:` or `-` are optional; a continuation line is indented; a fragment containing a backtick uses double backticks). Every fragment must occur in the code (load-time content issue otherwise); every occurrence is highlighted, earlier parts win overlaps — choose fragments that are unique and do not nest.
+- `:::mistake` — a typical mistake: what goes wrong, **why**, how to recognise it, what to do instead.
+- `:::try` — an experiment prompt that refers to a runnable block above it.
+
+**A good lesson** answers, depending on the topic: why the concept exists · what it means · the syntax (breakdown) · how it works at run time (runnable blocks) · common mistakes · alternative spellings · where it is used · something to try · checks that test understanding, not recall.
+
+**Outputs are never typed in by hand.** Write ```` ```output ```` blocks as `?fill` (and `"expected": "?fill"` / `"evidence": { "stdout": "?fill" }` in predict-output and detective missions), run `npm run content:fill` — it executes every placeholder through the real harness and writes the output — review the diff, then `npm run test:content` verifies everything again. Avoid output that depends on time, randomness or the runtime version (exact error *messages* differ between Python versions; print the error *type* instead).
 
 ## 6. Challenges (`challenge.json`)
 

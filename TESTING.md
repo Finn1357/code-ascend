@@ -29,11 +29,19 @@ npm run lint              # ESLint (flat config)
 npm run lint:tokens       # design tokens: defined, themes complete, no raw colours
 npm run lint:format       # LF, final newline, no trailing whitespace / tabs (--fix via node scripts/check-format.mjs --fix)
 npm run check             # typecheck + all linters + npm test — what CI runs before the build
+npm run content:fill      # authoring: replace ?fill placeholders with the output of a real run
 ```
 
 **CI:** `.github/workflows/ci.yml` runs `npm run check`, the build and (optionally) the integration tests on Windows, Linux and macOS — **on manual start only** (Actions → CI → *Run workflow*). Automatic triggers would use the owner's Actions minutes and are the owner's decision ([NEXT_STEPS.md](NEXT_STEPS.md)). Until it has run, macOS/Linux remain unverified.
 
-### Current numbers (0.8.0)
+### Current numbers (0.9.0)
+
+- Vitest: **605 tests passed, 1 skipped** in 30 files (Windows 11, Node 24.18, Python 3.14). The skipped one is the symlink regression test: creating symbolic links on Windows needs developer mode, so it skips itself there and runs on Linux/macOS. Content checks: **347** (41 lessons, 100 missions, 5 projects — every solution passes, every starter fails, every lesson and predict output equals a real run). New in 0.9.0: lesson building blocks (breakdown parsing, fragments must exist, segments add up to the code; tables), live module bindings (exporter counter seen by importers, circular imports, Node's missing-export error at the import line), operation chains (progress, steps, *Lights On*, loader rules), quick sessions and capabilities, security regressions (pack-root escapes, file names, export guards, experiment bounds, Node version check, symlinks), the new projects in the standalone export.
+- VS Code integration: **11 tests** — new: an edited lesson block runs for real through the host, the original block still matches its verified output.
+- Visual QA (browser preview, headless Edge, scripted): Command Center quick session + capabilities (EN, DE at 420 px without horizontal scroll), Operation Blackout in the path, chain mission header, lesson breakdown with mouse and keyboard focus, table, mistake callout, experiment editor; zero console errors.
+- **Not run:** CI on macOS/Linux/Python 3.9 (manual workflow, owner's decision) and the Docker sandbox.
+
+### Previous numbers (0.8.0)
 
 - Vitest: **436 tests** in 26 files. New in 0.8.0: ES module conversion (every import/export form, line preservation, rejections), JavaScript ES modules across files, TypeScript projects (cross-file type errors with file names, TS2305, `.ts` imports, Node's type-stripping rules TS1484 / erasable syntax), TypeScript test writing against erased mutants, project tiers (contract, hint cap, no reveal, XP factor, the real capstone), the standalone export (every built-in project exported and run with `node --test` / `python -m unittest`; JSON → JS/Python literals) and content checks for *Signal Archive*, *Dispatch Board* and *Shield Grid*.
 - VS Code integration: **10 tests** — new: the TypeScript capstone with `.ts` imports, type-checked across three files and solved through unsaved editor documents; the mission `tsconfig.json` carries the new options.

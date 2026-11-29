@@ -1,6 +1,6 @@
 # ADR 0011 — ES modules, TypeScript projects, project tiers and standalone export
 
-Status: Accepted · 2026-11-29 · Milestone 2.6 part 2
+Status: Accepted · 2026-11-29 · Milestone 2.6 part 2 · *Live bindings: the "no live bindings" consequence is superseded by [ADR 0012](0012-lesson-blocks-operations-live-bindings.md) (0.9.0).*
 
 ## Context
 
