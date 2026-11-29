@@ -5,7 +5,7 @@
 import { achievementView } from '../game/gameService';
 import { availableAchievements } from '../achievements/definitions';
 import { describeRule, describeTest, minTestsRule, mutationChecks } from '../challenges/evaluator';
-import { LANGUAGE_INFO, LANGUAGES, type LanguageId } from '../content/languages';
+import { LANGUAGE_INFO, LANGUAGES, missionFileName, type LanguageId } from '../content/languages';
 import type { ContentRegistry, ReviewQuestion } from '../content/registry';
 import { REVIEW_CATEGORIES, isCodeChallenge, isReviewChallenge, type Challenge, type ContentItem, type Lesson, type ReviewChallenge } from '../content/schema';
 import { COMPETENCE, competenceSummary } from '../learning/competence';
@@ -543,6 +543,7 @@ export function buildChallengeView(
     ...(code?.mutation
       ? { mutation: { fileName: `${code.mutation.module}${LANGUAGE_INFO[challenge.language].extension}`, mutants: code.mutation.mutants.length } }
       : {}),
+    ...(code?.extraFiles.length ? { files: [missionFileName(challenge.localId, challenge.language), ...code.extraFiles.map((f) => f.name)] } : {}),
   };
   return view;
 }

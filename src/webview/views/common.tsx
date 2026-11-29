@@ -22,6 +22,7 @@ export const TYPE_ICON: Record<string, string> = {
   'code-review': 'shield',
   'debug-detective': 'target',
   'test-writing': 'flask',
+  'broken-system': 'alert',
 };
 
 export function openItem(item: { id: string; kind?: 'lesson' | 'challenge'; type?: string }): void {

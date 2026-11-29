@@ -47,6 +47,10 @@ async function writeFile(name: string, code: string, language: LanguageId): Prom
 
 async function runChallenge(challenge: CodeChallenge, code: string, tag: string) {
   const file = await writeFile(`${challenge.packId}-${challenge.localId}-${tag}`, code, challenge.language);
+  // multi-file missions: the other files of the same variant sit next to the main file
+  for (const extra of challenge.extraFiles ?? []) {
+    await fsp.writeFile(path.join(path.dirname(file), extra.name), tag === 'starter' ? extra.starterCode : extra.solutionCode, 'utf8');
+  }
   const outcome = await executorFor(challenge.language).runTests(runtimes[challenge.language]!, {
     solutionPath: file,
     tests: challenge.tests,
@@ -80,7 +84,7 @@ describe('starters do not pass', () => {
 
 /** Review missions reuse the test pipeline: the snippet plays the starter, the fixed version the solution. */
 function proofTarget(c: ReviewChallenge): CodeChallenge {
-  return { ...c, type: 'fix-bug', quality: [], bonus: [], stages: [], sequential: false, examples: [], bugCount: 0, starterMustFail: true, starterFile: c.snippetFile, starterCode: c.snippetCode, solutionCode: c.fixedCode } as unknown as CodeChallenge;
+  return { ...c, type: 'fix-bug', quality: [], bonus: [], stages: [], sequential: false, examples: [], bugCount: 0, starterMustFail: true, starterFile: c.snippetFile, starterCode: c.snippetCode, solutionCode: c.fixedCode, extraFiles: [] } as unknown as CodeChallenge;
 }
 
 const reviews = registry.allChallenges().filter(isReviewChallenge).filter((c) => available(c.language));

@@ -1,0 +1,35 @@
+{
+  "id": "relay-station",
+  "type": "broken-system",
+  "title": "Relay Station",
+  "difficulty": 4,
+  "minutes": 25,
+  "skills": ["py.code-reading", "core.debugging", "py.dicts"],
+  "objective": "Repair a small application of three modules whose faults are connected — follow each traceback across files to its cause.",
+  "briefing": "The relay station is a tiny program in **three files** (all open in your mission folder):\n\n- `frames.py` — `parse_frame(\"9|OPS-7|reactor hot\")` turns a raw line into `{\"priority\": 9, \"sender\": \"ops-7\", \"payload\": \"reactor hot\"}`; malformed lines give `None`. Senders are always **lower-case**.\n- `routing.py` — `route_frame(frame)`: priority **8 or higher** → `\"alert\"`, senders starting with `ops` → `\"ops\"`, everything else → `\"general\"`.\n- `relay_station.py` — `process(lines)` collects the payloads per channel **in arrival order**; `summary(lines)` prints `\"alert:1, general:2, ops:1\"`.\n\nFour faults are spread over the three files, and some only show up in a *different* file than the one they live in. Run the tests and read each traceback — it now names the file, too.",
+  "story": "Half the station's messages vanish, the other half crash the relay. Three engineers each swear their module is fine. One of them is right.",
+  "hints": [
+    "Start with the crash: the traceback ends in routing.py, but ask what kind of value arrived there — and where it was created.",
+    "frames.py hands over the priority as text and the sender in its original case. routing.py compares with `>` although 8 itself is an alert. process() replaces the list instead of adding to it.",
+    "`int(priority)` and `sender.strip().lower()` in frames.py, `>=` in routing.py, `routed.setdefault(channel, []).append(...)` in relay_station.py."
+  ],
+  "explanation": "Real systems fail across boundaries: a value that is subtly wrong in one module (a priority that is still a string, a sender that was not normalised) only blows up — or silently misroutes — in another. The fix belongs where the value is *created*, not where it crashes: convert and normalise at the edge (`parse_frame`), then the rest of the system can trust its inputs. The two local faults (`>` instead of `>=` at a boundary, overwriting instead of appending) are classics that only careful tests at the edges reveal.",
+  "starter": "starter/relay_station.py",
+  "solution": "solution/relay_station.py",
+  "files": [
+    { "name": "frames.py", "starter": "starter/frames.py", "solution": "solution/frames.py" },
+    { "name": "routing.py", "starter": "starter/routing.py", "solution": "solution/routing.py" }
+  ],
+  "bugCount": 4,
+  "tests": [
+    { "id": "parse", "name": "parses a frame into numbers and lower-case", "kind": "call", "function": "parse_frame", "args": ["9|OPS-7|reactor hot"], "expected": { "priority": 9, "sender": "ops-7", "payload": "reactor hot" } },
+    { "id": "malformed", "name": "rejects a line with a non-numeric priority", "kind": "call", "function": "parse_frame", "args": ["x|noise|???"], "expected": null },
+    { "id": "short", "name": "rejects a line with missing parts", "kind": "call", "function": "parse_frame", "args": ["1|dock"], "expected": null },
+    { "id": "boundary", "name": "priority 8 is already an alert", "kind": "call", "function": "route_frame", "args": [{ "priority": 8, "sender": "dock", "payload": "p" }], "expected": "alert" },
+    { "id": "ops", "name": "ops senders go to the ops channel", "kind": "call", "function": "route_frame", "args": [{ "priority": 2, "sender": "ops-2", "payload": "p" }], "expected": "ops" },
+    { "id": "order", "name": "keeps every payload in arrival order", "kind": "call", "function": "process", "args": [["2|dock|a", "1|dock|b"]], "expected": { "general": ["a", "b"] } },
+    { "id": "summary", "name": "summarises the station log", "kind": "call", "function": "summary", "args": [["9|OPS-7|reactor hot", "2|dock|crate arrived", "3|ops-2|shift change", "x|noise|???", "1|dock|lights on"]], "expected": "alert:1, general:2, ops:1" },
+    { "id": "end-to-end", "name": "upper-case ops sender and a boundary alert", "hidden": true, "kind": "call", "function": "summary", "args": [["3|OPS-2|x", "8|dock|y"]], "expected": "alert:1, ops:1", "hint": "Both the sender's case and the priority boundary matter end to end." }
+  ],
+  "followUp": []
+}

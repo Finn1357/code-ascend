@@ -172,8 +172,35 @@ class TimerTracker {
   }
 }
 
-function makeRequire(solutionPath, stdinText) {
+function sameDir(a, b) {
+  const norm = (p) => (process.platform === 'win32' ? path.resolve(p).toLowerCase() : path.resolve(p));
+  return norm(a) === norm(b);
+}
+
+/**
+ * Multi-file missions: `require('./frames')` loads a sibling file of the mission folder *inside the
+ * learner context* (same realm, same console capture, same timeout as the calling code). Only files
+ * in the mission folder can be loaded this way; everything else goes to Node's normal require.
+ */
+function makeRequire(solutionPath, stdinText, ctx) {
   const realRequire = createRequire(solutionPath);
+  const missionDir = path.dirname(path.resolve(solutionPath));
+  const local = new Map();
+  const loadLocal = (id, req) => {
+    let file = path.resolve(missionDir, id);
+    if (!fs.existsSync(file) && fs.existsSync(`${file}.js`)) file = `${file}.js`;
+    if (!sameDir(path.dirname(file), missionDir)) throw new Error(`require('${id}'): only files in the mission folder can be loaded`);
+    if (!fs.existsSync(file)) throw new Error(`Cannot find module '${id}' in the mission folder`);
+    const key = path.resolve(file);
+    const cached = local.get(key);
+    if (cached) return cached.exports;
+    const mod = { exports: {} };
+    local.set(key, mod);
+    const source = fs.readFileSync(file, 'utf8');
+    const wrapper = vm.runInContext(`(function (module, exports, require, __filename, __dirname) {${source}\n})`, ctx, { filename: file });
+    wrapper.call(mod.exports, mod, mod.exports, req, file, missionDir);
+    return mod.exports;
+  };
   const readStdin = (encoding) => (encoding ? stdinText : Buffer.from(stdinText, 'utf8'));
   const fsShim = {
     ...fs,
@@ -187,6 +214,7 @@ function makeRequire(solutionPath, stdinText) {
   };
   const req = (id) => {
     if (id === 'fs' || id === 'node:fs') return fsShim;
+    if (ctx && typeof id === 'string' && (id.startsWith('./') || id.startsWith('../'))) return loadLocal(id, req);
     return realRequire(id);
   };
   req.resolve = realRequire.resolve;
@@ -233,12 +261,13 @@ function createContext(solutionPath, writer, stdinText, timers) {
     performance,
     module: moduleObject,
     exports: moduleObject.exports,
-    require: makeRequire(solutionPath, stdinText),
     __filename: solutionPath,
     __dirname: path.dirname(solutionPath),
     process: makeProcess(writer, solutionPath),
   };
-  return vm.createContext(sandbox, { name: 'solution', codeGeneration: { strings: true, wasm: false } });
+  const ctx = vm.createContext(sandbox, { name: 'solution', codeGeneration: { strings: true, wasm: false } });
+  ctx.require = makeRequire(solutionPath, stdinText, ctx);
+  return ctx;
 }
 
 // --------------------------------------------------------------------------- errors
@@ -268,21 +297,38 @@ function errorMessage(err) {
 
 const FRAME = /^\s*at (?:(.*?) \()?(.+?):(\d+):(\d+)\)?$/;
 
+/** Stack frames in the learner's files: the main file and (multi-file missions) its siblings in the mission folder. */
 function ownFrames(err, solutionPath) {
   const stack = err && typeof err === 'object' && typeof err.stack === 'string' ? err.stack : '';
+  const missionDir = path.dirname(path.resolve(solutionPath));
   const frames = [];
   for (const line of stack.split('\n')) {
     const m = FRAME.exec(line);
-    if (m && sameFile(m[2], solutionPath)) frames.push({ name: m[1] || '<top level>', line: Number(m[3]) });
+    if (!m) continue;
+    const main = sameFile(m[2], solutionPath);
+    if (main || (path.isAbsolute(m[2]) && sameDir(path.dirname(m[2]), missionDir))) {
+      frames.push({ name: m[1] || '<top level>', line: Number(m[3]), file: main ? null : m[2] });
+    }
   }
   return frames;
+}
+
+function sourceLine(frame, sourceLines) {
+  if (!frame.file) return sourceLines[frame.line - 1];
+  try {
+    return fs.readFileSync(frame.file, 'utf8').split(/\r?\n/)[frame.line - 1];
+  } catch {
+    return undefined;
+  }
 }
 
 function describeError(err, solutionPath, sourceLines) {
   const type = errorName(err);
   let message = errorMessage(err);
   const frames = ownFrames(err, solutionPath);
-  const line = frames.length ? frames[0].line : null;
+  // `line` drives the editor diagnostic of the main file, so it only uses frames in that file
+  const mainFrame = frames.find((f) => !f.file);
+  const line = mainFrame ? mainFrame.line : null;
   if (type === 'RangeError' && /Maximum call stack size exceeded/.test(message)) {
     message = 'Maximum call stack size exceeded — is there a base case that is never reached?';
   } else if (type === 'ReferenceError' && / is not defined$/.test(message)) {
@@ -292,8 +338,8 @@ function describeError(err, solutionPath, sourceLines) {
   }
   const rendered = [];
   for (const frame of frames.slice(0, 8).reverse()) {
-    rendered.push(`  line ${frame.line}, in ${frame.name}`);
-    const text = sourceLines[frame.line - 1];
+    rendered.push(`  ${frame.file ? `${path.basename(frame.file)}, ` : ''}line ${frame.line}, in ${frame.name}`);
+    const text = sourceLine(frame, sourceLines);
     if (text && text.trim()) rendered.push(`    ${text.trim()}`);
   }
   let traceback = rendered.length ? `Stack (your code, most recent call last):\n${rendered.join('\n')}\n` : '';
@@ -628,10 +674,34 @@ async function runSingleTest(test, script, solutionPath, sourceLines, outputLimi
 
 // --------------------------------------------------------------------------- modes
 
+function sleepSync(ms) {
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+}
+
+/**
+ * Atomic write (temp file + rename). On Windows a virus scanner or a sync client (OneDrive) can hold a
+ * freshly written file for a moment, and the rename then fails with EPERM/EBUSY/EACCES — retry briefly,
+ * and as a last resort write the result file directly instead of failing the whole run.
+ */
 function writeResult(outPath, result) {
   const tmp = `${outPath}.tmp`;
-  fs.writeFileSync(tmp, JSON.stringify(result), 'utf8');
-  fs.renameSync(tmp, outPath);
+  const json = JSON.stringify(result);
+  fs.writeFileSync(tmp, json, 'utf8');
+  for (let attempt = 0; attempt < 8; attempt++) {
+    try {
+      fs.renameSync(tmp, outPath);
+      return;
+    } catch (err) {
+      if (!err || !['EPERM', 'EBUSY', 'EACCES'].includes(err.code)) throw err;
+      sleepSync(15 * (attempt + 1));
+    }
+  }
+  fs.writeFileSync(outPath, json, 'utf8');
+  try {
+    fs.unlinkSync(tmp);
+  } catch {
+    // the temp file is in the private run folder, which the host removes anyway
+  }
 }
 
 function compile(source, solutionPath) {

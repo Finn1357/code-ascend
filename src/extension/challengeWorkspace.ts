@@ -1,14 +1,16 @@
 /**
- * Materialises mission files in the extension's global storage and opens them in real editors.
+ * Materialises mission files in the extension's global storage (or, if configured, in the
+ * `code-ascend-missions` subfolder of `codeAscend.missions.folder`) and opens them in real editors.
  * Existing learner work is never overwritten without an explicit reset.
  */
 import * as vscode from 'vscode';
 import { promises as fsp } from 'node:fs';
 import path from 'node:path';
 import { TS_ENV_DECLARATIONS, TS_ENV_FILE, TS_MISSION_TSCONFIG } from '../core/analysis/tsEnv';
-import { LANGUAGE_INFO, LANGUAGES, type LanguageId } from '../core/content/languages';
+import { LANGUAGE_INFO, LANGUAGES, missionFileName, type LanguageId } from '../core/content/languages';
 import type { CodeChallenge } from '../core/content/schema';
 import type { Evaluation } from '../core/challenges/evaluator';
+import { resolveMissionRoot } from '../core/util/missionRoot';
 
 export const CONTEXT_IS_CHALLENGE_FILE = 'codeAscend.isChallengeFile';
 
@@ -54,16 +56,19 @@ export class ChallengeWorkspace implements vscode.Disposable {
   private readonly diagnostics = vscode.languages.createDiagnosticCollection('CODE//ASCEND');
   private readonly disposables: vscode.Disposable[] = [this.diagnostics];
 
-  constructor(storageDir: string) {
-    this.root = path.join(storageDir, 'workspaces');
+  /** true when the learner chose the folder (`codeAscend.missions.folder`) */
+  readonly custom: boolean;
+
+  constructor(storageDir: string, configuredFolder?: string) {
+    const resolved = resolveMissionRoot(storageDir, configuredFolder);
+    this.root = resolved.root;
+    this.custom = resolved.custom;
     this.disposables.push(vscode.window.onDidChangeActiveTextEditor(() => this.updateContext()));
     this.updateContext();
   }
 
   fileFor(challenge: CodeChallenge): string {
-    // Python files must be importable module names (underscores); JavaScript keeps kebab-case.
-    const base = challenge.language === 'python' ? challenge.localId.replace(/-/g, '_') : challenge.localId;
-    return path.join(this.root, challenge.packId, challenge.localId, `${base}${LANGUAGE_INFO[challenge.language].extension}`);
+    return path.join(this.root, challenge.packId, challenge.localId, missionFileName(challenge.localId, challenge.language));
   }
 
   sandboxFile(language: LanguageId): string {
@@ -103,7 +108,35 @@ export class ChallengeWorkspace implements vscode.Disposable {
     }
     await this.ensureProjectConfig(file, challenge.language);
     await this.writeSubject(challenge);
+    for (const extra of challenge.extraFiles) {
+      const target = path.join(path.dirname(file), extra.name);
+      try {
+        await fsp.access(target);
+      } catch {
+        await fsp.writeFile(target, extra.starterCode, 'utf8');
+      }
+    }
     return file;
+  }
+
+  /** All files of a mission in display order: the main file first, then the further files of a multi-file mission. */
+  filesFor(challenge: CodeChallenge): string[] {
+    const main = this.fileFor(challenge);
+    return [main, ...challenge.extraFiles.map((f) => path.join(path.dirname(main), f.name))];
+  }
+
+  /** Puts one file back to its starter content, through the open editor document if there is one. */
+  private async resetFile(file: string, content: string): Promise<void> {
+    const doc = vscode.workspace.textDocuments.find((d) => d.uri.fsPath === file);
+    if (doc) {
+      const edit = new vscode.WorkspaceEdit();
+      edit.replace(doc.uri, new vscode.Range(0, 0, doc.lineCount, 0), content);
+      await vscode.workspace.applyEdit(edit);
+      await doc.save();
+    } else {
+      await fsp.writeFile(file, content, 'utf8');
+    }
+    this.diagnostics.delete(vscode.Uri.file(file));
   }
 
   /** Test-writing: the code under test sits next to the learner's tests, readable and importable (always the pristine version). */
@@ -116,17 +149,9 @@ export class ChallengeWorkspace implements vscode.Disposable {
   async reset(challenge: CodeChallenge): Promise<string> {
     const file = this.fileFor(challenge);
     await fsp.mkdir(path.dirname(file), { recursive: true });
-    const doc = vscode.workspace.textDocuments.find((d) => d.uri.fsPath === file);
-    if (doc) {
-      const edit = new vscode.WorkspaceEdit();
-      edit.replace(doc.uri, new vscode.Range(0, 0, doc.lineCount, 0), challenge.starterCode);
-      await vscode.workspace.applyEdit(edit);
-      await doc.save();
-    } else {
-      await fsp.writeFile(file, challenge.starterCode, 'utf8');
-    }
-    this.diagnostics.delete(vscode.Uri.file(file));
+    await this.resetFile(file, challenge.starterCode);
     await this.writeSubject(challenge);
+    for (const extra of challenge.extraFiles) await this.resetFile(path.join(path.dirname(file), extra.name), extra.starterCode);
     return file;
   }
 
@@ -204,6 +229,7 @@ export class ChallengeWorkspace implements vscode.Disposable {
     this.diagnostics.delete(vscode.Uri.file(file));
   }
 
+  /** Removes the mission root — always CODE//ASCEND's own folder (storage or the `code-ascend-missions` subfolder), never a folder the learner chose itself. */
   async deleteAll(): Promise<void> {
     this.diagnostics.clear();
     await fsp.rm(this.root, { recursive: true, force: true });

@@ -4,7 +4,7 @@
  * cannot take the whole course down.
  */
 import type { z } from 'zod';
-import { languageForFence, type LanguageId } from './languages';
+import { LANGUAGE_INFO, languageForFence, type LanguageId } from './languages';
 import { parseLesson } from './lessonParser';
 import {
   ChallengeFileSchema,
@@ -236,13 +236,16 @@ async function loadChallenge(
         fixedCode: await fs.readText(`${dir}/${fixed}`),
       };
     }
-    const { starter, solution, mutation, ...rest } = file;
+    const { starter, solution, mutation, files, ...rest } = file;
     return {
       ...rest,
       ...common,
       starterFile: starter,
       starterCode: await fs.readText(`${dir}/${starter}`),
       solutionCode: await fs.readText(`${dir}/${solution}`),
+      extraFiles: await Promise.all(
+        files.map(async (f) => ({ name: f.name, starterCode: await fs.readText(`${dir}/${f.starter}`), solutionCode: await fs.readText(`${dir}/${f.solution}`) })),
+      ),
       ...(mutation
         ? {
             mutation: {
@@ -344,6 +347,20 @@ function crossValidate(pack: ResolvedPack, issue: (path: string, message: string
       } else {
         if (item.mutation) issue(where, '"mutation" is only allowed for test-writing missions');
         if (item.tests.length === 0) issue(where, 'needs at least one test');
+      }
+      if (item.extraFiles.length) {
+        const ext = LANGUAGE_INFO[pack.manifest.language].extension;
+        if (pack.manifest.language === 'typescript') issue(where, 'multi-file missions are not available for TypeScript yet');
+        const names = new Set<string>();
+        for (const f of item.extraFiles) {
+          if (names.has(f.name)) issue(where, `duplicate mission file "${f.name}"`);
+          names.add(f.name);
+          if (!f.name.endsWith(ext)) issue(where, `mission file "${f.name}" must end with ${ext}`);
+        }
+      }
+      if (item.type === 'broken-system') {
+        if (item.extraFiles.length === 0) issue(where, 'broken-system needs several files ("files")');
+        if (item.bugCount < 2) issue(where, 'broken-system needs bugCount ≥ 2 (connected faults)');
       }
       const supported = QUALITY_RULES_BY_LANGUAGE[pack.manifest.language];
       for (const rule of [...item.quality, ...item.bonus.map((b) => b.rule)]) {

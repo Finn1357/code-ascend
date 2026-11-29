@@ -516,6 +516,26 @@ function CodeActions({ challenge, result, app }: { challenge: Challenge; result?
         <div className="ca-mono ca-muted" style={{ fontSize: 'var(--ca-fs-xs)', wordBreak: 'break-all', marginBottom: 'var(--ca-s-3)' }}>
           {challenge.filePath}
         </div>
+        {challenge.files ? (
+          <div className="ca-stack" style={{ gap: 4, marginBottom: 'var(--ca-s-3)' }}>
+            <div className="ca-label" style={{ margin: 0 }}>
+              {t('ch.files', { n: challenge.files.length })}
+            </div>
+            <div className="ca-row-wrap">
+              {challenge.files.map((name) => (
+                <button
+                  key={name}
+                  type="button"
+                  className="ca-tag ca-mono"
+                  style={{ textTransform: 'none', letterSpacing: 0 }}
+                  onClick={() => send({ type: 'challenge.openFile', challengeId: challenge.id, name })}
+                >
+                  {name}
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : null}
         {challenge.mutation ? (
           <p className="ca-muted" style={{ marginTop: 0, fontSize: 'var(--ca-fs-sm)' }}>
             {t('tw.subject', { file: challenge.mutation.fileName })}

@@ -588,6 +588,8 @@ export const en: Dict = {
   'home.stats.open': 'Details',
   'stats.chart.activeEmpty': 'No active time recorded in the last 14 days yet. It starts counting with your next actions.',
   'stats.chart.solvedEmpty': 'No missions solved in the last 8 weeks yet.',
+  'type.broken-system': 'Broken System',
+  'ch.files': 'Mission files ({n}) — open one in the editor',
 };
 
 export const de: Dict = {
@@ -1175,4 +1177,6 @@ export const de: Dict = {
   'home.stats.open': 'Details',
   'stats.chart.activeEmpty': 'In den letzten 14 Tagen wurde noch keine aktive Zeit erfasst. Sie zählt ab deinen nächsten Aktionen.',
   'stats.chart.solvedEmpty': 'In den letzten 8 Wochen wurden noch keine Missionen gelöst.',
+  'type.broken-system': 'Kaputtes System',
+  'ch.files': 'Missionsdateien ({n}) — im Editor öffnen',
 };

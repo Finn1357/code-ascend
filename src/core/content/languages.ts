@@ -28,6 +28,11 @@ export const LANGUAGE_INFO: Record<LanguageId, LanguageInfo> = {
 /** Which runtime executes a language (TypeScript runs on Node after type erasure). */
 export const RUNTIME_OF: Record<LanguageId, 'python' | 'node'> = { python: 'python', javascript: 'node', typescript: 'node' };
 
+/** File name of a mission's main file: Python needs importable names (underscores), JS/TS keep kebab-case. */
+export function missionFileName(localId: string, language: LanguageId): string {
+  return `${language === 'python' ? localId.replace(/-/g, '_') : localId}${LANGUAGE_INFO[language].extension}`;
+}
+
 export function isLanguage(value: string): value is LanguageId {
   return (LANGUAGES as readonly string[]).includes(value);
 }

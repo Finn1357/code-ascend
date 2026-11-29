@@ -6,7 +6,8 @@
  *   regular learning missions.
  * - Collections group missions of one kind (test writing, code review, debugging detective,
  *   legacy refactoring).
- * - Planned modes are shown as future work, never as playable.
+ * - Planned modes are shown as future work, never as playable (none at the moment — Broken System
+ *   became a collection of multi-file missions in 0.7.0).
  */
 import type { ContentRegistry } from '../content/registry';
 import { isCodeChallenge, type Challenge, type CodeChallenge } from '../content/schema';
@@ -23,7 +24,7 @@ export const MODE_KIND: Record<ModeId, ModeKind> = {
   'code-review': 'collection',
   'debug-detective': 'collection',
   legacy: 'collection',
-  'broken-system': 'planned',
+  'broken-system': 'collection',
 };
 
 /** Challenge types listed by each collection mode. */
@@ -32,6 +33,7 @@ export const COLLECTION_TYPES: Partial<Record<ModeId, readonly string[]>> = {
   'code-review': ['code-review'],
   'debug-detective': ['debug-detective'],
   legacy: ['refactor'],
+  'broken-system': ['broken-system'],
 };
 
 /** Nightmare is meant for hard missions: bosses or difficulty 3+. */

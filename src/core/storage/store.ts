@@ -3,6 +3,7 @@
  */
 import { promises as fsp } from 'node:fs';
 import path from 'node:path';
+import { replaceFile } from './replaceFile';
 import { createEmptySave, migrateSave, type SaveData } from './saveData';
 
 export interface SaveStore {
@@ -69,7 +70,7 @@ export class FileStore implements SaveStore {
     const tmp = `${this.file}.${process.pid}.tmp`;
     await fsp.writeFile(tmp, JSON.stringify(data, null, 1), 'utf8');
     await fsp.copyFile(this.file, this.backup).catch(() => undefined);
-    await fsp.rename(tmp, this.file);
+    await replaceFile(tmp, this.file);
   }
 
   async clear(): Promise<void> {

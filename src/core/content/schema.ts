@@ -253,6 +253,7 @@ export const CODE_CHALLENGE_TYPES = [
   'boss',
   'project',
   'test-writing',
+  'broken-system',
 ] as const;
 export type CodeChallengeType = (typeof CODE_CHALLENGE_TYPES)[number];
 
@@ -285,6 +286,13 @@ export const CodeChallengeFileSchema = z.object({
   examples: z.array(ExampleSchema).default([]),
   /** required for every type except test-writing (checked by the loader) */
   tests: z.array(TestCaseSchema).default([]),
+  /**
+   * Further files of a multi-file mission (milestone 2.6), placed next to the main file.
+   * `starter` / `solution` are file names inside the challenge folder.
+   */
+  files: z
+    .array(z.object({ name: z.string().regex(/^[A-Za-z0-9_][A-Za-z0-9_.-]*$/), starter: z.string().min(1), solution: z.string().min(1) }))
+    .default([]),
   mutation: MutationSchema.optional(),
   quality: z.array(QualityRuleSchema).default([]),
   bonus: z.array(BonusObjectiveSchema).default([]),
@@ -413,12 +421,20 @@ export interface ResolvedMutation {
   minTests: number;
 }
 
-export interface CodeChallenge extends ResolvedBase, Omit<ChallengeCommon, 'title' | 'skills'> {
+export interface MissionFile {
+  name: string;
+  starterCode: string;
+  solutionCode: string;
+}
+
+export interface CodeChallenge extends ResolvedBase, Omit<ChallengeCommon, 'title' | 'skills' | 'files'> {
   kind: 'challenge';
   starterCode: string;
   solutionCode: string;
   starterFile: string;
   mutation?: ResolvedMutation;
+  /** further files next to the main file (multi-file missions) */
+  extraFiles: MissionFile[];
 }
 
 export interface PredictChallenge extends ResolvedBase, Omit<z.infer<typeof PredictChallengeFileSchema>, 'id' | 'title' | 'skills' | 'snippet'> {

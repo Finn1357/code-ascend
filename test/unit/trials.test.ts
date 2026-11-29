@@ -153,7 +153,7 @@ describe('modes overview', () => {
     expect(speed.entries).toEqual([]);
     expect(speed.lockedCount).toBe(3); // fix-it, loop-it, big-boss
     expect(modes.find((m) => m.id === 'nightmare')!.lockedCount).toBe(2); // loop-it (T3), big-boss
-    expect(modes.find((m) => m.id === 'broken-system')!.kind).toBe('planned');
+    expect(modes.find((m) => m.id === 'broken-system')!.kind).toBe('collection');
     solve('fix-it');
     modes = appState().modes;
     expect(modes.find((m) => m.id === 'speedrun')!.entries.map((e) => e.challengeId)).toEqual(['fx:fix-it']);

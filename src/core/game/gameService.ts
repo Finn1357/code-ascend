@@ -524,9 +524,10 @@ export class GameService {
       let newlySolved = false;
       if (evaluation.solved && !wasSolved) {
         newlySolved = true;
-        const level = challenge.transfer || challenge.type === 'boss' || challenge.type === 'project' ? COMPETENCE.transfer : COMPETENCE.independent;
+        const level =
+          challenge.transfer || challenge.type === 'boss' || challenge.type === 'project' || challenge.type === 'broken-system' ? COMPETENCE.transfer : COMPETENCE.independent;
         this.onSolved(draft, challenge, p, now, level);
-        if (challenge.type === 'fix-bug') draft.stats.bugsFixed += challenge.bugCount || 1;
+        if (challenge.type === 'fix-bug' || challenge.type === 'broken-system') draft.stats.bugsFixed += challenge.bugCount || 1;
         if (challenge.type === 'refactor') draft.stats.refactorsClean += 1;
         if (challenge.type === 'boss') {
           const started = new Date(p.firstRunAt ?? at).getTime();

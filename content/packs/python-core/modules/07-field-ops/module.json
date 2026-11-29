@@ -2,5 +2,5 @@
   "id": "field-ops",
   "title": "Field Ops",
   "summary": "Work like a team member: review a pull request, solve a bug case from the evidence and write tests that catch broken code.",
-  "items": ["challenge:pull-request-7741", "challenge:scan-count", "challenge:cargo-tests"]
+  "items": ["challenge:pull-request-7741", "challenge:scan-count", "challenge:cargo-tests", "challenge:relay-station"]
 }

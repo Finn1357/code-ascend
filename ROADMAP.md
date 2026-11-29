@@ -1,6 +1,6 @@
 # CODE//ASCEND — Roadmap & honest status
 
-Last updated: 2026-11-29 · Version 0.6.0
+Last updated: 2026-11-29 · Version 0.7.0
 
 Legend: ✅ done and verified · 🟡 implemented, partially verified · ⏳ planned · ❌ not started
 
@@ -37,7 +37,7 @@ Legend: ✅ done and verified · 🟡 implemented, partially verified · ⏳ pla
 - **No ESLint** yet; `tsc` strict mode is the static gate.
 - Ranks above *Architect* need a lot of content; *Cyber Overlord* (bosses in two languages) became reachable with the JavaScript boss in 0.2.0.
 
-## Phase 2 — Expansion — 🟡 in progress (milestones 2.1–2.5 done, 2.6 open)
+## Phase 2 — Expansion — 🟡 in progress (milestones 2.1–2.5 done, 2.6 part 1 done)
 
 | Milestone | Scope | Status |
 |---|---|---|
@@ -46,7 +46,14 @@ Legend: ✅ done and verified · 🟡 implemented, partially verified · ⏳ pla
 | **2.3 Modes** (v0.4.0) | Modes page; trials **Speed Run** and **Nightmare** on solved missions; new mission types **Code Review**, **Debugging Detective** and **Test Writing** (mutation testing in both harnesses); **Legacy Code** as a collection of the refactor missions; *Field Ops* module with 7 missions across the three courses on new leaf skill nodes | ✅ 365 Vitest tests (incl. proof tests for every review finding, real detective evidence and real mutants), 8 VS Code integration tests incl. a test-writing mission and a Speed Run, VSIX built ([ADR 0009](docs/adr/0009-modes-and-new-mission-types.md)). **Broken System** moved to 2.6 (needs multi-file projects) |
 | **2.4 Weekly & specialisation** (v0.5.0) | **Weekly Ops** (three optional objectives per ISO week, derived from real activity, XP once per objective and week, no streak) and **specialisations** (focus areas per course in the skill tree, ★ markers, focus recommendation, *Specialist* achievement) | ✅ 376 Vitest tests, 8 VS Code integration tests (incl. Weekly Ops settled by the host after a real onboarding), VSIX built ([ADR 0010](docs/adr/0010-weekly-ops-and-specializations.md)). **More skill trees** are content work and move to Phase 4 (technology paths) |
 | **2.5 Practice & stats** (v0.6.0) | Memory Sync with code-reading items (predict the output of verified lesson examples, max. 2 per session); statistics page with estimated active time, solved per week, accuracy rates, breakdowns by course and type, per-skill competence history | ✅ 387 Vitest tests (incl. active-time estimate, level-up history, insights, predict review items, shared-default regression), 8 VS Code integration tests, VSIX built. Re-solving whole code missions inside a review session stays with the trials (Speed Run) instead of the review flow |
-| 2.6 Projects & tooling | Guided / semi-guided / independent project tiers, multi-file projects, a JavaScript capstone project, **Broken System** mode, configurable mission folder, ESLint + design-token lint | ⏳ |
+| **2.6 Projects & tooling — part 1** (v0.7.0) | **Multi-file missions** (Python, JavaScript), **Broken System** mission type with *Relay Station* and *Cargo Router*, **configurable mission folder** (own subfolder only), release guard + Git tags for correct version names | ✅ 397 Vitest tests (incl. real multi-file runs in both harnesses), 9 VS Code integration tests (incl. a multi-file mission repaired through unsaved editor documents), VSIX built |
+| 2.6 Projects & tooling — part 2 | Guided / semi-guided / independent project tiers, a JavaScript capstone project (multi-file), multi-file TypeScript missions, ESLint + design-token lint | ⏳ |
+
+### Known limitations (2.6 part 1)
+
+- Multi-file missions exist for Python and JavaScript; TypeScript would need a type check across several files (part 2).
+- JavaScript sibling files are loaded with CommonJS `require` (no `import` / `export` yet).
+- A different mission folder takes effect after a window reload; existing mission files are not moved.
 
 ### Known limitations (2.5)
 

@@ -88,6 +88,7 @@ export const ClientMessageSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('run.cancel') }),
   z.object({ type: z.literal('challenge.get'), challengeId: id }),
   z.object({ type: z.literal('challenge.open'), challengeId: id }),
+  z.object({ type: z.literal('challenge.openFile'), challengeId: id, name: z.string().min(1).max(120) }),
   z.object({ type: z.literal('challenge.runTests'), challengeId: id }),
   z.object({ type: z.literal('challenge.hint'), challengeId: id }),
   z.object({ type: z.literal('challenge.reveal'), challengeId: id }),

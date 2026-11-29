@@ -75,7 +75,7 @@ export class AppController implements vscode.Disposable {
     this.version = String((context.extension.packageJSON as { version?: string }).version ?? '0.0.0');
     this.store = new FileStore(storage);
     this.game = new GameService(createEmptySave(), this.registry);
-    this.workspace = new ChallengeWorkspace(storage);
+    this.workspace = new ChallengeWorkspace(storage, vscode.workspace.getConfiguration('codeAscend').get<string>('missions.folder', ''));
     this.runtime = new RuntimeService(context.extensionPath, path.join(storage, 'runs'), () => this.pushState());
     this.panel = new CommandCenterPanel(context.extensionUri, this.onMessage);
     this.sidebar = new SidebarProvider(context.extensionUri, this.onMessage);
@@ -90,6 +90,16 @@ export class AppController implements vscode.Disposable {
         void this.runtime.detectAll(this.registry.languages());
       }),
       vscode.workspace.onDidChangeConfiguration((e) => {
+        if (e.affectsConfiguration('codeAscend.missions.folder')) {
+          void vscode.window
+            .showInformationMessage(
+              'CODE//ASCEND uses the new mission folder after a window reload. Your progress is kept; mission files in the old folder are not moved.',
+              'Reload Window',
+            )
+            .then((choice) => {
+              if (choice === 'Reload Window') void vscode.commands.executeCommand('workbench.action.reloadWindow');
+            });
+        }
         if (e.affectsConfiguration('codeAscend.execution')) {
           this.runtime.invalidate();
           void this.runtime.detectAll(this.registry.languages(), true);
@@ -311,6 +321,16 @@ export class AppController implements vscode.Disposable {
       case 'challenge.runTests':
         await this.runTests(msg.challengeId);
         return;
+      case 'challenge.openFile': {
+        // only files that belong to the mission can be opened this way
+        const challenge = this.requireCode(msg.challengeId);
+        await this.workspace.ensureFile(challenge);
+        const file = this.workspace.filesFor(challenge).find((f) => path.basename(f) === msg.name);
+        if (!file) throw new GameError('Unknown mission file.');
+        await this.workspace.open(file);
+        this.panel.revealBeside();
+        return;
+      }
       case 'challenge.hint':
         await this.commit(this.game.useHint(msg.challengeId), { reward: false });
         this.sendChallenge(msg.challengeId, from);
@@ -545,7 +565,7 @@ export class AppController implements vscode.Disposable {
     await this.ensureContent();
     const challenge = this.requireCode(challengeId);
     const file = await this.workspace.ensureFile(challenge);
-    await this.workspace.saveIfDirty(file);
+    for (const f of this.workspace.filesFor(challenge)) await this.workspace.saveIfDirty(f);
     let unavailable: string | undefined;
     try {
       await this.runtime.ensureReady(challenge.language);
@@ -632,7 +652,7 @@ export class AppController implements vscode.Disposable {
       const challenge = this.requireCode(target.challengeId);
       language = challenge.language;
       file = await this.workspace.ensureFile(challenge);
-      await this.workspace.saveIfDirty(file);
+      for (const f of this.workspace.filesFor(challenge)) await this.workspace.saveIfDirty(f);
       stdin = target.stdin;
       targetKey = `challenge:${target.challengeId}`;
     } else {

@@ -31,6 +31,13 @@ function stageTests(challenge: CodeChallenge, stageId: string): TestCase[] {
   return challenge.tests.filter((t) => t.stage === stageId);
 }
 
+/** Message for a crash of the trusted test runner itself — with the first line of the cause, so it can be reported. */
+export function harnessFailure(detail: string | undefined): string {
+  const lines = (detail ?? '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  const cause = lines.find((l) => /error|exception/i.test(l)) ?? lines[0];
+  return `The test runner failed${cause ? ` (${cause.slice(0, 160)})` : ''}. This is a CODE//ASCEND bug, not yours — please report it.`;
+}
+
 /** The checks of a test-writing mission: the reference first, then one per mutant. */
 export function mutationChecks(challenge: CodeChallenge): TestDescriptor[] {
   const mutation = challenge.mutation;
@@ -78,7 +85,7 @@ function evaluateMutation(challenge: CodeChallenge, outcome: ExecutionOutcome): 
       errorMessage: `${result.syntax.type}: ${result.syntax.message}`,
     };
   }
-  if (result.status === 'harness-error') return { ...base, status: 'error', message: 'The test runner failed. This is a CODE//ASCEND bug, not yours.' };
+  if (result.status === 'harness-error') return { ...base, status: 'error', message: harnessFailure(result.harnessError) };
 
   const byId = new Map<string, HarnessTestResult>(result.tests.map((t) => [t.id, t]));
   const hints = new Map(mutation.mutants.map((m) => [`mutant:${m.id}`, m.hint]));
@@ -155,7 +162,7 @@ export function evaluate(challenge: CodeChallenge, outcome: ExecutionOutcome): E
     };
   }
   if (result.status === 'harness-error') {
-    return { ...base, status: 'error', message: 'The test runner failed. This is a CODE//ASCEND bug, not yours.' };
+    return { ...base, status: 'error', message: harnessFailure(result.harnessError) };
   }
 
   const byId = new Map<string, HarnessTestResult>(result.tests.map((t) => [t.id, t]));

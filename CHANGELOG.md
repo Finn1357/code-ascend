@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.7.0 — Phase 2, milestone 2.6 part 1 "Projects & tooling" (2026-11-29)
+
+- **Multi-file missions** (Python, JavaScript): a mission can consist of several files in its folder. Python imports sibling modules normally; JavaScript loads them with `require('./…')` — inside the same sandbox, limited to the mission folder. Sibling modules are loaded fresh for every test, and error traces name the file (`frames.py, line 12`). The mission view lists every file with an *open* button; runs save all files first; reset and trials restore all of them.
+- **Broken System** is playable: a new mission type — a small application spread over three files with four *connected* faults. *Relay Station* (Python) and *Cargo Router* (JavaScript) in the Field Ops modules; listed on the Modes page.
+- **Configurable mission folder** (`codeAscend.missions.folder`, machine scope): mission files can live in a folder of your choice. CODE//ASCEND creates its own `code-ascend-missions` subfolder there and only ever writes and deletes inside it.
+- **Correct version names**: every VSIX in the project folder was checked (file name = version inside = content). The mislabeled `code-ascend-0.2.0.vsix` (a pre-release build of 0.3.0) was moved to the recycle bin — a genuine 0.2.0 cannot be rebuilt because it was never committed. Git tags `v0.3.0`–`v0.7.0` mark every release. A release guard (`scripts/check-release.mjs`) now runs before `npm run package`: the version must be the newest changelog entry and an existing VSIX of that version is never overwritten.
+- **Fix — Windows robustness**: on Windows a virus scanner or a sync client (OneDrive) can briefly hold a freshly written file; the test runner then failed with "EPERM … rename" (about one run in three while the project sat in a OneDrive folder). Both harnesses and the save store now retry briefly and, as a last resort, write directly. Found through a flaky integration test, confirmed with the error detail, verified with 5 consecutive green runs.
+- When the test runner itself crashes, the message now includes the first line of the cause ("please report it") instead of only "this is a bug".
+
 ## 0.6.0 — Phase 2, milestone 2.5 "Practice & stats" (2026-11-29)
 
 - **Memory Sync reads code**: besides multiple choice, sessions now include up to two "What does this code print?" items taken from the lesson examples — every one of them has a verified output (the content tests run all lesson code). Graded with the same normalisation as predict-the-output missions.

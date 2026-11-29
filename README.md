@@ -19,6 +19,7 @@ No account. No server. No telemetry. No mandatory AI. Everything runs and stays 
 - **New in 0.4.0 — Modes** — **Speed Run** (race your own best time on solved missions), **Nightmare** (hard missions with almost no help), and three new mission types in every course's *Field Ops* module: **Code Review** (flag the problem lines of a pull request), **Debugging Detective** (find the cause of a bug from its real output) and **Test Writing** (your tests must catch planted bugs — real mutation testing; Python and JavaScript).
 - **New in 0.5.0 — Weekly Ops & specialisations** — three optional weekly objectives (no streaks, nothing lost when you skip a week) and a focus specialisation per course in the skill tree that steers your recommendations.
 - **New in 0.6.0 — Practice & statistics** — Memory Sync mixes in "what does this code print?" questions from verified lesson examples, and a statistics page shows active time (estimated, clearly labelled), solved missions per week, accuracy and when you reached each competence level per skill.
+- **New in 0.7.0 — Broken System & multi-file missions** — repair small applications spread over several files whose faults are connected (Python and JavaScript); mission files can live in a folder of your choice.
 - **Real execution** — an isolated Python process (or an optional locked-down Docker container) runs visible and hidden tests, AST code-quality checks and bonus objectives. Errors are underlined in the editor.
 - **Honest progression** — XP rewards effort exactly once (no farming); a separate competence model (*seen → understood → assisted → independent → transfer*) shows what you can actually do. 8 ranks, skill points, 30 achievements (some hidden), 8 themes.
 - **NEXUS** — a companion with five personalities (or none at all).
@@ -60,6 +61,10 @@ No account. No server. No telemetry. No mandatory AI. Everything runs and stays 
 
 Interface preferences (theme, motion, sound, story mode, NEXUS, language) live in the Profile view.
 
+### Mission folder
+
+`codeAscend.missions.folder` (machine scope) — an absolute folder for your mission files. CODE//ASCEND creates `code-ascend-missions` inside it and only writes and deletes there. Empty = VS Code's private extension storage. Takes effect after a window reload.
+
 ## Privacy & security
 
 All data is stored locally in VS Code's global storage. Running code requires a trusted workspace. Learner code runs in an isolated interpreter with a scrubbed environment, timeouts and output limits — see [SECURITY.md](SECURITY.md).
@@ -73,7 +78,7 @@ npm test                 # unit, execution and content verification (Vitest)
 npm run typecheck
 npm run test:integration # inside a real VS Code instance
 npm run preview          # webview in a browser with the real core engines (dev only)
-npm run package          # VSIX
+npm run package          # VSIX (refuses to overwrite an existing version; bump package.json + CHANGELOG first)
 ```
 
 Press **F5** in VS Code to launch an Extension Development Host.

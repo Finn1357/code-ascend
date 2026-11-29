@@ -67,7 +67,7 @@ describe('i18n', () => {
   it('dynamic key families are complete', () => {
     const families = [
       ['status.', ['locked', 'available', 'in-progress', 'completed', 'skipped', 'mastered']],
-      ['type.', ['lesson', 'write-code', 'complete-code', 'fix-bug', 'refactor', 'algorithm', 'optimize', 'predict-output', 'quiz', 'boss', 'project', 'code-review', 'debug-detective', 'test-writing']],
+      ['type.', ['lesson', 'write-code', 'complete-code', 'fix-bug', 'refactor', 'algorithm', 'optimize', 'predict-output', 'quiz', 'boss', 'project', 'code-review', 'debug-detective', 'test-writing', 'broken-system']],
       ['cr.cat.', ['bug', 'security', 'performance', 'readability', 'error-handling']],
       ['modes.kind.', ['trial', 'collection', 'planned']],
       ['weekly.obj.', ['missions', 'lessons', 'solo', 'memory-sync', 'field-ops', 'trial']],

@@ -151,11 +151,14 @@ def short_repr(value: Any, limit: int = 600) -> str:
 
 def describe_exception(exc: BaseException, solution_path: str) -> dict[str, Any]:
     frames = traceback.extract_tb(exc.__traceback__)
-    own = [f for f in frames if same_file(f.filename, solution_path)]
-    line = own[-1].lineno if own else None
+    # the main file plus (multi-file missions) its sibling modules in the mission folder
+    own = [f for f in frames if same_file(f.filename, solution_path) or in_mission_dir(f.filename, solution_path)]
+    main = [f for f in own if same_file(f.filename, solution_path)]
+    line = main[-1].lineno if main else None
     rendered = []
     for frame in own[-8:]:
-        rendered.append(f'  line {frame.lineno}, in {frame.name}')
+        where = "" if same_file(frame.filename, solution_path) else f"{os.path.basename(frame.filename)}, "
+        rendered.append(f'  {where}line {frame.lineno}, in {frame.name}')
         if frame.line:
             rendered.append(f"    {frame.line.strip()}")
     message = str(exc)
@@ -259,7 +262,24 @@ def values_match(actual_raw: Any, expected: Any, mode: str, tolerance: float) ->
 # --------------------------------------------------------------------------- loading
 
 
+def in_mission_dir(file: Any, solution_path: str) -> bool:
+    try:
+        return isinstance(file, str) and os.path.normcase(os.path.dirname(os.path.abspath(file))) == os.path.normcase(
+            os.path.dirname(os.path.abspath(solution_path))
+        )
+    except (TypeError, ValueError):
+        return False
+
+
+def forget_mission_modules(solution_path: str) -> None:
+    """Multi-file missions: sibling modules are re-imported for every test, so no state or stale code leaks."""
+    for name, module in list(sys.modules.items()):
+        if in_mission_dir(getattr(module, "__file__", None), solution_path):
+            sys.modules.pop(name, None)
+
+
 def load_solution(path: str) -> Any:
+    forget_mission_modules(path)
     sys.modules.pop(MODULE_NAME, None)
     spec = importlib.util.spec_from_file_location(MODULE_NAME, path)
     if spec is None or spec.loader is None:
@@ -333,6 +353,7 @@ def run_single_test(test: dict[str, Any], solution_path: str, output_limit: int)
     try:
         with redirected_io(test.get("stdin") or "", writer):
             if kind == "stdout":
+                forget_mission_modules(solution_path)
                 try:
                     runpy.run_path(solution_path, run_name="__main__")
                 except SystemExit as exc:
@@ -702,10 +723,24 @@ def run_mutation_mode(spec: dict[str, Any], result: dict[str, Any], out_path: st
 
 
 def write_result(out_path: str, result: dict[str, Any]) -> None:
+    """Atomic write (temp file + replace). On Windows a virus scanner or sync client can hold a fresh file
+    for a moment and the replace fails with PermissionError — retry briefly, then write directly."""
     tmp_path = out_path + ".tmp"
+    text = json.dumps(result, ensure_ascii=False)
     with open(tmp_path, "w", encoding="utf-8") as handle:
-        json.dump(result, handle, ensure_ascii=False)
-    os.replace(tmp_path, out_path)
+        handle.write(text)
+    for attempt in range(8):
+        try:
+            os.replace(tmp_path, out_path)
+            return
+        except PermissionError:
+            time.sleep(0.015 * (attempt + 1))
+    with open(out_path, "w", encoding="utf-8") as handle:
+        handle.write(text)
+    try:
+        os.remove(tmp_path)
+    except OSError:
+        pass
 
 
 def check_syntax(source: str, solution_path: str) -> tuple[ast.Module | None, dict[str, Any] | None]:

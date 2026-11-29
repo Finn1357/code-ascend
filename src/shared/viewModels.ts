@@ -449,6 +449,8 @@ export interface ChallengeView {
   review?: ChallengeReviewView;
   /** test writing: where the code under test lives and how many broken versions must be caught */
   mutation?: { fileName: string; mutants: number };
+  /** multi-file missions: names of all mission files, main file first */
+  files?: string[];
 }
 
 export interface ReviewQuestionView {

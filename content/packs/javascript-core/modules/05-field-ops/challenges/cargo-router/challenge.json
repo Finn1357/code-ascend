@@ -1,0 +1,34 @@
+{
+  "id": "cargo-router",
+  "type": "broken-system",
+  "title": "Cargo Router",
+  "difficulty": 4,
+  "minutes": 25,
+  "skills": ["js.code-reading", "js.arrays", "js.objects"],
+  "objective": "Repair a three-file JavaScript program whose faults are connected — a value that is wrong in one file breaks another.",
+  "briefing": "The cargo router is split over **three files** (all in your mission folder; the main file loads the others with `require('./…')`):\n\n- `manifest.js` — `parseManifest(\"c1;10;a\\nc2;4;B\")` → `[{ id: \"c1\", weight: 10, zone: \"A\" }, …]`: weights are **numbers**, zones **upper-case**, empty lines are skipped.\n- `pricing.js` — `shippingCost(item)` = weight × rate of the zone (A: 2, B: 3, C: 5); `totalCost(items)` adds them up and is `0` for no items.\n- `cargo-router.js` — `heaviest(items)` (the first one on a tie, `null` for none) and `quote(text)` → `{ count, total, heaviest }` with the id of the heaviest item.\n\nFour faults are spread over the three files. Some only become visible in another file — follow the stack traces, they name the file.",
+  "story": "Since the last 'quick fix', the cargo bay charges nonsense prices and occasionally refuses whole shipments. Each module looks fine on its own.",
+  "hints": [
+    "Look at the types that `parseManifest` returns: what does `'10' > '7'` give in JavaScript, and what happens when pricing looks up zone `'a'`?",
+    "manifest.js forgets to convert the weight and to upper-case the zone. `reduce` without a start value uses the first item as the sum. `heaviest` skips an element.",
+    "`weight: Number(weight)` and `zone.trim().toUpperCase()`, `reduce((sum, item) => …, 0)`, and loop over `items` instead of `items.slice(1)`."
+  ],
+  "explanation": "Data that crosses a file boundary should be normalised where it enters the system: once `parseManifest` returns real numbers and upper-case zones, pricing and sorting can trust their inputs. The text weights did not crash anything — `'10' > '7'` is simply `false` because strings compare character by character — which is exactly why such faults survive for long. `reduce` without an initial value uses the first element as the accumulator (and throws on an empty array), and `slice(1)` silently drops the first item. Connected faults are found by following the data, not by staring at one file.",
+  "starter": "starter/cargo-router.js",
+  "solution": "solution/cargo-router.js",
+  "files": [
+    { "name": "manifest.js", "starter": "starter/manifest.js", "solution": "solution/manifest.js" },
+    { "name": "pricing.js", "starter": "starter/pricing.js", "solution": "solution/pricing.js" }
+  ],
+  "bugCount": 4,
+  "quality": [{ "rule": "strict-equality" }],
+  "tests": [
+    { "id": "parse", "name": "parses numbers and upper-case zones", "kind": "call", "function": "parseManifest", "args": ["c1;10;a\nc2;4;B\n"], "expected": [{ "id": "c1", "weight": 10, "zone": "A" }, { "id": "c2", "weight": 4, "zone": "B" }] },
+    { "id": "cost", "name": "prices one item", "kind": "call", "function": "shippingCost", "args": [{ "id": "x", "weight": 10, "zone": "A" }], "expected": 20 },
+    { "id": "total", "name": "adds up several items", "kind": "call", "function": "totalCost", "args": [[{ "id": "x", "weight": 2, "zone": "A" }, { "id": "y", "weight": 1, "zone": "C" }]], "expected": 9 },
+    { "id": "heaviest", "name": "finds the heaviest item, even if it comes first", "kind": "call", "function": "heaviest", "args": [[{ "id": "a", "weight": 5 }, { "id": "b", "weight": 3 }]], "expected": { "id": "a", "weight": 5 } },
+    { "id": "quote", "name": "quotes a manifest", "kind": "call", "function": "quote", "args": ["c1;10;a\nc2;4;B\n\nc3;7;c"], "expected": { "count": 3, "total": 67, "heaviest": "c1" } },
+    { "id": "empty", "name": "an empty manifest costs nothing", "hidden": true, "kind": "call", "function": "quote", "args": [""], "expected": { "count": 0, "total": 0, "heaviest": null }, "hint": "What does reduce do with an empty array and no start value?" }
+  ],
+  "followUp": []
+}

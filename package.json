@@ -2,7 +2,7 @@
   "name": "code-ascend",
   "displayName": "CODE//ASCEND",
   "description": "Don't just learn to code. Become a developer. A developer RPG with real code, real tests and a cyberpunk soul.",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "publisher": "code-ascend",
   "private": true,
   "license": "UNLICENSED",
@@ -45,7 +45,8 @@
         "codeAscend.execution.dockerImage",
         "codeAscend.execution.timeoutSeconds",
         "codeAscend.execution.nodePath",
-        "codeAscend.execution.nodeDockerImage"
+        "codeAscend.execution.nodeDockerImage",
+        "codeAscend.missions.folder"
       ]
     },
     "virtualWorkspaces": {
@@ -165,6 +166,12 @@
           "scope": "machine",
           "markdownDescription": "Absolute path to a Python ≥ 3.9 interpreter. Leave empty for auto-detection (`py -3`, `python3`, `python`). Machine-scoped: cannot be set by workspace settings."
         },
+        "codeAscend.missions.folder": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "markdownDescription": "Absolute path of a folder for your mission files, for example inside your projects folder. CODE//ASCEND creates its own subfolder `code-ascend-missions` there and only writes and deletes inside that subfolder. Leave empty to keep missions in VS Code's private extension storage. Takes effect after a window reload; existing mission files are not moved. Machine-scoped: cannot be set by workspace settings."
+        },
         "codeAscend.execution.nodePath": {
           "type": "string",
           "default": "",
@@ -219,7 +226,7 @@
     "validate:content": "vitest run test/content/schema.test.ts",
     "test:integration": "node scripts/build.mjs && node scripts/build-integration-tests.mjs && vscode-test",
     "preview": "vite --config vite.config.mts --mode preview",
-    "package": "npm run typecheck && npm run build && vsce package --no-dependencies --skip-license --no-rewrite-relative-links",
+    "package": "node scripts/check-release.mjs && npm run typecheck && npm run build && vsce package --no-dependencies --skip-license --no-rewrite-relative-links",
     "vscode:prepublish": "npm run build"
   },
   "devDependencies": {

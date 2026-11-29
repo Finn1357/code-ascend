@@ -151,6 +151,23 @@ Callouts: tip | warning | nexus | info
 | `boss` | `{ name, hp }`? | boss presentation |
 | `starterMustFail` | boolean? (default true) | content test asserts the starter fails |
 
+### 6.2a Multi-file missions and `broken-system` (since 0.7.0)
+
+Any code challenge (Python, JavaScript) can list further files that sit next to the main file:
+
+```jsonc
+"starter": "starter/relay_station.py",
+"solution": "solution/relay_station.py",
+"files": [
+  { "name": "frames.py", "starter": "starter/frames.py", "solution": "solution/frames.py" }
+]
+```
+
+- `name` is the file name in the learner's mission folder (same extension as the course language, unique). Python imports siblings normally; JavaScript uses `require('./frames')` (only files of the mission folder).
+- `test:content` writes all starter files for the starter check and all solution files for the solution check.
+- Tests target functions reachable from the **main** file (import what you want to test there).
+- `broken-system`: a multi-file `fix-bug`-like mission with `bugCount` ≥ 2 connected faults; it counts as transfer evidence. Not available for TypeScript yet.
+
 ### 6.3 Stages (boss / project)
 
 ```jsonc
