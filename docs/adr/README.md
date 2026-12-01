@@ -15,5 +15,6 @@
 | [0011](0011-modules-typescript-projects-and-tiers.md) | ES modules converted line-preservingly to CommonJS; TypeScript projects checked as one program under Node's type-stripping rules; project tiers with fixed rules; standalone export with generated tests | Accepted |
 | [0012](0012-lesson-blocks-operations-live-bindings.md) | Lesson building blocks (breakdown, mistakes, experiments, tables), operation chains on modules, live module bindings and Node's missing-export error | Accepted |
 | [0013](0013-developer-codex-and-content-localisation.md) | Developer Codex as pack content with stable concept ids; localisation as text-only overlays with structural checks | Proposed (0.10.0) |
+| [0014](0014-java-as-a-fourth-language.md) | Java (Phase 4): JDK 17+ detection, one trusted harness in single-file source mode, in-memory compilation, tests by reflection with typed argument conversion; engine done, execution not yet verified | Accepted |
 
 Template: *Context → Decision → Consequences*. New ADRs get the next number and are never rewritten — superseded ones are marked as such.

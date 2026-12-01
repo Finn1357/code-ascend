@@ -1,0 +1,13 @@
+{
+  "id": "iron-boot",
+  "title": "Iron Boot",
+  "summary": "Classes, main, println, static types and the first methods — compiled before they run.",
+  "items": [
+    "lesson:hello-java",
+    "challenge:echo-protocol",
+    "lesson:types-and-methods",
+    "challenge:type-scan",
+    "challenge:signal-label",
+    "challenge:average-drift"
+  ]
+}

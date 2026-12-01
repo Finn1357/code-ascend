@@ -324,6 +324,19 @@ function jsRepr(value: unknown): string {
   return String(value);
 }
 
+/** Java-style literals for the test preview: "text", List.of(…), Map.of(…). */
+function javaRepr(value: unknown): string {
+  if (value === null || value === undefined) return 'null';
+  if (typeof value === 'string') return JSON.stringify(value);
+  if (Array.isArray(value)) return `List.of(${value.map(javaRepr).join(', ')})`;
+  if (typeof value === 'object') {
+    return `Map.of(${Object.entries(value as Record<string, unknown>)
+      .map(([k, v]) => `${JSON.stringify(k)}, ${javaRepr(v)}`)
+      .join(', ')})`;
+  }
+  return String(value);
+}
+
 function truncate(text: string, max = 140): string {
   return text.length > max ? `${text.slice(0, max - 1)}…` : text;
 }
@@ -332,7 +345,7 @@ function truncate(text: string, max = 140): string {
 export function describeTest(test: TestCase, language: LanguageId = 'python'): TestDescriptor {
   const descriptor: TestDescriptor = { id: test.id, name: test.name, hidden: test.hidden, ...(test.stage ? { stage: test.stage } : {}) };
   if (test.hidden) return descriptor;
-  const repr = language === 'python' ? pyRepr : jsRepr;
+  const repr = language === 'python' ? pyRepr : language === 'java' ? javaRepr : jsRepr;
   const raises = language === 'python' ? 'raises' : 'throws';
   switch (test.kind) {
     case 'call': {

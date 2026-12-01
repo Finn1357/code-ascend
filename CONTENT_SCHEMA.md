@@ -18,6 +18,10 @@ content/packs/<pack-id>/
       └─ snippet.py       (predict-output)
 ```
 
+Code files use the pack language's extension (`starter.js`, `solution.ts`, `starter.java` …). Drafts that are not ready to ship live in `content/drafts/<pack-id>/` with the same layout: the extension never loads them and they are excluded from the VSIX.
+
+**Java ([ADR 0014](docs/adr/0014-java-as-a-fourth-language.md), unreleased):** a mission file is named after its class — `missionFileName('signal-label', 'java')` → `SignalLabel.java` — so `starter.java` / `solution.java` must declare `public class SignalLabel`. Tests call `static` methods of that class; `expr` tests (and `setup` statements) are compiled *inside* the class and may call its static methods unqualified; `stdout` tests run `public static void main(String[] args)`; `raises` names the exception class (a superclass matches too). Arguments are converted from JSON to the declared parameter types (numbers, strings, `char`, `List<…>`, arrays, `Map<String, …>`, enums, records); results come back as JSON-like values (records → objects, sets → sorted lists). Lesson snippets need a `public class` with `main`. Quality rules: `require-function`, `forbid-call`, `require-call`. Not yet available: `test-writing`, project export.
+
 IDs are lowercase kebab-case. Lesson and challenge IDs are **qualified by pack** at load time (`python-core:signal-lost`). Skill IDs are global (`py.loops`, `core.debugging`) so different trees can share a skill.
 
 ## 2. `pack.json`

@@ -233,6 +233,8 @@ export const QUALITY_RULES_BY_LANGUAGE: Record<LanguageId, readonly QualityRuleI
     'no-any',
     'require-export',
   ],
+  // Java (ADR 0014): checked by the Java harness — method names by reflection, calls by a source scan
+  java: ['forbid-call', 'require-call', 'require-function'],
 };
 
 export const BonusObjectiveSchema = z.object({

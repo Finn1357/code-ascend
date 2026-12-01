@@ -168,6 +168,8 @@ export const ALLOWED_EXTERNAL_HOSTS = [
   'python.org',
   'docs.python.org',
   'nodejs.org',
+  'adoptium.net',
+  'docs.oracle.com',
   'developer.mozilla.org',
   'code.visualstudio.com',
 ];

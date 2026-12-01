@@ -8,6 +8,7 @@ import type { TsTools } from '../core/analysis/typescript';
 import { LANGUAGE_INFO, LANGUAGES, RUNTIME_OF, type LanguageId } from '../core/content/languages';
 import { DEFAULT_DOCKER_IMAGES, HARNESS_PATHS, createExecutor } from '../core/execution/executors';
 import type { CodeExecutor, SandboxMode } from '../core/execution/harnessExecutor';
+import { detectJava } from '../core/execution/javaRuntime';
 import { detectNode, embeddedNodeCandidate } from '../core/execution/nodeRuntime';
 import { LocalProcessRunner, minimalEnv } from '../core/execution/processRunner';
 import { detectPython } from '../core/execution/pythonRuntime';
@@ -29,8 +30,8 @@ interface LanguageState {
   detecting?: Promise<void>;
 }
 
-const SETTING_PATH: Record<LanguageId, string> = { python: 'pythonPath', javascript: 'nodePath', typescript: 'nodePath' };
-const SETTING_IMAGE: Record<LanguageId, string> = { python: 'dockerImage', javascript: 'nodeDockerImage', typescript: 'nodeDockerImage' };
+const SETTING_PATH: Record<LanguageId, string> = { python: 'pythonPath', javascript: 'nodePath', typescript: 'nodePath', java: 'javaPath' };
+const SETTING_IMAGE: Record<LanguageId, string> = { python: 'dockerImage', javascript: 'nodeDockerImage', typescript: 'nodeDockerImage', java: 'javaDockerImage' };
 
 export class RuntimeService {
   private readonly runner = new LocalProcessRunner();
@@ -57,7 +58,8 @@ export class RuntimeService {
       runtimePath: c.get<string>(SETTING_PATH[language]) ?? '',
       sandbox,
       dockerImage: c.get<string>(SETTING_IMAGE[language]) || DEFAULT_DOCKER_IMAGES[language],
-      timeoutMs: timeout * 1000,
+      // the JVM starts and compiles first — Java runs get at least 20 s
+      timeoutMs: (language === 'java' ? Math.max(timeout, 20) : timeout) * 1000,
     };
   }
 
@@ -117,7 +119,9 @@ export class RuntimeService {
         const result: DetectResult =
           RUNTIME_OF[language] === 'python'
             ? await detectPython(this.runner, cfg.runtimePath)
-            : await detectNode(this.runner, cfg.runtimePath, embeddedNodeCandidate(process.execPath));
+            : RUNTIME_OF[language] === 'java'
+              ? await detectJava(this.runner, cfg.runtimePath)
+              : await detectNode(this.runner, cfg.runtimePath, embeddedNodeCandidate(process.execPath));
         if (result.ok) {
           s.runtime = { ...result.runtime, language };
           s.view = { status: 'ready', version: result.runtime.version, command: result.runtime.source, sandbox: 'process' };

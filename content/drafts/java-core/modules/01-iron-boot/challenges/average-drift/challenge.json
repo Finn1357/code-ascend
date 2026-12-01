@@ -1,0 +1,65 @@
+{
+  "id": "average-drift",
+  "type": "fix-bug",
+  "title": "Average Drift",
+  "difficulty": 2,
+  "minutes": 8,
+  "skills": [
+    "java.types",
+    "java.methods"
+  ],
+  "objective": "Fix an off-by-one loop, an integer division and a missing empty check.",
+  "briefing": "`average(int[] readings)` should return the average with decimals — `average(new int[] {1, 2})` is `1.5` — and `0` for an empty array. It crashes, and when it does not crash it rounds.",
+  "story": "The drift monitor reports 3 when the reactor runs at 3.5. Somewhere the half went missing.",
+  "hints": [
+    "Run it: which exception do you get, and at which line?",
+    "`<=` visits one index too many. And `int / int` drops the fraction.",
+    "Use `i < readings.length`, cast `(double) sum / readings.length`, and return 0 for an empty array first."
+  ],
+  "explanation": "Array indices run from 0 to `length - 1`, so `<=` reads past the end (`ArrayIndexOutOfBoundsException`). Dividing two `int` values truncates; casting one side to `double` before the division keeps the fraction. An empty array would divide by zero — check it first.",
+  "starter": "starter.java",
+  "solution": "solution.java",
+  "bugCount": 3,
+  "tests": [
+    {
+      "id": "half",
+      "name": "keeps the fraction",
+      "kind": "call",
+      "function": "average",
+      "args": [
+        [
+          1,
+          2
+        ]
+      ],
+      "expected": 1.5
+    },
+    {
+      "id": "three",
+      "name": "three readings",
+      "kind": "call",
+      "function": "average",
+      "args": [
+        [
+          3,
+          4,
+          5
+        ]
+      ],
+      "expected": 4.0
+    },
+    {
+      "id": "empty",
+      "name": "an empty array",
+      "kind": "call",
+      "function": "average",
+      "args": [
+        []
+      ],
+      "expected": 0.0,
+      "hidden": true,
+      "hint": "Check the length before dividing."
+    }
+  ],
+  "followUp": []
+}

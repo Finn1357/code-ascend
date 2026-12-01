@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — Phase 4 "Multiverse": Java (in progress)
+
+- **Java engine** ([ADR 0014](docs/adr/0014-java-as-a-fourth-language.md)): detection of a JDK 17+ (`codeAscend.execution.javaPath`, PATH, `JAVA_HOME`; clear messages for an old Java or a runtime without compiler), a trusted harness that compiles mission files in memory and runs the usual test kinds by reflection (typed argument conversion including generics, arrays and records), Java test previews, a Java sandbox, Docker image `eclipse-temurin:21-jdk`.
+- **Not playable yet:** there is no Java course in the extension. The harness has not been executed — no JDK was available while it was written. The first module exists as a draft (`content/drafts/java-core`) and ships only after its outputs came from real runs and every test passed with a JDK.
+- NEXUS (the AI assistant, Phase 3) is postponed at the owner's request.
+- The released VSIX packages are now versioned in the repository.
+
 ## 0.9.0 — "Knowledge Expansion" (2026-11-29)
 
 **Content: 41 lessons (was 24), 100 missions (was 62), 5 projects (was 3)** — every new lesson output and every mission verified by real execution.

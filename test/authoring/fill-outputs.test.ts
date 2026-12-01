@@ -13,6 +13,7 @@ import { it } from 'vitest';
 import { LANGUAGE_INFO, languageForFence, type LanguageId } from '../../src/core/content/languages';
 import type { CodeExecutor } from '../../src/core/execution/harnessExecutor';
 import { findNode, nodeExecutor, typescriptExecutor } from '../helpers/node';
+import { findJava, javaExecutor } from '../helpers/java';
 import { PACKS, executor as pythonExecutor, findPython, tempDir } from '../helpers/python';
 
 async function walk(dir: string, out: string[] = []): Promise<string[]> {
@@ -28,8 +29,14 @@ it('fills placeholders with real output', async () => {
   const dir = await tempDir('fill');
   const node = await findNode();
   const python = await findPython();
-  const exec = (l: LanguageId): CodeExecutor => (l === 'python' ? pythonExecutor(dir) : l === 'typescript' ? typescriptExecutor(dir) : nodeExecutor(dir));
-  const runtime = (l: LanguageId) => (l === 'python' ? python! : l === 'typescript' ? { ...node!, language: 'typescript' as const } : node!);
+  const java = await findJava();
+  const exec = (l: LanguageId): CodeExecutor =>
+    l === 'python' ? pythonExecutor(dir) : l === 'java' ? javaExecutor(dir) : l === 'typescript' ? typescriptExecutor(dir) : nodeExecutor(dir);
+  const runtime = (l: LanguageId) => {
+    const found = l === 'python' ? python : l === 'java' ? java : l === 'typescript' && node ? { ...node, language: 'typescript' as const } : node;
+    if (!found) throw new Error(`no ${l} runtime on this machine — outputs can only come from a real run`);
+    return found;
+  };
   let n = 0;
   const run = async (language: LanguageId, code: string, stdin?: string) => {
     const sub = path.join(dir, `f${++n}`);
@@ -44,7 +51,7 @@ it('fills placeholders with real output', async () => {
   for (const file of await walk(PACKS)) {
     const text = await fsp.readFile(file, 'utf8');
     if (!text.includes('?fill')) continue;
-    const packLanguage: LanguageId = file.includes('python-core') ? 'python' : file.includes('typescript-core') ? 'typescript' : 'javascript';
+    const packLanguage: LanguageId = file.includes('python-core') ? 'python' : file.includes('typescript-core') ? 'typescript' : file.includes('java-core') ? 'java' : 'javascript';
     if (file.endsWith('.md')) {
       const re = /```([\w+-]+) run\n((?:(?!\n```)[\s\S])*?)\n```\n\n```output\n\?fill\n```/g;
       let out = '';

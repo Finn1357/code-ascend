@@ -1,6 +1,6 @@
 # CODE//ASCEND — Next steps
 
-Last updated: 2026-11-29 · after **0.9.0 "Knowledge Expansion"**. The prioritised plan for the next sessions; [PROJECT_STATUS.md](PROJECT_STATUS.md) holds the detailed working memory, [ROADMAP.md](ROADMAP.md) the public phase plan.
+Last updated: 2026-12-01 · after **0.9.0 "Knowledge Expansion"**, Phase 4 (Java) started. The prioritised plan for the next sessions; [PROJECT_STATUS.md](PROJECT_STATUS.md) holds the detailed working memory, [ROADMAP.md](ROADMAP.md) the public phase plan.
 
 ## Where the project stands
 
@@ -14,10 +14,31 @@ Last updated: 2026-11-29 · after **0.9.0 "Knowledge Expansion"**. The prioritis
 - Visual QA in the browser preview (headless Edge): Command Center (quick session, capabilities; EN/DE; 420 px without horizontal scroll), path with *Operation Blackout*, a chain mission header, lesson with breakdown (mouse + keyboard focus), table, mistake callout, experiment editor; no console errors
 - **Not run:** the CI workflow (manual start, owner's decision), macOS/Linux, Python 3.9, Docker sandbox
 
+## Phase 4 — Java (current priority, owner's request 2026-12-01)
+
+NEXUS is postponed; languages come first, Java leading. Design: [ADR 0014](docs/adr/0014-java-as-a-fourth-language.md).
+
+**Done (unreleased):** JDK 17+ detection, the trusted harness `runtime/java/AscendHarness.java`, executor, sandbox, previews, settings, Docker image; the first module as a draft in `content/drafts/java-core` (2 lessons, 4 missions). Unit tests without a JDK pass.
+
+**Blocked:** the harness has **never been executed** — there is no JDK on the development machine, and running a downloaded portable JDK was not permitted in the session. One of these unblocks it:
+
+1. Install a JDK 17+ (for example `winget install EclipseAdoptium.Temurin.21.JDK`), or set `ASCEND_JAVA` to an existing JDK's `java` executable;
+2. allow the already downloaded, SHA-256-verified Temurin 21 (portable, in the session scratchpad — nothing installed system-wide);
+3. start the CI workflow manually (GitHub's Ubuntu runners include a JDK; uses Actions minutes).
+
+**Then, in this order:**
+
+1. Run `test/unit/execution/javaHarness.test.ts` (10 tests) and fix what a real JDK reveals.
+2. `npm run content:fill` for the draft, move it to `content/packs/java-core`, `npm run test:content`.
+3. An integration test with a real Java run through the host; visual check of a Java mission; onboarding offers Java.
+4. Modules 02–05 (control flow, arrays & collections, classes & records, exceptions), a Java boss.
+5. Release (version chosen at release time), then mutation mode and project export for Java, then the next language.
+
 ## Decisions waiting for the owner
 
 | Decision | Why it blocks | Prepared in |
 |---|---|---|
+| **JDK for verifying Java** (install one, allow the portable one, or a manual CI run) | Java cannot be released unverified | [ADR 0014](docs/adr/0014-java-as-a-fourth-language.md) |
 | **License** | Marketplace publishing, public repository, contributions | [docs/LICENSE_DECISION.md](docs/LICENSE_DECISION.md) |
 | **Run the CI workflow once** (manual) and decide on automatic triggers | First real macOS/Linux/Python 3.9 results; automatic runs use Actions minutes (macOS 10×) | `.github/workflows/ci.yml` |
 | **Publisher ID, public repository** | `vsce publish`, `repository` field, README links | [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md) |
@@ -25,7 +46,7 @@ Last updated: 2026-11-29 · after **0.9.0 "Knowledge Expansion"**. The prioritis
 | **Lockfile regeneration** for the dev-only audit findings | Changes every transitive dev version at once | [TECHNICAL_DEBT.md](TECHNICAL_DEBT.md) #8 |
 | **NEXUS providers** for Phase 3 (which, which models) | Model names and endpoints must come from the providers' current docs, never invented | [ARCHITECTURE.md §8](ARCHITECTURE.md) |
 
-## v0.10.0 — Developer Codex & localisation (next)
+## Developer Codex & localisation (after Java)
 
 Design: [ADR 0013](docs/adr/0013-developer-codex-and-content-localisation.md) (proposed).
 
@@ -38,5 +59,5 @@ Design: [ADR 0013](docs/adr/0013-developer-codex-and-content-localisation.md) (p
 ## Then
 
 - **Content (CONTENT_BACKLOG P1):** Python testing basics, own modules & `__main__`, files/JSON/CSV; JavaScript JSON pitfalls, classes & `this`, a `complete-code` mission; TypeScript classes, intersection types; a second operation chain in JS or TS.
-- **v0.11.0 NEXUS foundation:** provider interface, SecretStorage, opt-in, nothing paid automatically, only the current mission is sent, AI output treated as untrusted.
+- **NEXUS foundation (postponed by the owner):** provider interface, SecretStorage, opt-in, nothing paid automatically, only the current mission is sent, AI output treated as untrusted.
 - **Quality:** split `appController.ts` (TECHNICAL_DEBT #1), typed test API (#3), screenshot script in the repo (#9).

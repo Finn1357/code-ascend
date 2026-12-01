@@ -11,3 +11,4 @@ dist/**/*.map
 runtime/**/__pycache__/**
 dist/webview/index.html
 content/**/.markdownlint.json
+content/drafts/**

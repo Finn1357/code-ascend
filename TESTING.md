@@ -34,6 +34,12 @@ npm run content:fill      # authoring: replace ?fill placeholders with the outpu
 
 **CI:** `.github/workflows/ci.yml` runs `npm run check`, the build and (optionally) the integration tests on Windows, Linux and macOS — **on manual start only** (Actions → CI → *Run workflow*). Automatic triggers would use the owner's Actions minutes and are the owner's decision ([NEXT_STEPS.md](NEXT_STEPS.md)). Until it has run, macOS/Linux remain unverified.
 
+### Java (unreleased, ADR 0014)
+
+- `test/unit/java.test.ts` runs everywhere: language registry, class/file names, detection against real `java` output formats (Temurin 21, a JRE 17 without compiler, Java 8), executor command, Java previews, export guard, the draft pack `content/drafts/java-core` against the real loader.
+- `test/unit/execution/javaHarness.test.ts` (10 tests) needs a **JDK 17+** and skips itself otherwise. Detection order: `ASCEND_JAVA` (path to a `java` executable), `java` on the PATH, `$JAVA_HOME/bin/java`. **They have not run yet** — the development machine has no JDK.
+- `test/content/execution.test.ts` and `npm run content:fill` pick up Java packs automatically once a JDK is found; without one, filling a Java output fails with "no java runtime on this machine" instead of guessing.
+
 ### Current numbers (0.9.0)
 
 - Vitest: **605 tests passed, 1 skipped** in 30 files (Windows 11, Node 24.18, Python 3.14). The skipped one is the symlink regression test: creating symbolic links on Windows needs developer mode, so it skips itself there and runs on Linux/macOS. Content checks: **347** (41 lessons, 100 missions, 5 projects — every solution passes, every starter fails, every lesson and predict output equals a real run). New in 0.9.0: lesson building blocks (breakdown parsing, fragments must exist, segments add up to the code; tables), live module bindings (exporter counter seen by importers, circular imports, Node's missing-export error at the import line), operation chains (progress, steps, *Lights On*, loader rules), quick sessions and capabilities, security regressions (pack-root escapes, file names, export guards, experiment bounds, Node version check, symlinks), the new projects in the standalone export.

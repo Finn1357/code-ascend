@@ -48,7 +48,7 @@ No account. No server. No telemetry. No mandatory AI. Everything runs and stays 
 | CODE//ASCEND: Open Skill Tree / Open Sandbox | |
 | CODE//ASCEND: Export / Import Progress… | JSON backup of all local data |
 | CODE//ASCEND: Delete All Local Data… | Removes profile, progress and mission files |
-| CODE//ASCEND: Re-detect Runtimes (Python, Node.js) | After installing or changing a runtime |
+| CODE//ASCEND: Re-detect Runtimes (Python, Node.js, Java) | After installing or changing a runtime |
 
 ## Settings (machine scope — cannot be set by a workspace)
 

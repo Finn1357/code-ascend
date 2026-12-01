@@ -118,21 +118,25 @@ Legend: ✅ done and verified · 🟡 implemented, partially verified · ⏳ pla
 
 ## Next releases (plan, see [NEXT_STEPS.md](NEXT_STEPS.md))
 
+**Owner priority since 2026-12-01:** Phase 4 languages first, Java leading; NEXUS (Phase 3) is postponed. The Java engine exists, the first Java module is a draft — it becomes a release only after the harness and every output were verified with a real JDK.
+
 | Version | Focus |
 |---|---|
+| next | **Java course "Iron Protocol" playable** — verify the Java harness with a JDK 17+, fill the draft outputs from real runs, move the pack from `content/drafts` to `content/packs`, more Java modules |
 | 0.10.0 | Developer Codex (searchable entries linked from lessons, breakdowns and errors) and German course content (overlays, ADR 0013) |
 | 0.11.0 | NEXUS Phase 3 foundation: provider interface, SecretStorage, opt-in, no automatic paid use |
 | … | More content (CONTENT_BACKLOG P1), Phase 4 preparation (Content Creator SDK, pack import with trust levels), audits |
 | 1.0.0 | Marketplace release after the license decision, audits and cross-platform verification |
 
-## Phase 3 — NEXUS Protocol — ⏳
+## Phase 3 — NEXUS Protocol — ⏸ postponed (owner, 2026-12-01)
 
 - `AIProvider` interface (Anthropic, OpenAI, Ollama, OpenAI-compatible) with keys in SecretStorage
 - Socratic tutoring policy, AI hints after built-in tiers, AI code review
 - Validated AI-generated exercises (must pass the harness with a reference solution before being shown)
 
-## Phase 4 — Multiverse — ⏳
+## Phase 4 — Multiverse — 🚧 started (2026-12-01)
 
+- **Java** ([ADR 0014](docs/adr/0014-java-as-a-fourth-language.md)) — 🟡 engine implemented, **not yet executed**: JDK 17+ detection (setting, PATH, `JAVA_HOME`), trusted harness with in-memory compilation and reflection-based tests (call / expr / stdout / raises, typed argument conversion incl. generics, arrays, records), Java quality rules (`require-function`, `forbid-call`, `require-call`), Java sandbox, Docker image `eclipse-temurin:21-jdk`. Verified by unit tests without a JDK: registry, file naming, detection, executor command, previews, draft pack schema. **Not verified:** the harness itself — its 10 tests skip without a JDK (none on the development machine). Course: first module (2 lessons, 4 missions) as a draft in `content/drafts/java-core`, not shipped. Not yet for Java: test-writing missions, project export.
 - More languages and technology paths; specialisations (Web, Backend, Game Dev, AI, Data, Systems…)
 - Content Creator SDK: documented schemas, CLI validator, example packs, pack import with trust levels
 - Extended portfolio; optional community sharing (no server required for core use)

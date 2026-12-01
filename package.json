@@ -46,6 +46,8 @@
         "codeAscend.execution.timeoutSeconds",
         "codeAscend.execution.nodePath",
         "codeAscend.execution.nodeDockerImage",
+        "codeAscend.execution.javaPath",
+        "codeAscend.execution.javaDockerImage",
         "codeAscend.missions.folder"
       ]
     },
@@ -103,7 +105,7 @@
       },
       {
         "command": "codeAscend.recheckRuntime",
-        "title": "Re-detect Runtimes (Python, Node.js for JavaScript/TypeScript)",
+        "title": "Re-detect Runtimes (Python, Node.js for JavaScript/TypeScript, Java JDK)",
         "category": "CODE//ASCEND"
       },
       {
@@ -203,6 +205,18 @@
           "default": "node:22-alpine",
           "scope": "machine",
           "description": "Docker image for JavaScript and TypeScript missions when the sandbox is set to docker."
+        },
+        "codeAscend.execution.javaPath": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "description": "Absolute path to the java executable of a JDK 17 or newer for Java missions. Empty = java on the PATH, then JAVA_HOME."
+        },
+        "codeAscend.execution.javaDockerImage": {
+          "type": "string",
+          "default": "eclipse-temurin:21-jdk",
+          "scope": "machine",
+          "description": "Docker image for Java missions when the sandbox is set to docker (must contain a JDK)."
         },
         "codeAscend.execution.timeoutSeconds": {
           "type": "number",

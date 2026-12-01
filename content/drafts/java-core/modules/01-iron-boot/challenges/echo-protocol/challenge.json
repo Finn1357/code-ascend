@@ -1,0 +1,23 @@
+{
+  "id": "echo-protocol",
+  "type": "predict-output",
+  "title": "Echo Protocol",
+  "difficulty": 1,
+  "minutes": 4,
+  "skills": [
+    "java.syntax",
+    "java.types"
+  ],
+  "objective": "Predict exactly what println and print show — including integer division.",
+  "briefing": "Read the program and type **exactly** what it prints. `print` does not end the line, `println` does.",
+  "story": "The relay repeats what it hears — but not always the way you expect.",
+  "hints": [
+    "Count the lines: `print` and the following `println` end up on one line.",
+    "Dividing two ints gives an int — the fraction is cut off.",
+    "`7 / 2` is `3`, `7 / 2.0` is `3.5`; the commented line never runs."
+  ],
+  "explanation": "`print(\"ECHO \")` and `println(\"ECHO\")` share one line. `7 / 2` divides two `int` values, so Java keeps the whole part: `3`. With `2.0` one side is a `double`, so the result is `3.5`. Comments never run.",
+  "snippet": "EchoProtocol.java",
+  "expected": "?fill",
+  "followUp": []
+}

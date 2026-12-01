@@ -166,9 +166,13 @@ abstract class HarnessExecutor implements CodeExecutor      // core/execution/ha
                   live bindings via scope-aware rewrites, getters for exports, an export manifest on line 1)
                   → withPreparedMission (core/execution/missionFiles.ts) → harness require (mission folder only)
 
+  JavaExecutor    java -Xmx512m … runtime/java/AscendHarness.java  (single-file source mode; the harness compiles all
+                  mission .java files in memory and runs tests by reflection — ADR 0014, not yet executed)
+
 createExecutor(language, options)                           // core/execution/executors.ts
 detectPython(runner, configured)                            // setting → py -3 → python3 → python
 detectNode(runner, configured, embedded)                    // setting → node → VS Code's runtime (ELECTRON_RUN_AS_NODE=1)
+detectJava(runner, configured, javaHome)                    // setting → java → $JAVA_HOME/bin/java; JDK ≥ 17 with jdk.compiler
 ```
 
 Languages are listed in `core/content/languages.ts` (zod-free, shared with the webview). Every content item carries the `language` of its pack; the extension picks runtime, executor, file extension and sandbox from it. `RuntimeService` keeps one detection state per language. See [ADR 0007](docs/adr/0007-polyglot-runtime.md).

@@ -462,6 +462,7 @@ export function buildStandaloneProject(input: StandaloneInput): StandaloneProjec
   if (!main) throw new Error('A project export needs at least the main file.');
   // defence in depth: content schemas already restrict names; an export never writes outside its folder
   for (const f of files) if (!PLAIN_FILE.test(f.name)) throw new Error(`"${f.name}" is not a plain file name`);
+  if (challenge.language === 'java') throw new Error('Exporting Java projects is not available yet — the Java test generator comes with the first Java project (ADR 0014).');
   const warnings: string[] = [];
   const base = main.name.replace(/\.[^.]+$/, '');
   const out: StandaloneFile[] = files.map((f) => ({ path: f.name, content: f.code }));

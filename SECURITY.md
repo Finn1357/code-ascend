@@ -44,9 +44,15 @@
 - **Content stays inside its pack:** every file reference of a pack is resolved relative to the pack root and refused if it climbs out (`path escapes pack root`); mission file names cannot contain folders. Both are covered by `test/unit/securityRegression.test.ts`.
 - The harness runs every test in a fresh `node:vm` context with a per-test timeout. `vm` provides state isolation and timeouts, **not** security; the process boundary above (or Docker) is the security boundary. Learner timers are tracked and cleared, and the harness exits explicitly so open handles cannot keep it alive.
 
+**Java (unreleased, [ADR 0014](docs/adr/0014-java-as-a-fourth-language.md))** uses the same runner, the same minimal environment (so `JAVA_TOOL_OPTIONS` and similar are **not** passed) and the same process limits:
+- Command: `<java> -Xmx512m -Xss8m -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -Dfile.encoding=UTF-8 … runtime/java/AscendHarness.java --spec … --out …` (single-file source mode). `<java>` is `codeAscend.execution.javaPath` (machine scope, restricted), else `java` on the PATH, else `$JAVA_HOME/bin/java`; it must be a JDK 17+ with the `jdk.compiler` module. Detection runs `java -XshowSettings:properties --list-modules -version` — it executes nothing of the learner.
+- Learner files are compiled **in memory** inside that separate JVM (nothing is written next to them) and loaded by a fresh class loader whose parent is the platform loader, so learner code cannot reach the harness classes. Nothing Java-related runs in the extension host.
+- Every test runs on its own daemon thread with a timeout; captured output is capped; after a timeout the harness writes the result and halts the JVM, and the process runner's timeout and tree kill stay the outer boundary.
+- Status: written and reviewed, **not yet executed** (no JDK on the development machine). No Java content ships until it is verified.
+
 ### 2.2 Docker runner (optional, `codeAscend.execution.sandbox = "docker"`)
 `docker run --rm -i --network none --read-only --tmpfs /tmp:size=16m --memory 256m --memory-swap 256m --cpus 1 --pids-limit 64 --cap-drop ALL --security-opt no-new-privileges --user 65534:65534 -v <code>:/work:ro -v <harness>:/harness:ro -v <out>:/out <image> python -I -X utf8 /harness/ascend_harness.py …`
-- Image configurable (`codeAscend.execution.dockerImage`, default `python:3.12-alpine`; for JavaScript `codeAscend.execution.nodeDockerImage`, default `node:22-alpine`, command `node --max-old-space-size=512 /harness/ascend_harness.cjs …`), never pulled silently: the user is told when a pull happens.
+- Image configurable (`codeAscend.execution.dockerImage`, default `python:3.12-alpine`; for JavaScript `codeAscend.execution.nodeDockerImage`, default `node:22-alpine`, command `node --max-old-space-size=512 /harness/ascend_harness.cjs …`; for Java `codeAscend.execution.javaDockerImage`, default `eclipse-temurin:21-jdk`, command `java <same JVM flags> /harness/AscendHarness.java …`), never pulled silently: the user is told when a pull happens.
 - Container killed on timeout (`docker kill`), named per run for cleanup.
 - Status: implemented and unit-tested at the argument level; live verification requires a running Docker daemon (see ROADMAP).
 

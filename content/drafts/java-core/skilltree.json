@@ -1,0 +1,43 @@
+{
+  "id": "java-core",
+  "title": "Iron Protocol",
+  "nodes": [
+    {
+      "id": "java.syntax",
+      "title": "Classes & main",
+      "description": "Every Java program is a class; main is where it starts.",
+      "icon": "terminal",
+      "position": {
+        "x": 2,
+        "y": 0
+      },
+      "requires": []
+    },
+    {
+      "id": "java.types",
+      "title": "Static Types",
+      "description": "int, double, boolean, char, String — the compiler checks every value.",
+      "icon": "variable",
+      "position": {
+        "x": 1,
+        "y": 1
+      },
+      "requires": [
+        "java.syntax"
+      ]
+    },
+    {
+      "id": "java.methods",
+      "title": "Static Methods",
+      "description": "Parameters with types, return values, and calling one method from another.",
+      "icon": "function",
+      "position": {
+        "x": 3,
+        "y": 1
+      },
+      "requires": [
+        "java.syntax"
+      ]
+    }
+  ]
+}

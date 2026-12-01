@@ -1,0 +1,97 @@
+{
+  "id": "signal-label",
+  "type": "write-code",
+  "title": "Signal Label",
+  "difficulty": 1,
+  "minutes": 8,
+  "skills": [
+    "java.methods",
+    "java.types"
+  ],
+  "objective": "Write two static methods with typed parameters — one calls the other.",
+  "briefing": "- **`label(int strength)`** — `\"strong\"` from 70, `\"ok\"` from 30, otherwise `\"weak\"`; values below 0 or above 100 are `\"invalid\"`\n- **`report(String name, int strength)`** — `\"NOVA: strong\"`: the name in capitals, a colon and a space, then the label",
+  "story": "The signal monitor shows raw numbers. The crew wants words.",
+  "examples": [
+    {
+      "call": "label(85)",
+      "result": "\"strong\""
+    },
+    {
+      "call": "report(\"nova\", 30)",
+      "result": "\"NOVA: ok\""
+    }
+  ],
+  "hints": [
+    "Check the invalid range first, then the thresholds from the top down.",
+    "`name.toUpperCase()` returns the capital version.",
+    "In `report`, call `label(strength)` instead of repeating the rules."
+  ],
+  "explanation": "Ordering the checks from the strictest condition down means each `return` only needs one comparison. `report` reuses `label` — one rule, one place.",
+  "starter": "starter.java",
+  "solution": "solution.java",
+  "tests": [
+    {
+      "id": "strong",
+      "name": "strong signal",
+      "kind": "call",
+      "function": "label",
+      "args": [
+        85
+      ],
+      "expected": "strong"
+    },
+    {
+      "id": "edges",
+      "name": "thresholds belong to the higher label",
+      "kind": "call",
+      "function": "label",
+      "args": [
+        70
+      ],
+      "expected": "strong"
+    },
+    {
+      "id": "weak",
+      "name": "weak signal",
+      "kind": "call",
+      "function": "label",
+      "args": [
+        5
+      ],
+      "expected": "weak"
+    },
+    {
+      "id": "invalid",
+      "name": "out of range",
+      "kind": "call",
+      "function": "label",
+      "args": [
+        101
+      ],
+      "expected": "invalid",
+      "hidden": true,
+      "hint": "Above 100 is not a strength."
+    },
+    {
+      "id": "report",
+      "name": "a report line",
+      "kind": "call",
+      "function": "report",
+      "args": [
+        "nova",
+        30
+      ],
+      "expected": "NOVA: ok"
+    }
+  ],
+  "quality": [
+    {
+      "rule": "require-call",
+      "name": "label",
+      "message": "Call label(...) from report instead of repeating the thresholds."
+    }
+  ],
+  "followUp": [
+    "average-drift"
+  ]
+}

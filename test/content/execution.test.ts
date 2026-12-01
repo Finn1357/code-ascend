@@ -17,11 +17,12 @@ import { mutationInputFor, type CodeExecutor } from '../../src/core/execution/ha
 import type { RuntimeInfo } from '../../src/core/execution/runtimeInfo';
 import { normalizeOutput } from '../../src/core/game/gameService';
 import { findNode, nodeExecutor, typescriptExecutor } from '../helpers/node';
+import { findJava, javaExecutor } from '../helpers/java';
 import { PACKS, executor as pythonExecutor, findPython, tempDir } from '../helpers/python';
 
 const registry = await loadPacksFromDirectory(PACKS, 'builtin');
 const node = await findNode();
-const runtimes: Record<LanguageId, RuntimeInfo | null> = { python: await findPython(), javascript: node, typescript: node && { ...node, language: 'typescript' } };
+const runtimes: Record<LanguageId, RuntimeInfo | null> = { python: await findPython(), javascript: node, typescript: node && { ...node, language: 'typescript' }, java: await findJava() };
 let dir = '';
 
 beforeAll(async () => {
@@ -34,6 +35,7 @@ afterAll(async () => {
 function executorFor(language: LanguageId): CodeExecutor {
   const root = path.join(dir, 'runs');
   if (language === 'python') return pythonExecutor(root);
+  if (language === 'java') return javaExecutor(root);
   return language === 'typescript' ? typescriptExecutor(root) : nodeExecutor(root);
 }
 

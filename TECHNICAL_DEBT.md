@@ -16,6 +16,9 @@ Last updated: 2026-11-29 · 0.9.0. Known shortcuts and gaps, with their cost and
 | 10 | Docs | Markdownlint warnings (MD022/MD031/MD032/MD040) in older documents | Cosmetic | Fix while touching the files |
 | 11 | Exported TypeScript tests | `*.test.ts` in an export is excluded from `npm run typecheck` (generated JSON literals are not always typed precisely) | Checked at run time only | Generate typed fixtures (`satisfies`) per argument |
 | 12 | Lesson block ids | Block ids are positional (`b1`, `b2`, …) — fine for transient run outputs, not stable enough for translation overlays | Inserting a block shifts later ids | ADR 0013: explicit ids where overlays address blocks; match code blocks by position + identical code |
+| 14 | Java harness | `runtime/java/AscendHarness.java` has never been executed (no JDK on the development machine); its 10 tests skip | Bugs that only a real JVM reveals; no Java content can ship | Run the tests with a JDK 17+ (owner: install, allow the portable JDK, or a manual CI run) and fix what fails |
+| 15 | Java start-up | Single-file source mode compiles the harness on every run (~1 s extra) | Slower test runs than Python/JS | Compile the harness once into the extension's storage and run the class file |
+| 16 | Java features | No mutation mode (test-writing missions), no project export, quality rules only `require-function` / `forbid-call` / `require-call` (source scan, no parser) | Fewer mission types for Java | Mutation mode + export generator with the second Java module wave; a Java parser only if needed |
 | 13 | Quick sessions | Budgets use each item's `minutes` estimate; the long slot prefers projects/bosses, otherwise the longest open item | Estimates can be off for individual learners | Learn from the learner's own solve times once there is enough data (stats already record active time) |
 
 ## Fixed in 0.9.0

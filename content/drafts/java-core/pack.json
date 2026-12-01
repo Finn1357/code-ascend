@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "java-core",
+  "version": "0.1.0",
+  "title": "Java: Iron Protocol",
+  "description": "Classes, static types and a compiler that checks before anything runs — Java from the first println to real programs, compiled and tested by a real JDK.",
+  "language": "java",
+  "locale": "en",
+  "runtime": {
+    "java": ">=17"
+  },
+  "modules": [
+    "01-iron-boot"
+  ],
+  "skillTree": "skilltree.json"
+}

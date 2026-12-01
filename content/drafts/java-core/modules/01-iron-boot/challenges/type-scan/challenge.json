@@ -1,0 +1,80 @@
+{
+  "id": "type-scan",
+  "type": "quiz",
+  "title": "Type Scan",
+  "difficulty": 1,
+  "minutes": 4,
+  "skills": [
+    "java.types"
+  ],
+  "objective": "Recognise Java types, division rules and casts.",
+  "briefing": "Four scans of the type system. Answer first, then read why.",
+  "story": "The compiler is the first line of defence. Learn what it sees.",
+  "hints": [
+    "`int / int` stays an `int`.",
+    "A `char` uses single quotes, a `String` double quotes.",
+    "Casting happens before the operation it is written next to."
+  ],
+  "explanation": "Java decides types at compile time. Integer division truncates, single quotes make a `char`, and a cast applies to the value right after it.",
+  "questions": [
+    {
+      "id": "div",
+      "prompt": "What is `9 / 4` in Java?",
+      "options": [
+        "`2.25`",
+        "`2`",
+        "`3`",
+        "a compile error"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Both operands are `int`, so the result is the whole part: `2`."
+    },
+    {
+      "id": "char",
+      "prompt": "Which value is a `char`?",
+      "options": [
+        "`\"A\"`",
+        "`'A'`",
+        "`A`",
+        "`65.0`"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Single quotes make a `char`; double quotes make a `String`."
+    },
+    {
+      "id": "cast",
+      "prompt": "Which expression gives `3.5`?",
+      "options": [
+        "`(double) (7 / 2)`",
+        "`(double) 7 / 2`",
+        "`7 / 2`",
+        "`(int) 7.0 / 2`"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "The cast turns `7` into `7.0` before the division."
+    },
+    {
+      "id": "var",
+      "prompt": "`var total = 2 * 1.5;` — what is the type of `total`?",
+      "options": [
+        "`int`",
+        "`double`",
+        "`var`",
+        "`Object`"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "`var` lets the compiler infer the type from the value: `double`."
+    }
+  ],
+  "followUp": [
+    "signal-label"
+  ]
+}

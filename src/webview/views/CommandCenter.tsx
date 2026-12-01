@@ -15,7 +15,8 @@ export function CommandCenter({ app }: { app: AppState }) {
   const boss = pack?.modules.flatMap((m) => m.items).find((i) => i.type === 'boss');
   const tree = activeTree(app);
   const runtimeTitle = app.runtime.title ?? 'Python';
-  const installUrl = app.runtime.language === 'javascript' ? 'https://nodejs.org/en/download' : 'https://www.python.org/downloads/';
+  const installUrl =
+    app.runtime.language === 'java' ? 'https://adoptium.net/temurin/releases/' : app.runtime.language === 'python' || !app.runtime.language ? 'https://www.python.org/downloads/' : 'https://nodejs.org/en/download';
   const unlocked = app.achievements.filter((a) => a.unlockedAt);
   const recentAchievements = [...unlocked].sort((a, b) => (b.unlockedAt ?? '').localeCompare(a.unlockedAt ?? '')).slice(0, 3);
   const initials = (profile?.callsign ?? '?').slice(0, 2).toUpperCase();

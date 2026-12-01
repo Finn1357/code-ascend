@@ -37,6 +37,17 @@ const signal: string = 'hello, grid';
 const strength: number = signal.length * 7;
 console.log(signal.toUpperCase(), strength);
 `,
+  java: `// CODE//ASCEND — Sandbox
+// Experiment freely. Nothing here is graded and nothing gives XP.
+// The class name must match the file name (Sandbox.java); ▶ in the sandbox view runs main().
+
+public class Sandbox {
+    public static void main(String[] args) {
+        String signal = "hello, grid";
+        System.out.println(signal.toUpperCase() + " " + signal.length());
+    }
+}
+`,
 };
 
 /**
@@ -73,6 +84,8 @@ export class ChallengeWorkspace implements vscode.Disposable {
 
   sandboxFile(language: LanguageId): string {
     // TypeScript gets its own folder so its tsconfig.json does not interfere with the JavaScript sandbox.
+    // TypeScript and Java get their own folders: a tsconfig.json, or a public class named after its file
+    if (language === 'java') return path.join(this.root, 'sandbox', 'java', 'Sandbox.java');
     const dir = language === 'typescript' ? path.join(this.root, 'sandbox', 'ts') : path.join(this.root, 'sandbox');
     return path.join(dir, `sandbox${LANGUAGE_INFO[language].extension}`);
   }
