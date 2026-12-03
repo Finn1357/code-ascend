@@ -1,0 +1,13 @@
+{
+  "id": "cargo-bay",
+  "title": "Cargo Bay",
+  "summary": "Arrays, ArrayList, generics and boxing, HashMap and TreeMap, sets — Java's everyday collections.",
+  "items": [
+    "lesson:arrays-and-lists",
+    "challenge:list-trace",
+    "challenge:cargo-crash",
+    "lesson:maps-and-sets",
+    "challenge:crew-roster",
+    "challenge:collection-scan"
+  ]
+}

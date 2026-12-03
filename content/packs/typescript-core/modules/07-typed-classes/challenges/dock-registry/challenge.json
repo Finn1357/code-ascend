@@ -1,0 +1,120 @@
+{
+  "id": "dock-registry",
+  "type": "write-code",
+  "title": "Dock Registry",
+  "difficulty": 3,
+  "minutes": 15,
+  "skills": [
+    "ts.classes",
+    "ts.null-safety"
+  ],
+  "objective": "Write a typed class with a #private Map, a readonly field, a getter and methods that return undefined or null honestly.",
+  "briefing": "Complete the class `DockRegistry` — the signatures are given:\n\n- **`new DockRegistry(capacity)`** — `capacity` is a `readonly` public field; the docked ships live in a **`#private`** `Map` from id to ship\n- **`dock(ship)`** — `true` when the ship was docked; `false` when the dock is full or a ship with the same id is already there\n- **`undock(id)`** — removes and returns the ship, `undefined` when it is not docked\n- **`count`** — a getter: the number of docked ships\n- **`heaviest()`** — the ship with the largest tonnage (the first docked wins a tie), `null` when the dock is empty\n\nThe mission is solved only when the strict type check is clean.",
+  "story": "The station's dock list is a plain array anyone can push to. Yesterday it held 14 ships in 6 bays.",
+  "examples": [
+    {
+      "call": "new DockRegistry(2).dock({ id: 'A', tonnage: 10 })",
+      "result": "true"
+    },
+    {
+      "call": "new DockRegistry(3).heaviest()",
+      "result": "null"
+    }
+  ],
+  "hints": [
+    "Fields: `#docked = new Map<string, Ship>();` and `readonly capacity: number;` — assign `capacity` in the constructor.",
+    "`dock`: check `this.#docked.size >= this.capacity` and `this.#docked.has(ship.id)` first. `undock`: `get`, then `delete`, then return what `get` gave you.",
+    "`heaviest`: start with `let best: Ship | null = null;` and loop over `this.#docked.values()` — a `Map` keeps insertion order, so the first docked ship wins a tie."
+  ],
+  "explanation": "The `#private` Map means no code outside the class can add a ship without going through `dock`, which enforces the capacity and unique ids — the class protects its own rules at run time, not only in the checker. `readonly capacity` is set once. The return types are honest about missing values: `Ship | undefined` from `undock` mirrors `Map.get`, and `Ship | null` from `heaviest` forces every caller to handle the empty dock.",
+  "starter": "starter.ts",
+  "solution": "solution.ts",
+  "tests": [
+    {
+      "id": "dock",
+      "name": "docks a ship",
+      "kind": "expr",
+      "expr": "(() => { const r = new DockRegistry(2); return [r.dock({ id: 'A', tonnage: 10 }), r.count]; })()",
+      "expected": [
+        true,
+        1
+      ]
+    },
+    {
+      "id": "full",
+      "name": "refuses when full",
+      "kind": "expr",
+      "expr": "(() => { const r = new DockRegistry(1); r.dock({ id: 'A', tonnage: 1 }); return [r.dock({ id: 'B', tonnage: 2 }), r.count]; })()",
+      "expected": [
+        false,
+        1
+      ]
+    },
+    {
+      "id": "duplicate",
+      "name": "refuses a second ship with the same id",
+      "kind": "expr",
+      "expr": "(() => { const r = new DockRegistry(5); r.dock({ id: 'A', tonnage: 1 }); return [r.dock({ id: 'A', tonnage: 9 }), r.count]; })()",
+      "expected": [
+        false,
+        1
+      ]
+    },
+    {
+      "id": "undock",
+      "name": "undocks and returns the ship",
+      "kind": "expr",
+      "expr": "(() => { const r = new DockRegistry(2); r.dock({ id: 'A', tonnage: 4 }); const ship = r.undock('A'); return [ship && ship.tonnage, r.count, r.undock('A') === undefined]; })()",
+      "expected": [
+        4,
+        0,
+        true
+      ]
+    },
+    {
+      "id": "heaviest",
+      "name": "the heaviest ship",
+      "kind": "expr",
+      "expr": "(() => { const r = new DockRegistry(3); r.dock({ id: 'A', tonnage: 4 }); r.dock({ id: 'B', tonnage: 9 }); r.dock({ id: 'C', tonnage: 2 }); return r.heaviest(); })()",
+      "expected": {
+        "id": "B",
+        "tonnage": 9
+      }
+    },
+    {
+      "id": "empty",
+      "name": "an empty dock has no heaviest ship",
+      "kind": "expr",
+      "expr": "new DockRegistry(3).heaviest()",
+      "expected": null
+    },
+    {
+      "id": "tie",
+      "name": "the first docked ship wins a tie",
+      "kind": "expr",
+      "expr": "(() => { const r = new DockRegistry(3); r.dock({ id: 'X', tonnage: 7 }); r.dock({ id: 'Y', tonnage: 7 }); const best = r.heaviest(); return best && best.id; })()",
+      "expected": "X",
+      "hidden": true,
+      "hint": "Replace the best ship only when one is strictly heavier."
+    },
+    {
+      "id": "private",
+      "name": "the docked ships stay private",
+      "kind": "expr",
+      "expr": "(() => { const r = new DockRegistry(3); r.dock({ id: 'A', tonnage: 1 }); return Object.keys(r); })()",
+      "expected": [
+        "capacity"
+      ],
+      "hidden": true,
+      "hint": "A `private` field is still a property at run time — a #private field is not."
+    }
+  ],
+  "quality": [
+    {
+      "rule": "no-any"
+    }
+  ],
+  "followUp": [
+    "access-violation"
+  ]
+}

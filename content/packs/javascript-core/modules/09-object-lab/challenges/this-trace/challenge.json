@@ -1,0 +1,24 @@
+{
+  "id": "this-trace",
+  "type": "predict-output",
+  "title": "This Trace",
+  "difficulty": 3,
+  "minutes": 6,
+  "skills": [
+    "js.classes"
+  ],
+  "objective": "Predict `this` for method calls, shared references, arrow functions, borrowed and detached methods.",
+  "briefing": "Read the program and type **exactly** what it prints. For every call, ask: *which object is in front of the dot?*",
+  "story": "Two switches, one lamp. Or is it two lamps? The maintenance log disagrees with the lights.",
+  "hints": [
+    "`b = a` copies the reference — both names toggle the same lamp.",
+    "The arrow function from `later()` keeps the `this` of `later`, which was called on `a`. `borrowed.toggle()` is called on `borrowed`.",
+    "`loose()` is called without an object: in a class method `this` is `undefined`, so reading `this.on` throws a `TypeError`."
+  ],
+  "explanation": "`this` is decided by the call. `a.toggle()` and `b.toggle()` both run on the one lamp — on, then off. The arrow function from `later()` has no own `this` and uses the `this` of `later`, which is `a`. `borrowed.toggle()` runs the same function with `this = borrowed`, which starts `on`, so it switches off. `loose()` has no object at all; class code is strict, so `this` is `undefined` and the property access throws a `TypeError`. A class is a special kind of function, and only `name` and `on` are own properties.",
+  "snippet": "snippet.js",
+  "expected": "A:on A:off\nA:on\nB:off\nTypeError\nfunction true name,on\n",
+  "followUp": [
+    "lost-this"
+  ]
+}

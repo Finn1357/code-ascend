@@ -1,0 +1,13 @@
+{
+  "id": "data-files",
+  "title": "Data Files",
+  "summary": "JSON and CSV in and out, what changes on the way, broken input — and files and paths with pathlib.",
+  "items": [
+    "lesson:json-and-csv",
+    "challenge:json-roundtrip",
+    "challenge:crew-csv",
+    "challenge:config-loader",
+    "lesson:files-and-paths",
+    "challenge:download-sorter"
+  ]
+}

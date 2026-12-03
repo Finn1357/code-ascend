@@ -1,0 +1,114 @@
+{
+  "id": "cargo-crash",
+  "type": "fix-bug",
+  "title": "Cargo Crash",
+  "difficulty": 2,
+  "minutes": 10,
+  "skills": [
+    "java.collections",
+    "java.loops"
+  ],
+  "objective": "Fix a write to a read-only List.of list, a null unboxing crash and a loop that skips the first element.",
+  "briefing": "Three cargo helpers, three crashes or wrong totals:\n\n- `assemble(extra)` — NOVA and ORION, then the extra names\n- `stock(inventory, item)` — the count for `item`, `0` when it is not listed\n- `total(crates)` — the sum of all crates\n\nRun the tests and read each exception type before you change anything.",
+  "story": "The cargo computer crashed during loading — twice — and the one report that came through is missing a crate.",
+  "hints": [
+    "Read the exception names: `UnsupportedOperationException` and `NullPointerException`. Which line throws each one?",
+    "`List.of` lists cannot change. `inventory.get(item)` is `null` for a missing item, and `null` cannot become an `int`. And where does the loop in `total` start?",
+    "Copy into `new ArrayList<>(List.of(...))`, use `inventory.getOrDefault(item, 0)`, start the loop at `i = 0`."
+  ],
+  "explanation": "`List.of` creates an unmodifiable list — `addAll` throws `UnsupportedOperationException` even though the code compiles. Copying it into an `ArrayList` gives a list you may change. `Map.get` returns `null` for a missing key; assigning that to an `int` unboxes `null` and throws `NullPointerException` — `getOrDefault` supplies the 0. The loop in `total` started at index 1 and silently skipped the first crate.",
+  "starter": "starter.java",
+  "solution": "solution.java",
+  "bugCount": 3,
+  "tests": [
+    {
+      "id": "assemble",
+      "name": "adds the extra crew",
+      "kind": "call",
+      "function": "assemble",
+      "args": [
+        [
+          "VEGA"
+        ]
+      ],
+      "expected": [
+        "NOVA",
+        "ORION",
+        "VEGA"
+      ]
+    },
+    {
+      "id": "assemble-none",
+      "name": "no extra crew",
+      "kind": "call",
+      "function": "assemble",
+      "args": [
+        []
+      ],
+      "expected": [
+        "NOVA",
+        "ORION"
+      ],
+      "hidden": true,
+      "hint": "Even adding nothing to a List.of list is refused."
+    },
+    {
+      "id": "stock",
+      "name": "a listed item",
+      "kind": "call",
+      "function": "stock",
+      "args": [
+        {
+          "ore": 4,
+          "ice": 2
+        },
+        "ore"
+      ],
+      "expected": 4
+    },
+    {
+      "id": "stock-missing",
+      "name": "an item that is not listed",
+      "kind": "call",
+      "function": "stock",
+      "args": [
+        {
+          "ore": 4
+        },
+        "water"
+      ],
+      "expected": 0
+    },
+    {
+      "id": "total",
+      "name": "the total of all crates",
+      "kind": "call",
+      "function": "total",
+      "args": [
+        [
+          3,
+          4,
+          5
+        ]
+      ],
+      "expected": 12
+    },
+    {
+      "id": "total-single",
+      "name": "a single crate",
+      "kind": "call",
+      "function": "total",
+      "args": [
+        [
+          7
+        ]
+      ],
+      "expected": 7,
+      "hidden": true,
+      "hint": "Which index does the first crate have?"
+    }
+  ],
+  "followUp": [
+    "crew-roster"
+  ]
+}

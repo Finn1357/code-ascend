@@ -24,6 +24,9 @@ public class AscendHarness {
     static final InputStream REAL_IN = System.in;
 
     public static void main(String[] args) {
+        // Same output on every machine: String.format("%.1f"), toUpperCase() etc. must not follow the OS language
+        // (a German system would print "2,5"); the expected outputs of the course come from real runs.
+        Locale.setDefault(Locale.ROOT);
         String specPath = null;
         String outPath = null;
         for (int i = 0; i + 1 < args.length; i += 2) {

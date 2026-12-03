@@ -38,6 +38,152 @@
       "requires": [
         "java.syntax"
       ]
+    },
+    {
+      "id": "java.control",
+      "title": "Decisions & switch",
+      "description": "if/else, logical operators, switch expressions — and why strings are compared with equals.",
+      "icon": "decision",
+      "position": {
+        "x": 2,
+        "y": 2
+      },
+      "requires": [
+        "java.types",
+        "java.methods"
+      ]
+    },
+    {
+      "id": "java.loops",
+      "title": "Loops",
+      "description": "for, while, the for-each loop, break and continue, StringBuilder.",
+      "icon": "loop",
+      "position": {
+        "x": 2,
+        "y": 3
+      },
+      "requires": [
+        "java.control"
+      ]
+    },
+    {
+      "id": "java.collections",
+      "title": "Arrays & Lists",
+      "description": "Fixed arrays, resizable ArrayLists, generics and boxing.",
+      "icon": "list",
+      "position": {
+        "x": 1,
+        "y": 4
+      },
+      "requires": [
+        "java.loops"
+      ]
+    },
+    {
+      "id": "java.classes",
+      "title": "Classes & Objects",
+      "description": "Fields, constructors, this, instance methods and references.",
+      "icon": "cube",
+      "position": {
+        "x": 3,
+        "y": 4
+      },
+      "requires": [
+        "java.loops"
+      ]
+    },
+    {
+      "id": "java.maps",
+      "title": "Maps & Sets",
+      "description": "HashMap, TreeMap, getOrDefault, merge, grouping and unique values.",
+      "icon": "dict",
+      "position": {
+        "x": 0,
+        "y": 5
+      },
+      "requires": [
+        "java.collections"
+      ]
+    },
+    {
+      "id": "java.records",
+      "title": "Records & Equality",
+      "description": "Data classes in one line, equals and hashCode, == versus equals.",
+      "icon": "blueprint",
+      "position": {
+        "x": 2,
+        "y": 5
+      },
+      "requires": [
+        "java.collections",
+        "java.classes"
+      ]
+    },
+    {
+      "id": "java.exceptions",
+      "title": "Exceptions",
+      "description": "try, catch, finally, throw — checked and unchecked exceptions.",
+      "icon": "shield",
+      "position": {
+        "x": 4,
+        "y": 5
+      },
+      "requires": [
+        "java.classes"
+      ]
+    },
+    {
+      "id": "java.optional",
+      "title": "Optional",
+      "description": "A value that may be missing — without null checks everywhere.",
+      "icon": "filter",
+      "position": {
+        "x": 4,
+        "y": 6
+      },
+      "requires": [
+        "java.exceptions"
+      ]
+    },
+    {
+      "id": "java.boss.iron-colossus",
+      "title": "Iron Colossus",
+      "description": "Boss: the foundry core — stabilize, rebuild, purge.",
+      "kind": "boss",
+      "icon": "skull",
+      "position": {
+        "x": 2,
+        "y": 7
+      },
+      "requires": [
+        "java.maps",
+        "java.records",
+        "java.optional"
+      ]
+    }
+  ],
+  "specializations": [
+    {
+      "id": "data-smith",
+      "title": "Data Smith",
+      "description": "Lists, maps and records — shape data so the compiler guards it.",
+      "icon": "cube",
+      "nodes": [
+        "java.collections",
+        "java.maps",
+        "java.records"
+      ]
+    },
+    {
+      "id": "fault-hunter",
+      "title": "Fault Hunter",
+      "description": "Decisions, exceptions and Optional — code that fails loudly and recovers cleanly.",
+      "icon": "bug",
+      "nodes": [
+        "java.control",
+        "java.exceptions",
+        "java.optional"
+      ]
     }
   ]
 }

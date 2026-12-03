@@ -150,4 +150,10 @@ describe.skipIf(!java)('Java harness: run mode', () => {
     expect(o.result?.run?.stdout).toBe('hello, grid · ✓\n');
     expect(o.result?.run?.error ?? null).toBeNull();
   });
+
+  it('formats numbers and letters the same on every machine (Locale.ROOT, not the OS language)', async () => {
+    const sub = await write({ 'Format.java': 'public class Format {\n    public static void main(String[] args) {\n        System.out.println(String.format("%.2f|%,d", 2.5, 1234567) + "|" + "title".toUpperCase());\n    }\n}\n' });
+    const o = await javaExecutor(path.join(dir, 'runs')).runProgram(java!, path.join(sub, 'Format.java'), undefined);
+    expect(o.result?.run?.stdout).toBe('2.50|1,234,567|TITLE\n');
+  });
 });

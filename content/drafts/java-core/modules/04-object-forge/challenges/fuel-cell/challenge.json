@@ -1,0 +1,103 @@
+{
+  "id": "fuel-cell",
+  "type": "write-code",
+  "title": "Fuel Cell",
+  "difficulty": 3,
+  "minutes": 15,
+  "skills": [
+    "java.classes"
+  ],
+  "objective": "Write a class with private fields, a constructor and methods that keep the object consistent.",
+  "briefing": "Complete the class `FuelCell`:\n\n- **`new FuelCell(capacity)`** — a new cell is full\n- **`drain(amount)`** — takes **up to** `amount` out and returns how much was actually taken (never more than the level)\n- **`refill(amount)`** — adds `amount`, never above the capacity, and returns the new level; a negative amount throws `IllegalArgumentException`\n- **`level()`**, **`empty()`** — the current level, and whether it is 0\n- **`toString()`** — `\"FuelCell[42/100]\"`\n\nEvery cell has its own level — two cells never share one.",
+  "story": "The shuttle's fuel display shows numbers below zero and above the tank size. Engineering wants a fuel cell that simply cannot do that.",
+  "examples": [
+    {
+      "call": "new FuelCell(50).drain(80)",
+      "result": "50"
+    },
+    {
+      "call": "cell.toString()",
+      "result": "\"FuelCell[42/100]\""
+    }
+  ],
+  "hints": [
+    "You need two `private int` fields: the capacity (it never changes, so it can be `final`) and the level. The constructor sets both.",
+    "`Math.min(amount, level)` is how much `drain` can really take; `Math.min(capacity, level + amount)` is the level after a refill.",
+    "Check `amount < 0` at the start of `refill` and `throw new IllegalArgumentException(...)`. Do not make the fields `static` — every cell needs its own."
+  ],
+  "explanation": "The fields are `private`, so the only way to change the level is through `drain` and `refill` — and both keep it between 0 and the capacity. That is **encapsulation**: the class guards its own rules instead of trusting every caller. Instance fields (without `static`) give every `FuelCell` its own level.",
+  "starter": "starter.java",
+  "solution": "solution.java",
+  "tests": [
+    {
+      "id": "full",
+      "name": "a new cell is full",
+      "kind": "expr",
+      "expr": "new FuelCell(100).level()",
+      "expected": 100
+    },
+    {
+      "id": "drain",
+      "name": "draining lowers the level",
+      "kind": "expr",
+      "setup": "FuelCell cell = new FuelCell(100); cell.drain(30);",
+      "expr": "cell.level()",
+      "expected": 70
+    },
+    {
+      "id": "drain-limit",
+      "name": "cannot take more than there is",
+      "kind": "expr",
+      "setup": "FuelCell cell = new FuelCell(50);",
+      "expr": "cell.drain(80)",
+      "expected": 50
+    },
+    {
+      "id": "empty",
+      "name": "an empty cell",
+      "kind": "expr",
+      "setup": "FuelCell cell = new FuelCell(50); cell.drain(80);",
+      "expr": "cell.empty()",
+      "expected": true
+    },
+    {
+      "id": "refill-cap",
+      "name": "a refill stops at the capacity",
+      "kind": "expr",
+      "setup": "FuelCell cell = new FuelCell(100); cell.drain(60);",
+      "expr": "cell.refill(100)",
+      "expected": 100
+    },
+    {
+      "id": "print",
+      "name": "prints level and capacity",
+      "kind": "expr",
+      "setup": "FuelCell cell = new FuelCell(100); cell.drain(58);",
+      "expr": "cell.toString()",
+      "expected": "FuelCell[42/100]"
+    },
+    {
+      "id": "negative",
+      "name": "a negative refill is refused",
+      "kind": "raises",
+      "setup": "FuelCell cell = new FuelCell(100);",
+      "expr": "cell.refill(-5)",
+      "exception": "IllegalArgumentException",
+      "hidden": true,
+      "hint": "Check the amount before you change the level."
+    },
+    {
+      "id": "independent",
+      "name": "two cells do not share a level",
+      "kind": "expr",
+      "setup": "FuelCell a = new FuelCell(10); FuelCell b = new FuelCell(10); a.drain(4);",
+      "expr": "b.level()",
+      "expected": 10,
+      "hidden": true,
+      "hint": "A static field exists once for all cells."
+    }
+  ],
+  "followUp": [
+    "cargo-manifest"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "id": "switch-trace",
+  "type": "predict-output",
+  "title": "Switch Trace",
+  "difficulty": 2,
+  "minutes": 5,
+  "skills": [
+    "java.control"
+  ],
+  "objective": "Trace a switch expression over integer division and tell object identity from equal text.",
+  "briefing": "Read the program and type **exactly** what it prints. Watch the integer division inside `switch`, and remember what `==` compares.",
+  "story": "The gateway sorts status codes into four bins. One code lands somewhere nobody expected.",
+  "hints": [
+    "`code / 100` divides two ints: `204 / 100` is `2`, `499 / 100` is `4`.",
+    "`99 / 100` is `0` — which branch handles a value no case names?",
+    "`new String(\"night\")` is a new object: `==` is `false`, `equals` is `true`."
+  ],
+  "explanation": "The switch compares `code / 100`, an integer division: 204 → 2, 404 and 499 → 4, 99 → 0, which only `default` covers. `new String(\"night\")` creates a second object with the same text, so `==` (same object?) is `false` while `equals` (same characters?) is `true`.",
+  "snippet": "SwitchTrace.java",
+  "expected": "?fill",
+  "followUp": [
+    "access-denied"
+  ]
+}

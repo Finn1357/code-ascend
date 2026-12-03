@@ -1,0 +1,223 @@
+{
+  "id": "cargo-manifest",
+  "type": "write-code",
+  "title": "Cargo Manifest",
+  "difficulty": 3,
+  "minutes": 16,
+  "skills": [
+    "java.records",
+    "java.maps"
+  ],
+  "objective": "Validate data in a record's compact constructor and process a list of records: total, maximum, grouping, filtering and sorting.",
+  "briefing": "The manifest is a `List<Crate>`, where `record Crate(String id, String kind, int weight)`.\n\n- **`Crate`** — a crate with a negative weight must not exist: throw `IllegalArgumentException` in a compact constructor\n- **`totalWeight(crates)`** — the sum of all weights\n- **`heaviest(crates)`** — the heaviest crate; the first one wins a tie; `null` for an empty list\n- **`weightByKind(crates)`** — total weight per kind, e.g. `{ore=140, ice=30}`\n- **`ofKind(crates, kind)`** — the crates of that kind as a **new** list, lightest first",
+  "story": "The freighter's manifest arrived as raw records. The harbour master wants totals, the heaviest crate and the ore sorted for the crane — and no crate with negative weight ever again.",
+  "examples": [
+    {
+      "call": "totalWeight(List.of(new Crate(\"C1\", \"ore\", 120), new Crate(\"C2\", \"ice\", 30)))",
+      "result": "150"
+    },
+    {
+      "call": "heaviest(List.of())",
+      "result": "null"
+    }
+  ],
+  "hints": [
+    "A compact constructor is `Crate { if (weight < 0) throw new IllegalArgumentException(\"…\"); }` inside the record's braces. Accessors are methods: `crate.weight()`, `crate.kind()`.",
+    "`heaviest` keeps the best crate so far (start with `null`) and replaces it only when a crate is strictly heavier. `weightByKind` is `merge(kind, weight, Integer::sum)`.",
+    "For `ofKind`, collect the matching crates into a new `ArrayList`, then `result.sort(Comparator.comparingInt(Crate::weight))`."
+  ],
+  "explanation": "A record carries the data, and its compact constructor guards it: once creating a `Crate` with a negative weight throws, no part of the program can ever see one. The methods are loops over the list — a running total, a running best (strictly greater keeps the first one on a tie), a `merge` per kind, and a filtered copy sorted with a comparator built from the accessor `Crate::weight`.",
+  "starter": "starter.java",
+  "solution": "solution.java",
+  "tests": [
+    {
+      "id": "total",
+      "name": "the total weight",
+      "kind": "call",
+      "function": "totalWeight",
+      "args": [
+        [
+          {
+            "id": "C1",
+            "kind": "ore",
+            "weight": 120
+          },
+          {
+            "id": "C2",
+            "kind": "ice",
+            "weight": 30
+          },
+          {
+            "id": "C3",
+            "kind": "ore",
+            "weight": 20
+          }
+        ]
+      ],
+      "expected": 170
+    },
+    {
+      "id": "heaviest",
+      "name": "the heaviest crate",
+      "kind": "call",
+      "function": "heaviest",
+      "args": [
+        [
+          {
+            "id": "C1",
+            "kind": "ore",
+            "weight": 120
+          },
+          {
+            "id": "C2",
+            "kind": "ice",
+            "weight": 30
+          },
+          {
+            "id": "C3",
+            "kind": "ore",
+            "weight": 20
+          }
+        ]
+      ],
+      "expected": {
+        "id": "C1",
+        "kind": "ore",
+        "weight": 120
+      }
+    },
+    {
+      "id": "heaviest-empty",
+      "name": "an empty manifest",
+      "kind": "call",
+      "function": "heaviest",
+      "args": [
+        []
+      ],
+      "expected": null
+    },
+    {
+      "id": "by-kind",
+      "name": "weight per kind",
+      "kind": "call",
+      "function": "weightByKind",
+      "args": [
+        [
+          {
+            "id": "C1",
+            "kind": "ore",
+            "weight": 120
+          },
+          {
+            "id": "C2",
+            "kind": "ice",
+            "weight": 30
+          },
+          {
+            "id": "C3",
+            "kind": "ore",
+            "weight": 20
+          }
+        ]
+      ],
+      "expected": {
+        "ore": 140,
+        "ice": 30
+      }
+    },
+    {
+      "id": "of-kind",
+      "name": "the ore crates, lightest first",
+      "kind": "call",
+      "function": "ofKind",
+      "args": [
+        [
+          {
+            "id": "C1",
+            "kind": "ore",
+            "weight": 120
+          },
+          {
+            "id": "C2",
+            "kind": "ice",
+            "weight": 30
+          },
+          {
+            "id": "C3",
+            "kind": "ore",
+            "weight": 20
+          }
+        ],
+        "ore"
+      ],
+      "expected": [
+        {
+          "id": "C3",
+          "kind": "ore",
+          "weight": 20
+        },
+        {
+          "id": "C1",
+          "kind": "ore",
+          "weight": 120
+        }
+      ]
+    },
+    {
+      "id": "negative",
+      "name": "a crate with negative weight cannot exist",
+      "kind": "raises",
+      "expr": "new Crate(\"X\", \"ore\", -1)",
+      "exception": "IllegalArgumentException"
+    },
+    {
+      "id": "tie",
+      "name": "the first crate wins a tie",
+      "kind": "call",
+      "function": "heaviest",
+      "args": [
+        [
+          {
+            "id": "A",
+            "kind": "ore",
+            "weight": 50
+          },
+          {
+            "id": "B",
+            "kind": "ice",
+            "weight": 50
+          }
+        ]
+      ],
+      "expected": {
+        "id": "A",
+        "kind": "ore",
+        "weight": 50
+      },
+      "hidden": true,
+      "hint": "Replace the best crate only when the new one is strictly heavier."
+    },
+    {
+      "id": "of-kind-none",
+      "name": "a kind that is not on board",
+      "kind": "call",
+      "function": "ofKind",
+      "args": [
+        [
+          {
+            "id": "C2",
+            "kind": "ice",
+            "weight": 30
+          }
+        ],
+        "fuel"
+      ],
+      "expected": [],
+      "hidden": true,
+      "hint": "No matching crate means an empty list, not null."
+    }
+  ],
+  "followUp": [
+    "duplicate-ghosts"
+  ]
+}

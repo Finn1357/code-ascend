@@ -1,0 +1,104 @@
+{
+  "id": "squad-roster",
+  "type": "write-code",
+  "title": "Squad Roster",
+  "difficulty": 3,
+  "minutes": 15,
+  "skills": [
+    "js.classes",
+    "js.json"
+  ],
+  "objective": "Write a class with a #private field, chainable methods, getters and a toJSON method.",
+  "briefing": "Complete the class `Squad`:\n\n- **`new Squad(name)`** — `name` is a public property; the members are kept in a **private** field\n- **`add(callsign, rank)`** — adds a member and returns the squad itself, so calls can be chained: `squad.add('NOVA', 2).add('ORION', 5)`. A callsign that is already in the squad throws an `Error` whose message contains the callsign\n- **`size`** — a getter: the number of members\n- **`leader`** — a getter: the callsign with the highest rank (the first one wins a tie), or `null` for an empty squad\n- **`toJSON()`** — `{ name, members }`, where `members` lists the callsigns by rank, highest first; equal ranks keep their order. `JSON.stringify` uses it automatically.",
+  "story": "Squad Alpha's roster is a plain object anyone can edit. Last night someone added NOVA three times and made a cadet the leader.",
+  "examples": [
+    {
+      "call": "new Squad('Alpha').add('NOVA', 2).add('ORION', 5).leader",
+      "result": "'ORION'"
+    },
+    {
+      "call": "JSON.stringify(new Squad('Alpha').add('NOVA', 2).add('ORION', 5))",
+      "result": "'{\"name\":\"Alpha\",\"members\":[\"ORION\",\"NOVA\"]}'"
+    }
+  ],
+  "hints": [
+    "Declare `#members = [];` in the class body. `add` pushes `{ callsign, rank }` and ends with `return this;`.",
+    "Getters are written `get size() { … }` and read without parentheses. For `leader`, keep the best member so far and replace it only when a rank is strictly higher.",
+    "`toJSON()` sorts a **copy**: `[...this.#members].sort((a, b) => b.rank - a.rank)` — `sort` is stable, so equal ranks keep their order — then `map` to the callsigns."
+  ],
+  "explanation": "The private field `#members` makes the roster impossible to edit from outside — only `add` can change it, and `add` refuses duplicates. Returning `this` makes the method chainable. Getters turn computed values into read-only properties. `toJSON` controls what `JSON.stringify` writes: private fields would never appear on their own, so the class decides which data leaves it, and in which order. Sorting a copy keeps the internal order untouched.",
+  "starter": "starter.js",
+  "solution": "solution.js",
+  "tests": [
+    {
+      "id": "size",
+      "name": "add is chainable and counts",
+      "kind": "expr",
+      "expr": "new Squad('Alpha').add('NOVA', 2).add('ORION', 5).size",
+      "expected": 2
+    },
+    {
+      "id": "leader",
+      "name": "the highest rank leads",
+      "kind": "expr",
+      "expr": "new Squad('Alpha').add('NOVA', 2).add('ORION', 5).add('VEGA', 3).leader",
+      "expected": "ORION"
+    },
+    {
+      "id": "no-leader",
+      "name": "an empty squad has no leader",
+      "kind": "expr",
+      "expr": "new Squad('Empty').leader",
+      "expected": null
+    },
+    {
+      "id": "duplicate",
+      "name": "a duplicate callsign is refused",
+      "kind": "expr",
+      "expr": "(() => { const squad = new Squad('Alpha').add('NOVA', 1); try { squad.add('NOVA', 4); return 'no error'; } catch (error) { return [error.message.includes('NOVA'), squad.size]; } })()",
+      "expected": [
+        true,
+        1
+      ]
+    },
+    {
+      "id": "json",
+      "name": "JSON.stringify uses toJSON",
+      "kind": "expr",
+      "expr": "JSON.stringify(new Squad('Alpha').add('NOVA', 2).add('ORION', 5).add('VEGA', 2))",
+      "expected": "{\"name\":\"Alpha\",\"members\":[\"ORION\",\"NOVA\",\"VEGA\"]}"
+    },
+    {
+      "id": "tie",
+      "name": "the first member wins a tie",
+      "kind": "expr",
+      "expr": "new Squad('Beta').add('LYRA', 4).add('ATLAS', 4).leader",
+      "expected": "LYRA",
+      "hidden": true,
+      "hint": "Replace the leader only when a rank is strictly higher."
+    },
+    {
+      "id": "private",
+      "name": "the members stay private",
+      "kind": "expr",
+      "expr": "Object.keys(new Squad('Gamma').add('NOVA', 1))",
+      "expected": [
+        "name"
+      ],
+      "hidden": true,
+      "hint": "A #private field is not a property — keep the members in one."
+    },
+    {
+      "id": "order-kept",
+      "name": "toJSON does not reorder the squad",
+      "kind": "expr",
+      "expr": "(() => { const squad = new Squad('Delta').add('A', 1).add('B', 9); JSON.stringify(squad); return squad.add('C', 9).leader; })()",
+      "expected": "B",
+      "hidden": true,
+      "hint": "Sort a copy of the members, not the members themselves."
+    }
+  ],
+  "followUp": [
+    "lost-this"
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "id": "save-file",
+  "type": "complete-code",
+  "title": "Save File",
+  "difficulty": 2,
+  "minutes": 10,
+  "skills": [
+    "js.json",
+    "js.errors"
+  ],
+  "objective": "Save and load a state with a Set and a Date through JSON, and handle a broken file.",
+  "briefing": "A pilot's state looks like `{ name, level, visited, lastSeen }`, where `visited` is a **`Set`** of station names and `lastSeen` is a **`Date`**.\n\n- **`serialize(state)`** — the JSON text of the state; `visited` is stored as an array\n- **`restore(text)`** — the state again: `visited` is a `Set`, `lastSeen` a `Date`. A broken save file returns `null` instead of throwing\n\nThe rest of the code is done — only the four lines marked `TODO` need changes.",
+  "story": "Every pilot who reloads a save loses the list of visited stations. And one corrupted save file crashes the whole hangar.",
+  "examples": [
+    {
+      "call": "serialize({ name: 'NOVA', level: 3, visited: new Set(['dock']), lastSeen: new Date(Date.UTC(2077, 0, 15)) })",
+      "result": "'{\"name\":\"NOVA\",\"level\":3,\"visited\":[\"dock\"],\"lastSeen\":\"2077-01-15T00:00:00.000Z\"}'"
+    },
+    {
+      "call": "restore('{oops')",
+      "result": "null"
+    }
+  ],
+  "hints": [
+    "`JSON.stringify(new Set(['a']))` is `{}` — the content is lost. Spread it into an array first.",
+    "`[...set]` makes an array of a set's values; `new Set(array)` and `new Date(isoText)` rebuild the originals.",
+    "Replace `throw error;` with `return null;`. A `Date` is already written as ISO text by `JSON.stringify`, so `lastSeen` needs no change in `serialize`."
+  ],
+  "explanation": "JSON has no `Set` and no `Date`. A `Set` would silently become `{}`, so `serialize` turns it into an array. A `Date` already becomes ISO text through its `toJSON` method — but `JSON.parse` gives back that **text**, so `restore` must rebuild both: `new Set(data.visited)` and `new Date(data.lastSeen)`. Broken input makes `JSON.parse` throw a `SyntaxError`; here a missing save simply means \"no state\", so `restore` returns `null`.",
+  "starter": "starter.js",
+  "solution": "solution.js",
+  "tests": [
+    {
+      "id": "serialize",
+      "name": "stores the set as an array",
+      "kind": "expr",
+      "expr": "serialize({ name: 'NOVA', level: 3, visited: new Set(['dock', 'lab']), lastSeen: new Date(Date.UTC(2077, 0, 15)) })",
+      "expected": "{\"name\":\"NOVA\",\"level\":3,\"visited\":[\"dock\",\"lab\"],\"lastSeen\":\"2077-01-15T00:00:00.000Z\"}"
+    },
+    {
+      "id": "restore-set",
+      "name": "restores a real Set",
+      "kind": "expr",
+      "expr": "(() => { const state = restore('{\"name\":\"NOVA\",\"level\":3,\"visited\":[\"dock\",\"lab\"],\"lastSeen\":\"2077-01-15T00:00:00.000Z\"}'); return [state.visited instanceof Set, state.visited.has('lab'), state.visited.size]; })()",
+      "expected": [
+        true,
+        true,
+        2
+      ]
+    },
+    {
+      "id": "restore-date",
+      "name": "restores a real Date",
+      "kind": "expr",
+      "expr": "(() => { const state = restore('{\"name\":\"NOVA\",\"level\":3,\"visited\":[],\"lastSeen\":\"2077-01-15T00:00:00.000Z\"}'); return [state.lastSeen instanceof Date, state.lastSeen.getUTCFullYear()]; })()",
+      "expected": [
+        true,
+        2077
+      ]
+    },
+    {
+      "id": "broken",
+      "name": "a broken save file",
+      "kind": "expr",
+      "expr": "restore('{oops')",
+      "expected": null
+    },
+    {
+      "id": "round-trip",
+      "name": "a full round trip",
+      "kind": "expr",
+      "expr": "(() => { const state = restore(serialize({ name: 'ORION', level: 7, visited: new Set(['ring', 'dock']), lastSeen: new Date(Date.UTC(2077, 5, 1)) })); return [state.name, state.level, [...state.visited], state.lastSeen.toISOString()]; })()",
+      "expected": [
+        "ORION",
+        7,
+        [
+          "ring",
+          "dock"
+        ],
+        "2077-06-01T00:00:00.000Z"
+      ],
+      "hidden": true,
+      "hint": "Everything that went into serialize must come out of restore with the same type."
+    },
+    {
+      "id": "empty-text",
+      "name": "an empty file",
+      "kind": "expr",
+      "expr": "restore('')",
+      "expected": null,
+      "hidden": true,
+      "hint": "An empty string is not valid JSON either."
+    }
+  ],
+  "quality": [
+    {
+      "rule": "no-empty-catch"
+    }
+  ],
+  "followUp": []
+}

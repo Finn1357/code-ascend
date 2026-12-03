@@ -29,7 +29,9 @@
     { "id": "py.dataclasses", "title": "Dataclasses & Hints", "description": "Describe data with type hints and let @dataclass write the boilerplate.", "icon": "cube", "position": { "x": 0, "y": 7 }, "requires": ["py.classes"] },
     { "id": "py.regex", "title": "Regular Expressions", "description": "Find, validate, extract and replace text patterns with re.", "icon": "filter", "position": { "x": 5, "y": 2 }, "requires": ["py.formatting"] },
     { "id": "py.context-managers", "title": "Context Managers", "description": "Reliable set-up and clean-up with with, __enter__/__exit__ and @contextmanager.", "icon": "shield", "position": { "x": -1, "y": 5 }, "requires": ["py.exceptions"] },
-    { "id": "py.decorators", "title": "Decorators", "description": "Wrap functions in reusable behaviour: logging, retries, caching.", "icon": "sparkle", "position": { "x": -1, "y": 3 }, "requires": ["py.parameters"] }
+    { "id": "py.decorators", "title": "Decorators", "description": "Wrap functions in reusable behaviour: logging, retries, caching.", "icon": "sparkle", "position": { "x": -1, "y": 3 }, "requires": ["py.parameters"] },
+    { "id": "py.data-formats", "title": "JSON & CSV", "description": "json and csv: what survives the trip to text and back, and broken input.", "icon": "dict", "position": { "x": -1, "y": 6.2 }, "requires": ["py.dicts", "py.exceptions"] },
+    { "id": "py.files", "title": "Files & Paths", "description": "pathlib, reading and writing text with an encoding, finding files by pattern.", "icon": "branch", "position": { "x": -2, "y": 5.6 }, "requires": ["py.context-managers", "py.strings"] }
   ],
   "specializations": [
     {"id": "bug-hunter", "title": "Bug Hunter", "description": "Read tracebacks, review code, write tests that catch regressions.", "icon": "bug", "nodes": ["core.debugging", "py.exceptions", "py.code-reading", "py.testing"]},

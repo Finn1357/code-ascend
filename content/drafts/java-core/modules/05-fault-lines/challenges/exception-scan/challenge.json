@@ -1,0 +1,78 @@
+{
+  "id": "exception-scan",
+  "type": "quiz",
+  "title": "Exception Scan",
+  "difficulty": 2,
+  "minutes": 5,
+  "skills": [
+    "java.exceptions"
+  ],
+  "objective": "Tell checked from unchecked exceptions, order catch blocks and predict finally.",
+  "briefing": "Four scans of Java's exception rules. Answer first, then read why.",
+  "story": "The safety officer signs off on your code only after four questions.",
+  "hints": [
+    "Checked exceptions are the ones the compiler forces you to handle.",
+    "A subclass must be caught before its superclass.",
+    "`finally` runs on every way out of a `try`."
+  ],
+  "explanation": "Unchecked exceptions (`RuntimeException` and below) usually signal bugs or invalid arguments; checked exceptions signal failures outside the program and must be caught or declared. Catch blocks go from specific to general, and `finally` runs no matter how the `try` ends.",
+  "questions": [
+    {
+      "id": "checked",
+      "prompt": "Which exception is **checked** — the compiler forces you to catch it or declare it with `throws`?",
+      "options": [
+        "`NullPointerException`",
+        "`IllegalArgumentException`",
+        "`IOException`",
+        "`ArrayIndexOutOfBoundsException`"
+      ],
+      "answer": [
+        2
+      ],
+      "explanation": "`IOException` is checked. The other three extend `RuntimeException` and are unchecked."
+    },
+    {
+      "id": "order",
+      "prompt": "`catch (IllegalArgumentException e) { … } catch (NumberFormatException e) { … }` — what does the compiler say?",
+      "options": [
+        "nothing, it compiles",
+        "an error: the second block can never be reached",
+        "a warning only",
+        "an error: you may only have one catch"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "`NumberFormatException` is a subclass of `IllegalArgumentException`, which the first block already catches. The compiler rejects the unreachable block — specific exceptions must come first."
+    },
+    {
+      "id": "finally-return",
+      "prompt": "`try { return 1; } finally { System.out.println(\"F\"); }` — what happens?",
+      "options": [
+        "`1` is returned, `F` is never printed",
+        "`F` is printed, then `1` is returned",
+        "it does not compile",
+        "`F` is printed and nothing is returned"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "`finally` runs on every exit from `try`, including `return`. The return value is decided first, then `finally` runs, then the method returns."
+    },
+    {
+      "id": "double-zero",
+      "prompt": "What does `5.0 / 0` give in Java?",
+      "options": [
+        "an `ArithmeticException`",
+        "`0.0`",
+        "`Infinity`",
+        "a compile error"
+      ],
+      "answer": [
+        2
+      ],
+      "explanation": "Only **integer** division by zero throws `ArithmeticException`. Floating-point division gives `Infinity` (or `NaN` for `0.0 / 0`) — silently."
+    }
+  ],
+  "followUp": []
+}

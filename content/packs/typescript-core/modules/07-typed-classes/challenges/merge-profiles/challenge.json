@@ -1,0 +1,156 @@
+{
+  "id": "merge-profiles",
+  "type": "write-code",
+  "title": "Merge Profiles",
+  "difficulty": 3,
+  "minutes": 12,
+  "skills": [
+    "ts.intersections",
+    "ts.generics"
+  ],
+  "objective": "Build intersection-typed values with spread, and keep the caller's exact type through generic functions.",
+  "briefing": "`type Operator = Identity & Clearance` — an operator has an `id` and `name` **and** a `level` and `zones`.\n\n- **`combine(identity, clearance)`** — one `Operator` object with all four fields\n- **`promote(person, zone)`** — a **copy** with `level + 1` and `zone` added to `zones` (no duplicate if it is already there); every other field stays, the input is not changed. Generic: an `Operator` in, an `Operator` out\n- **`tagged(value, tag)`** — a copy of any object with an extra `tag` property; the result type is `T & { tag: string }`\n- **`canEnter(person, zone, minLevel)`** — `true` when the level is at least `minLevel` **and** the zone is in `zones`\n\nThe strict type check must be clean, and `any` is not allowed.",
+  "story": "Personnel keeps identities in one system and clearances in another. Every morning someone glues them together by hand — and sometimes promotes the wrong copy.",
+  "examples": [
+    {
+      "call": "combine({ id: 'O1', name: 'NOVA' }, { level: 2, zones: ['dock'] })",
+      "result": "{ id: 'O1', name: 'NOVA', level: 2, zones: ['dock'] }"
+    },
+    {
+      "call": "tagged({ id: 'x' }, 'vip')",
+      "result": "{ id: 'x', tag: 'vip' }"
+    }
+  ],
+  "hints": [
+    "Object spread builds intersections naturally: `{ ...identity, ...clearance }` has the fields of both.",
+    "In `promote`, build a new `zones` array (`[...person.zones, zone]` unless it is already included) and return `{ ...person, level: person.level + 1, zones }` — spreading `person` keeps fields like `name` that `Clearance` does not know about.",
+    "`tagged` is `{ ...value, tag }`. `canEnter` combines two conditions with `&&` and `zones.includes(zone)`."
+  ],
+  "explanation": "Spreading two objects produces a value with the fields of both — exactly what `Identity & Clearance` describes, so `combine` needs no casts. `promote` is generic over `T extends Clearance`: it may only rely on `level` and `zones`, but by spreading `person` it returns the caller's full type, so an `Operator` keeps its `name` and `id`. Building new arrays and objects instead of changing the input keeps promotion free of side effects. `tagged` shows the most common intersection in real code: \"the same thing, plus one field\".",
+  "starter": "starter.ts",
+  "solution": "solution.ts",
+  "tests": [
+    {
+      "id": "combine",
+      "name": "combines identity and clearance",
+      "kind": "call",
+      "function": "combine",
+      "args": [
+        {
+          "id": "O1",
+          "name": "NOVA"
+        },
+        {
+          "level": 2,
+          "zones": [
+            "dock"
+          ]
+        }
+      ],
+      "expected": {
+        "id": "O1",
+        "name": "NOVA",
+        "level": 2,
+        "zones": [
+          "dock"
+        ]
+      }
+    },
+    {
+      "id": "promote",
+      "name": "promotes a copy and keeps the name",
+      "kind": "expr",
+      "expr": "(() => { const p = { id: 'O1', name: 'NOVA', level: 2, zones: ['dock'] }; const q = promote(p, 'lab'); return [q.level, q.zones, q.name, p.level, p.zones.length]; })()",
+      "expected": [
+        3,
+        [
+          "dock",
+          "lab"
+        ],
+        "NOVA",
+        2,
+        1
+      ]
+    },
+    {
+      "id": "tagged",
+      "name": "adds a tag to a copy",
+      "kind": "expr",
+      "expr": "(() => { const v = { id: 'x' }; const t = tagged(v, 'vip'); return [t, 'tag' in v]; })()",
+      "expected": [
+        {
+          "id": "x",
+          "tag": "vip"
+        },
+        false
+      ]
+    },
+    {
+      "id": "enter",
+      "name": "enters with level and zone",
+      "kind": "call",
+      "function": "canEnter",
+      "args": [
+        {
+          "id": "O1",
+          "name": "NOVA",
+          "level": 3,
+          "zones": [
+            "dock",
+            "lab"
+          ]
+        },
+        "lab",
+        3
+      ],
+      "expected": true
+    },
+    {
+      "id": "enter-zone",
+      "name": "a high level is not enough without the zone",
+      "kind": "call",
+      "function": "canEnter",
+      "args": [
+        {
+          "id": "O2",
+          "name": "VEGA",
+          "level": 5,
+          "zones": [
+            "dock"
+          ]
+        },
+        "core",
+        1
+      ],
+      "expected": false
+    },
+    {
+      "id": "promote-known",
+      "name": "no duplicate zone",
+      "kind": "expr",
+      "expr": "promote({ id: 'O3', name: 'LYRA', level: 1, zones: ['dock'] }, 'dock').zones",
+      "expected": [
+        "dock"
+      ],
+      "hidden": true,
+      "hint": "Only add the zone when it is not there yet."
+    },
+    {
+      "id": "promote-pure",
+      "name": "the original zones are untouched",
+      "kind": "expr",
+      "expr": "(() => { const zones = ['dock']; promote({ id: 'O4', name: 'ATLAS', level: 1, zones }, 'core'); return zones; })()",
+      "expected": [
+        "dock"
+      ],
+      "hidden": true,
+      "hint": "push changes the caller's array — build a new one."
+    }
+  ],
+  "quality": [
+    {
+      "rule": "no-any"
+    }
+  ],
+  "followUp": []
+}

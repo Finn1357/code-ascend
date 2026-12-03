@@ -1,0 +1,24 @@
+{
+  "id": "loop-trace",
+  "type": "predict-output",
+  "title": "Loop Trace",
+  "difficulty": 2,
+  "minutes": 6,
+  "skills": [
+    "java.loops"
+  ],
+  "objective": "Trace continue, a while loop with an unknown number of rounds and a nested loop.",
+  "briefing": "Read the program and type **exactly** what it prints. Keep a small table of the variables for each round.",
+  "story": "The navigation computer runs three loops before every jump. The pilot wants to know the numbers before the computer does.",
+  "hints": [
+    "The first loop skips `i == 3`: it adds 1, 2 and 4.",
+    "Follow `n`: 10 → 5 → 16 → … and count the rounds until it is 1.",
+    "The inner loop runs `i + 1` times: `0`, then `01`, then `012`, each followed by a space; `trim()` removes the last one."
+  ],
+  "explanation": "`continue` skips only the addition for `i == 3`, so the total is 1 + 2 + 4 = 7. The `while` loop runs until `n` is 1: 10, 5, 16, 8, 4, 2, 1 — six rounds. The nested loop builds `0 01 012`: the inner loop's bound depends on the outer counter.",
+  "snippet": "LoopTrace.java",
+  "expected": "?fill",
+  "followUp": [
+    "pulse-counter"
+  ]
+}

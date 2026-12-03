@@ -30,7 +30,13 @@ The owner asked to continue with Phase 4 and add more languages, Java first. Jav
 ## Verification status (honest)
 
 - **Verified without a JDK:** language registry, mission file names, detection (parsing real `java` output formats, fallbacks, error messages), executor command, Java test previews, export guard, the draft pack against the real loader — unit tests, all green.
-- **Not executed:** the harness itself and the 10 harness tests in `test/unit/execution/javaHarness.test.ts` (they skip without a JDK). No JDK is installed on the development machine; downloading a portable one was not permitted in that session. The tests run automatically wherever a JDK 17+ is found — locally after installing one, or in the CI workflow (GitHub's Ubuntu runners ship a JDK).
+- **Not executed:** the harness itself and the 11 harness tests in `test/unit/execution/javaHarness.test.ts` (they skip without a JDK). No JDK is installed on the development machine; downloading a portable one was not permitted in that session. The tests run automatically wherever a JDK 17+ is found — locally after installing one, or in the CI workflow (GitHub's Ubuntu runners ship a JDK).
+
+### Additions (2026-12-03)
+
+- The harness calls `Locale.setDefault(Locale.ROOT)` before anything else: `String.format("%.1f", 2.5)` and `toUpperCase()` give the same result on every machine (a German system would otherwise print `2,5`), so outputs filled on one machine hold on all of them. A harness test covers it.
+- `npm run drafts:fill` / `npm run drafts:test` run the authoring fill and the content execution tests against `content/drafts` (`ASCEND_CONTENT_ROOT`). Unlike the normal suite, the draft run **fails** when a draft's language has no toolchain — a draft is only verified by real runs.
+- The course draft now has 6 modules, 10 lessons and 23 missions. None of its Java code has been compiled yet.
 
 ## Consequences
 

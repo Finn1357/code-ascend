@@ -18,9 +18,9 @@ import type { RuntimeInfo } from '../../src/core/execution/runtimeInfo';
 import { normalizeOutput } from '../../src/core/game/gameService';
 import { findNode, nodeExecutor, typescriptExecutor } from '../helpers/node';
 import { findJava, javaExecutor } from '../helpers/java';
-import { PACKS, executor as pythonExecutor, findPython, tempDir } from '../helpers/python';
+import { CONTENT_ROOT, PACKS, executor as pythonExecutor, findPython, tempDir } from '../helpers/python';
 
-const registry = await loadPacksFromDirectory(PACKS, 'builtin');
+const registry = await loadPacksFromDirectory(CONTENT_ROOT, 'builtin');
 const node = await findNode();
 const runtimes: Record<LanguageId, RuntimeInfo | null> = { python: await findPython(), javascript: node, typescript: node && { ...node, language: 'typescript' }, java: await findJava() };
 let dir = '';
@@ -64,6 +64,15 @@ async function runChallenge(challenge: CodeChallenge, code: string, tag: string)
 }
 
 const available = (language: LanguageId) => runtimes[language] !== null;
+
+// `npm run drafts:test` verifies content/drafts: a draft is only verified by real runs, so a missing runtime is a failure there
+describe.runIf(CONTENT_ROOT !== PACKS)('draft verification', () => {
+  it('finds the drafts and a runtime for every draft language', () => {
+    expect(registry.issues.map((i) => `${i.packId}/${i.path}: ${i.message}`)).toEqual([]);
+    expect(registry.packs.length).toBeGreaterThan(0);
+    expect(registry.packs.map((p) => p.manifest.language).filter((l) => !available(l))).toEqual([]);
+  });
+});
 const code = registry.allChallenges().filter(isCodeChallenge).filter((c) => available(c.language));
 
 describe('reference solutions pass', () => {

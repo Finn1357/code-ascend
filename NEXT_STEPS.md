@@ -1,10 +1,11 @@
 # CODE//ASCEND — Next steps
 
-Last updated: 2026-12-01 · after **0.9.0 "Knowledge Expansion"**, Phase 4 (Java) started. The prioritised plan for the next sessions; [PROJECT_STATUS.md](PROJECT_STATUS.md) holds the detailed working memory, [ROADMAP.md](ROADMAP.md) the public phase plan.
+Last updated: 2026-12-03 · after **0.9.0 "Knowledge Expansion"**, Phase 4 (Java) in progress; three new verified modules on `main` (unreleased). The prioritised plan for the next sessions; [PROJECT_STATUS.md](PROJECT_STATUS.md) holds the detailed working memory, [ROADMAP.md](ROADMAP.md) the public phase plan.
 
 ## Where the project stands
 
 - **Version 0.9.0** — content: **41 lessons, 100 missions, 5 projects** (guided, semi-guided, independent, two capstones), three courses.
+- **On `main`, not released (2026-12-03):** Python *Data Files*, JavaScript *Object Lab*, TypeScript *Typed Classes* → **47 lessons, 113 missions**, all verified by real runs (`npm run check`: 651 passed, 13 skipped). Java course draft grown to 6 modules / 10 lessons / 23 missions (unverified). Official toolchain downloads: [docs/TOOLCHAINS.md](docs/TOOLCHAINS.md).
 - New in 0.9.0: lesson building blocks (syntax breakdown, common mistakes, experiments with real execution, tables), operation chains (*Operation Blackout*), the first semi-guided and independent projects, modules lessons for JS/TS, a TypeScript detective case, quick sessions and capabilities in the Command Center, live ES module bindings, security hardening.
 
 ## Tests actually run for 0.9.0 (Windows 11, Node 24.18, Python 3.14)
@@ -16,23 +17,23 @@ Last updated: 2026-12-01 · after **0.9.0 "Knowledge Expansion"**, Phase 4 (Java
 
 ## Phase 4 — Java (current priority, owner's request 2026-12-01)
 
-NEXUS is postponed; languages come first, Java leading. Design: [ADR 0014](docs/adr/0014-java-as-a-fourth-language.md).
+NEXUS is postponed (confirmed by the owner again on 2026-12-03: the AI assistant with API access is not needed for now); languages come first, Java leading. Design: [ADR 0014](docs/adr/0014-java-as-a-fourth-language.md).
 
-**Done (unreleased):** JDK 17+ detection, the trusted harness `runtime/java/AscendHarness.java`, executor, sandbox, previews, settings, Docker image; the first module as a draft in `content/drafts/java-core` (2 lessons, 4 missions). Unit tests without a JDK pass.
+**Done (unreleased):** JDK 17+ detection, the trusted harness `runtime/java/AscendHarness.java` (now with `Locale.ROOT`), executor, sandbox, previews, settings, Docker image; the course draft in `content/drafts/java-core` — **6 modules, 10 lessons, 23 missions** incl. the boss *The Iron Colossus*; `npm run drafts:fill` / `drafts:test`. Unit tests without a JDK pass; the draft loads without content issues.
 
 **Blocked:** the harness has **never been executed** — there is no JDK on the development machine, and running a downloaded portable JDK was not permitted in the session. One of these unblocks it:
 
-1. Install a JDK 17+ (for example `winget install EclipseAdoptium.Temurin.21.JDK`), or set `ASCEND_JAVA` to an existing JDK's `java` executable;
+1. Install a JDK 17+ (for example `winget install EclipseAdoptium.Temurin.25.JDK`, see [docs/TOOLCHAINS.md](docs/TOOLCHAINS.md)), or set `ASCEND_JAVA` to an existing JDK's `java` executable;
 2. allow the already downloaded, SHA-256-verified Temurin 21 (portable, in the session scratchpad — nothing installed system-wide);
 3. start the CI workflow manually (GitHub's Ubuntu runners include a JDK; uses Actions minutes).
 
 **Then, in this order:**
 
-1. Run `test/unit/execution/javaHarness.test.ts` (10 tests) and fix what a real JDK reveals.
-2. `npm run content:fill` for the draft, move it to `content/packs/java-core`, `npm run test:content`.
+1. Run `test/unit/execution/javaHarness.test.ts` (11 tests) and fix what a real JDK reveals.
+2. `npm run drafts:fill` (outputs from real runs), review the diff, `npm run drafts:test` (every solution passes, every starter fails), fix the content; then move the draft to `content/packs/java-core` and update `test/unit/java.test.ts`.
 3. An integration test with a real Java run through the host; visual check of a Java mission; onboarding offers Java.
-4. Modules 02–05 (control flow, arrays & collections, classes & records, exceptions), a Java boss.
-5. Release (version chosen at release time), then mutation mode and project export for Java, then the next language.
+4. Release together with the new Python/JS/TS modules (version chosen at release time).
+5. Then: interfaces & generics, streams, a guided Java project, mutation mode and project export for Java, then the next language (toolchains: [docs/TOOLCHAINS.md](docs/TOOLCHAINS.md)).
 
 ## Decisions waiting for the owner
 
@@ -58,6 +59,6 @@ Design: [ADR 0013](docs/adr/0013-developer-codex-and-content-localisation.md) (p
 
 ## Then
 
-- **Content (CONTENT_BACKLOG P1):** Python testing basics, own modules & `__main__`, files/JSON/CSV; JavaScript JSON pitfalls, classes & `this`, a `complete-code` mission; TypeScript classes, intersection types; a second operation chain in JS or TS.
+- **Content (CONTENT_BACKLOG P1):** Python testing basics, own modules & `__main__`; a second operation chain in JS or TS. (Done 2026-12-03: files/JSON/CSV, JavaScript JSON & classes & a `complete-code` mission, TypeScript classes & intersection types.)
 - **NEXUS foundation (postponed by the owner):** provider interface, SecretStorage, opt-in, nothing paid automatically, only the current mission is sent, AI output treated as untrusted.
 - **Quality:** split `appController.ts` (TECHNICAL_DEBT #1), typed test API (#3), screenshot script in the repo (#9).

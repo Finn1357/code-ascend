@@ -1,0 +1,14 @@
+{
+  "id": "object-lab",
+  "title": "Object Lab",
+  "summary": "Classes with private fields and getters, where `this` points and how it gets lost — and JSON: what survives stringify and parse, and what silently changes.",
+  "items": [
+    "lesson:classes-and-this",
+    "challenge:this-trace",
+    "challenge:squad-roster",
+    "challenge:lost-this",
+    "lesson:json",
+    "challenge:json-trace",
+    "challenge:save-file"
+  ]
+}

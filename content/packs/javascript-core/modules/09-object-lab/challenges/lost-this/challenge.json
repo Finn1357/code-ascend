@@ -1,0 +1,88 @@
+{
+  "id": "lost-this",
+  "type": "fix-bug",
+  "title": "Lost This",
+  "difficulty": 3,
+  "minutes": 10,
+  "skills": [
+    "js.classes",
+    "js.closures"
+  ],
+  "objective": "Fix a method passed as a callback, a `function` that hides `this`, and an off-by-one read past the end of an array.",
+  "briefing": "The class `Beacon` records pings as `\"NAME:signal\"`.\n\n- `recordAll(signals)` should record every signal and return the number of pings\n- `labels(signals)` should return labels like `\"B2/x\"` without recording anything\n- `last()` should return the most recent ping, or `null` when there is none\n\nTwo of them crash with a `TypeError`, one quietly returns the wrong thing. `record` works — reuse it.",
+  "story": "Beacon B7 went silent. Its log is empty, its labels crash the console, and asking it for the last ping returns nothing at all.",
+  "hints": [
+    "Read the `TypeError`: which property is read from `undefined` — and what is `this` at that moment?",
+    "`forEach(this.record)` passes the function without its object. A `function (signal) { … }` gets its own `this`. And which index does the last element of an array have?",
+    "Use arrow functions: `signals.forEach((signal) => this.record(signal))` and ``signals.map((signal) => `${this.name}/${signal}`)``. `last()` reads index `length - 1` and returns `null` for an empty list."
+  ],
+  "explanation": "`forEach(this.record)` hands over the bare function; `forEach` calls it without an object, so inside `record` `this` is `undefined` (class code is strict) and `this.pings` throws. The `function` inside `labels` has its own `this` — also `undefined`. Arrow functions have no `this` of their own and use the method's, which is the beacon. `this.pings[this.pings.length]` reads one past the end and returns `undefined`; the last element is at `length - 1`, and an empty list needs its own answer.",
+  "starter": "starter.js",
+  "solution": "solution.js",
+  "bugCount": 3,
+  "tests": [
+    {
+      "id": "record",
+      "name": "record still works",
+      "kind": "expr",
+      "expr": "new Beacon('B1').record('ping')",
+      "expected": 1
+    },
+    {
+      "id": "record-all",
+      "name": "records every signal",
+      "kind": "expr",
+      "expr": "(() => { const beacon = new Beacon('B1'); beacon.record('a'); return [beacon.recordAll(['b', 'c']), beacon.pings]; })()",
+      "expected": [
+        3,
+        [
+          "B1:a",
+          "B1:b",
+          "B1:c"
+        ]
+      ]
+    },
+    {
+      "id": "labels",
+      "name": "labels without recording",
+      "kind": "expr",
+      "expr": "(() => { const beacon = new Beacon('B2'); return [beacon.labels(['x', 'y']), beacon.pings.length]; })()",
+      "expected": [
+        [
+          "B2/x",
+          "B2/y"
+        ],
+        0
+      ]
+    },
+    {
+      "id": "last",
+      "name": "the most recent ping",
+      "kind": "expr",
+      "expr": "(() => { const beacon = new Beacon('B3'); beacon.record('a'); beacon.record('b'); return beacon.last(); })()",
+      "expected": "B3:b"
+    },
+    {
+      "id": "last-empty",
+      "name": "no pings yet",
+      "kind": "expr",
+      "expr": "new Beacon('B4').last()",
+      "expected": null,
+      "hidden": true,
+      "hint": "An empty beacon has no last ping — say so with null."
+    }
+  ],
+  "followUp": [
+    "json-trace"
+  ],
+  "bonus": [
+    {
+      "id": "arrows",
+      "title": "Keep this with arrow functions",
+      "rule": {
+        "rule": "require-node",
+        "node": "ArrowFunctionExpression"
+      }
+    }
+  ]
+}

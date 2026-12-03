@@ -1,0 +1,75 @@
+{
+  "id": "access-violation",
+  "type": "fix-bug",
+  "title": "Access Violation",
+  "difficulty": 3,
+  "minutes": 12,
+  "skills": [
+    "ts.classes",
+    "ts.debugging"
+  ],
+  "objective": "Fix three type errors by changing the design: implement the full interface, stop mutating a readonly field, and move private access into the class.",
+  "briefing": "The strict type check refuses the file with three errors — read each one in the editor.\n\n- `Thermometer` must fulfil the `Sensor` interface — `reset()` sets the reading counter back to 0\n- `relabel(sensor, id)` must return a **new** thermometer with the new id and the same temperature; the original keeps its id\n- `heat(sensor, delta)` must not reach into private state: give `Thermometer` a public method **`warm(delta)`** that returns the new reading, and let `heat` use it\n\nNo `any`, no casts, no `@ts-ignore` — make the design right instead.",
+  "story": "The cold-storage sensors keep renaming each other, and one of them reports a temperature nobody set. The checker saw all of it coming.",
+  "hints": [
+    "Error 1 says the class *incorrectly implements* `Sensor` — which member is missing?",
+    "Error 2: `id` is `readonly`, so build a new `Thermometer` instead of changing the old one. Error 3: `celsius` is `private`, so only code inside the class may change it.",
+    "Add `reset(): void { this.#readings = 0; }` and `warm(delta: number): number { this.celsius += delta; return this.read(); }` to the class; `relabel` returns `new Thermometer(id, sensor.read())`, `heat` returns `sensor.warm(delta)`."
+  ],
+  "explanation": "Each error points at a design problem. `implements Sensor` is a promise, and a missing `reset` breaks it. `readonly id` means \"an id never changes\" — a relabelled sensor is a new sensor, so `relabel` creates one. `private celsius` means only the class decides how the temperature changes; a public `warm` method keeps that rule in one place, and `heat` simply asks for it. Note that the starter *ran* without complaint — `readonly` and `private` are erased at run time — which is exactly why the checker's verdict matters.",
+  "starter": "starter.ts",
+  "solution": "solution.ts",
+  "bugCount": 3,
+  "tests": [
+    {
+      "id": "read",
+      "name": "reads the temperature",
+      "kind": "expr",
+      "expr": "new Thermometer('T1', 20).read()",
+      "expected": 20
+    },
+    {
+      "id": "reset",
+      "name": "reset clears the reading counter",
+      "kind": "expr",
+      "expr": "(() => { const t = new Thermometer('T1', 20); t.read(); t.read(); t.reset(); return t.readings; })()",
+      "expected": 0
+    },
+    {
+      "id": "relabel",
+      "name": "relabel returns a new sensor",
+      "kind": "expr",
+      "expr": "(() => { const t = new Thermometer('T1', 20); const r = relabel(t, 'T2'); return [r.id, t.id, r.read(), r === t]; })()",
+      "expected": [
+        "T2",
+        "T1",
+        20,
+        false
+      ]
+    },
+    {
+      "id": "warm",
+      "name": "warm changes the temperature",
+      "kind": "expr",
+      "expr": "new Thermometer('T1', 20).warm(5)",
+      "expected": 25
+    },
+    {
+      "id": "heat",
+      "name": "heat uses warm",
+      "kind": "expr",
+      "expr": "(() => { const t = new Thermometer('T1', 20); heat(t, 3); return t.read(); })()",
+      "expected": 23,
+      "hidden": true,
+      "hint": "heat should change the sensor it was given."
+    }
+  ],
+  "quality": [
+    {
+      "rule": "no-any"
+    }
+  ],
+  "followUp": [
+    "merge-profiles"
+  ]
+}

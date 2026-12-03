@@ -1,0 +1,79 @@
+{
+  "id": "collection-scan",
+  "type": "quiz",
+  "title": "Collection Scan",
+  "difficulty": 2,
+  "minutes": 5,
+  "skills": [
+    "java.maps",
+    "java.collections"
+  ],
+  "objective": "Choose the right collection and predict the classic collection pitfalls.",
+  "briefing": "Four scans of Java's collections. Answer first, then read why.",
+  "story": "The quartermaster has four questions before handing you the keys to the cargo bay.",
+  "hints": [
+    "Think about what each call returns when the value or key is missing.",
+    "`List.of` and `Map.of` create unmodifiable collections.",
+    "Only `TreeMap` and `LinkedHashMap` promise an order."
+  ],
+  "explanation": "Collections differ in what they promise: lists keep order and allow duplicates, sets keep each value once, maps look up values by key. The order of `HashMap` and `HashSet` is not promised, `List.of` cannot change, and `get` on a missing key returns `null`.",
+  "questions": [
+    {
+      "id": "missing-key",
+      "prompt": "`Map<String, Integer> m = new HashMap<>();` — what does `m.get(\"x\")` return?",
+      "options": [
+        "`0`",
+        "`null`",
+        "it throws `NoSuchElementException`",
+        "it does not compile"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "`get` returns `null` for a missing key. Assigning that to an `int` is what crashes — with a `NullPointerException`."
+    },
+    {
+      "id": "read-only",
+      "prompt": "`List<String> l = List.of(\"a\"); l.add(\"b\");` — what happens?",
+      "options": [
+        "`l` is `[a, b]`",
+        "a compile error",
+        "an `UnsupportedOperationException` at run time",
+        "nothing; the call is ignored"
+      ],
+      "answer": [
+        2
+      ],
+      "explanation": "The compiler only sees a `List`, which has `add`. The list behind it is unmodifiable and refuses at run time."
+    },
+    {
+      "id": "sorted",
+      "prompt": "You print a report of cargo totals and want the cargo names in alphabetical order. Which map fits?",
+      "options": [
+        "`HashMap`",
+        "`TreeMap`",
+        "`LinkedHashMap`",
+        "any of them, maps are always sorted"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "A `TreeMap` keeps its keys sorted. `LinkedHashMap` keeps insertion order, `HashMap` promises no order at all."
+    },
+    {
+      "id": "set-add",
+      "prompt": "`Set<String> s = new HashSet<>(); s.add(\"NOVA\");` — what does a second `s.add(\"NOVA\")` return?",
+      "options": [
+        "`true`",
+        "`false`",
+        "`1`",
+        "it throws an exception"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "`add` returns whether the set changed. The value is already there, so the set stays the same and `add` returns `false`."
+    }
+  ],
+  "followUp": []
+}

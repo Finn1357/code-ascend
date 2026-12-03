@@ -239,6 +239,8 @@
     "test:content": "vitest run test/content",
     "validate:content": "vitest run test/content/schema.test.ts",
     "content:fill": "vitest run --config vitest.authoring.config.mts",
+    "drafts:fill": "node scripts/drafts.mjs fill",
+    "drafts:test": "node scripts/drafts.mjs test",
     "lint": "eslint .",
     "lint:tokens": "node scripts/lint-tokens.mjs",
     "lint:format": "node scripts/check-format.mjs",

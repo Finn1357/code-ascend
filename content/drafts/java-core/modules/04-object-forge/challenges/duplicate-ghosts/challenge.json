@@ -1,0 +1,85 @@
+{
+  "id": "duplicate-ghosts",
+  "type": "fix-bug",
+  "title": "Duplicate Ghosts",
+  "difficulty": 3,
+  "minutes": 10,
+  "skills": [
+    "java.records",
+    "java.classes"
+  ],
+  "objective": "Repair an equals method that compares strings with == and add the missing hashCode.",
+  "briefing": "`uniqueBadges(scans)` counts how many **different** badges passed the gate; a scan looks like `\"B7/3\"` (id and level). Two badges are the same when id **and** level are equal. The counter reports a ghost for every scan — fix `Badge` so equal badges really are equal, in a `HashSet` too.",
+  "story": "The gate counted 214 crew members on a station with 90 people aboard. Every badge seems to have a ghost twin.",
+  "hints": [
+    "Test `equals` on its own first: are two badges built from split strings equal?",
+    "`badge.id == id` compares objects; `split` creates new strings. And a `HashSet` asks `hashCode()` before it ever calls `equals`.",
+    "Use `badge.id.equals(id)` and add `@Override public int hashCode() { return Objects.hash(id, level); }` (import `java.util.Objects`). Or replace the whole class with `record Badge(String id, int level) {}`."
+  ],
+  "explanation": "Two faults hide here. `equals` compared the ids with `==`, but `split` produces new `String` objects, so equal ids were never \"the same\" — `equals` on the strings compares the text. And without `hashCode`, every badge got an identity-based hash code: the `HashSet` looked in a different bucket for each one and never even called `equals`. Equal objects must have equal hash codes — `Objects.hash(id, level)` uses the same fields as `equals`. A record (`record Badge(String id, int level) {}`) generates both correctly.",
+  "starter": "starter.java",
+  "solution": "solution.java",
+  "bugCount": 2,
+  "tests": [
+    {
+      "id": "equals",
+      "name": "equal badges are equal",
+      "kind": "expr",
+      "expr": "new Badge(\"B7\", 3).equals(new Badge(new String(\"B7\"), 3))",
+      "expected": true
+    },
+    {
+      "id": "hash",
+      "name": "equal badges have equal hash codes",
+      "kind": "expr",
+      "expr": "new Badge(\"B7\", 3).hashCode() == new Badge(\"B7\", 3).hashCode()",
+      "expected": true
+    },
+    {
+      "id": "count",
+      "name": "a badge scanned twice counts once",
+      "kind": "call",
+      "function": "uniqueBadges",
+      "args": [
+        [
+          "B7/3",
+          "B7/3",
+          "C1/2"
+        ]
+      ],
+      "expected": 2
+    },
+    {
+      "id": "level",
+      "name": "same id, different level",
+      "kind": "call",
+      "function": "uniqueBadges",
+      "args": [
+        [
+          "B7/3",
+          "B7/4"
+        ]
+      ],
+      "expected": 2
+    },
+    {
+      "id": "many",
+      "name": "a busy shift",
+      "kind": "call",
+      "function": "uniqueBadges",
+      "args": [
+        [
+          "A1/1",
+          "A1/1",
+          "A1/1",
+          "B2/5",
+          "B2/5"
+        ]
+      ],
+      "expected": 2,
+      "hidden": true,
+      "hint": "Both equals and hashCode must agree."
+    }
+  ],
+  "followUp": []
+}

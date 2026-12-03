@@ -1,0 +1,137 @@
+{
+  "id": "download-sorter",
+  "type": "write-code",
+  "title": "Download Sorter",
+  "difficulty": 2,
+  "minutes": 12,
+  "skills": [
+    "py.files",
+    "py.dicts"
+  ],
+  "objective": "Take file names apart with pathlib — suffix, stem, dotfiles — and group them in a dictionary.",
+  "briefing": "Work with file **names** only (nothing is read from disk):\n\n- **`extension(name)`** — the suffix in lower case without the dot: `\"Report.PDF\"` → `\"pdf\"`, `\"archive.tar.gz\"` → `\"gz\"`; `\"\"` when there is none\n- **`safe_name(name)`** — spaces in the stem become `_`, the suffix becomes lower case: `\"Crew Photo.JPG\"` → `\"Crew_Photo.jpg\"`\n- **`sort_downloads(names)`** — a dict from extension to the **sorted** list of names with it; names without an extension go under `\"other\"`",
+  "story": "The download folder of the science deck holds 4 000 files named things like \"FINAL scan (2).JPG\". The archivist wants them sorted by type before lunch.",
+  "examples": [
+    {
+      "call": "extension(\"Report.PDF\")",
+      "result": "'pdf'"
+    },
+    {
+      "call": "sort_downloads([\"b.txt\", \"a.TXT\", \"README\"])",
+      "result": "{'txt': ['a.TXT', 'b.txt'], 'other': ['README']}"
+    }
+  ],
+  "hints": [
+    "`PurePath(name).suffix` is the part from the last dot, dot included (`\".PDF\"`), and `\"\"` for names without one — including dotfiles like `.bashrc`.",
+    "`.lower()` and `.lstrip(\".\")` turn `\".PDF\"` into `\"pdf\"`. For `safe_name`, combine `path.stem.replace(\" \", \"_\")` with the lower-case suffix.",
+    "In `sort_downloads`, `groups.setdefault(key, []).append(name)` with `key = extension(name) or \"other\"`, then sort each list."
+  ],
+  "explanation": "`pathlib` knows the rules for names: the suffix is the part after the **last** dot, a name that starts with a dot (`.bashrc`) has no suffix, and `stem` is everything before the suffix. Splitting strings by hand gets exactly these cases wrong. `extension(name) or \"other\"` uses the empty string's falsiness to pick the fallback key, and `setdefault` creates each group the first time it is needed.",
+  "starter": "starter.py",
+  "solution": "solution.py",
+  "tests": [
+    {
+      "id": "ext",
+      "name": "lower case, without the dot",
+      "kind": "call",
+      "function": "extension",
+      "args": [
+        "Report.PDF"
+      ],
+      "expected": "pdf"
+    },
+    {
+      "id": "ext-double",
+      "name": "the last suffix counts",
+      "kind": "call",
+      "function": "extension",
+      "args": [
+        "archive.tar.gz"
+      ],
+      "expected": "gz"
+    },
+    {
+      "id": "ext-none",
+      "name": "no suffix",
+      "kind": "call",
+      "function": "extension",
+      "args": [
+        "README"
+      ],
+      "expected": ""
+    },
+    {
+      "id": "safe",
+      "name": "a safe name",
+      "kind": "call",
+      "function": "safe_name",
+      "args": [
+        "Crew Photo.JPG"
+      ],
+      "expected": "Crew_Photo.jpg"
+    },
+    {
+      "id": "sort",
+      "name": "groups and sorts",
+      "kind": "call",
+      "function": "sort_downloads",
+      "args": [
+        [
+          "b.txt",
+          "scan.PNG",
+          "a.TXT",
+          "README"
+        ]
+      ],
+      "expected": {
+        "txt": [
+          "a.TXT",
+          "b.txt"
+        ],
+        "png": [
+          "scan.PNG"
+        ],
+        "other": [
+          "README"
+        ]
+      }
+    },
+    {
+      "id": "dotfile",
+      "name": "a dotfile has no extension",
+      "kind": "call",
+      "function": "extension",
+      "args": [
+        ".bashrc"
+      ],
+      "expected": "",
+      "hidden": true,
+      "hint": "A name that starts with a dot is not a suffix — ask pathlib."
+    },
+    {
+      "id": "safe-dots",
+      "name": "a stem with dots and spaces",
+      "kind": "call",
+      "function": "safe_name",
+      "args": [
+        "log v1.2 final.TXT"
+      ],
+      "expected": "log_v1.2_final.txt",
+      "hidden": true,
+      "hint": "Only the last suffix is the suffix; the rest belongs to the stem."
+    },
+    {
+      "id": "sort-empty",
+      "name": "an empty folder",
+      "kind": "call",
+      "function": "sort_downloads",
+      "args": [
+        []
+      ],
+      "expected": {},
+      "hidden": true,
+      "hint": "No files, no groups."
+    }
+  ],
+  "followUp": []
+}

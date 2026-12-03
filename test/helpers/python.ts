@@ -9,6 +9,8 @@ import { detectPython, type PythonRuntime } from '../../src/core/execution/pytho
 export const ROOT = path.resolve(__dirname, '..', '..');
 export const HARNESS = path.join(ROOT, 'runtime', 'python', 'ascend_harness.py');
 export const PACKS = path.join(ROOT, 'content', 'packs');
+/** Folder the content execution tests and `content:fill` work on: the shipped packs, or the drafts (`npm run drafts:*`). */
+export const CONTENT_ROOT = process.env.ASCEND_CONTENT_ROOT ? path.resolve(ROOT, process.env.ASCEND_CONTENT_ROOT) : PACKS;
 
 let cached: Promise<PythonRuntime | null> | undefined;
 

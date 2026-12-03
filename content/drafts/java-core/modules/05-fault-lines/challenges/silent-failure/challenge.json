@@ -1,0 +1,107 @@
+{
+  "id": "silent-failure",
+  "type": "fix-bug",
+  "title": "Silent Failure",
+  "difficulty": 3,
+  "minutes": 10,
+  "skills": [
+    "java.exceptions",
+    "java.types"
+  ],
+  "objective": "Replace a swallowed exception with a clear one, guard against an empty list, and round instead of truncating.",
+  "briefing": "`average(readings)` should average temperature readings like `\"21.5\"` — and throw `IllegalArgumentException` for an empty list or a reading that is not a number. `rounded(reading)` should round to whole degrees (`\"21.5\"` → `22`). Right now broken readings vanish, an empty list returns `NaN`, and rounding cuts instead of rounds.",
+  "story": "The greenhouse reported a comfortable 10.5 °C average while half the sensors were sending garbage. Nobody noticed for a week.",
+  "hints": [
+    "What does the empty `catch` block do with a broken reading — and what does the average become then?",
+    "`0.0 / 0` is not an exception for `double` — it is `NaN`. And a `(long)` cast always cuts towards zero.",
+    "Check `readings.isEmpty()` first, rethrow as `new IllegalArgumentException(\"invalid reading: \" + reading, e)`, and use `Math.round(...)`."
+  ],
+  "explanation": "The empty `catch` swallowed every broken reading, so the sum was missing values while the divisor still counted them — the average looked plausible and was wrong. Rethrowing with the bad value in the message makes the failure loud and easy to find; passing `e` as the cause keeps the original exception. Dividing a `double` by zero yields `NaN` instead of an exception, so the empty list needs an explicit check. `(long) 21.5` is `21` — casting truncates; `Math.round` rounds and already returns a `long`.",
+  "starter": "starter.java",
+  "solution": "solution.java",
+  "bugCount": 3,
+  "tests": [
+    {
+      "id": "average",
+      "name": "averages valid readings",
+      "kind": "call",
+      "function": "average",
+      "args": [
+        [
+          "20.0",
+          "22.0"
+        ]
+      ],
+      "expected": 21.0,
+      "compare": "approx"
+    },
+    {
+      "id": "broken",
+      "name": "a broken reading is reported",
+      "kind": "raises",
+      "function": "average",
+      "args": [
+        [
+          "20.0",
+          "err"
+        ]
+      ],
+      "exception": "IllegalArgumentException"
+    },
+    {
+      "id": "message",
+      "name": "the message names the broken reading",
+      "kind": "expr",
+      "setup": "String message = \"\"; try { average(java.util.List.of(\"20.0\", \"x7!\")); } catch (IllegalArgumentException e) { message = e.getMessage(); }",
+      "expr": "message.contains(\"x7!\")",
+      "expected": true
+    },
+    {
+      "id": "round-up",
+      "name": "21.5 rounds up",
+      "kind": "call",
+      "function": "rounded",
+      "args": [
+        "21.5"
+      ],
+      "expected": 22
+    },
+    {
+      "id": "round-down",
+      "name": "21.4 rounds down",
+      "kind": "call",
+      "function": "rounded",
+      "args": [
+        "21.4"
+      ],
+      "expected": 21
+    },
+    {
+      "id": "empty",
+      "name": "no readings at all",
+      "kind": "raises",
+      "function": "average",
+      "args": [
+        []
+      ],
+      "exception": "IllegalArgumentException",
+      "hidden": true,
+      "hint": "Dividing a double by zero does not throw — it gives NaN."
+    },
+    {
+      "id": "negative",
+      "name": "rounding below zero",
+      "kind": "call",
+      "function": "rounded",
+      "args": [
+        "-0.6"
+      ],
+      "expected": -1,
+      "hidden": true,
+      "hint": "A cast cuts towards zero; rounding does not."
+    }
+  ],
+  "followUp": [
+    "exception-scan"
+  ]
+}

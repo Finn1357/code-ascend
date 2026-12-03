@@ -1,0 +1,14 @@
+{
+  "id": "fault-lines",
+  "title": "Fault Lines",
+  "summary": "try, catch, finally and throw, checked versus unchecked exceptions, custom exceptions, and Optional for values that may be missing.",
+  "items": [
+    "lesson:exceptions",
+    "challenge:finally-trace",
+    "challenge:power-parse",
+    "challenge:silent-failure",
+    "challenge:exception-scan",
+    "lesson:optional",
+    "challenge:crew-lookup"
+  ]
+}

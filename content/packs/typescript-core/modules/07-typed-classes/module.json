@@ -1,0 +1,13 @@
+{
+  "id": "typed-classes",
+  "title": "Typed Classes",
+  "summary": "Classes that implement interfaces, readonly and private versus #private — and intersection types that combine several types into one.",
+  "items": [
+    "lesson:classes-in-typescript",
+    "challenge:private-trace",
+    "challenge:dock-registry",
+    "challenge:access-violation",
+    "lesson:intersection-types",
+    "challenge:merge-profiles"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "id": "object-forge",
+  "title": "Object Forge",
+  "summary": "Classes with fields and constructors, references, records, and the equals/hashCode contract.",
+  "items": [
+    "lesson:classes-and-objects",
+    "challenge:object-trace",
+    "challenge:fuel-cell",
+    "lesson:records-and-equality",
+    "challenge:cargo-manifest",
+    "challenge:duplicate-ghosts"
+  ]
+}

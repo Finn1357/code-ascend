@@ -3,9 +3,21 @@
 ## Unreleased — Phase 4 "Multiverse": Java (in progress)
 
 - **Java engine** ([ADR 0014](docs/adr/0014-java-as-a-fourth-language.md)): detection of a JDK 17+ (`codeAscend.execution.javaPath`, PATH, `JAVA_HOME`; clear messages for an old Java or a runtime without compiler), a trusted harness that compiles mission files in memory and runs the usual test kinds by reflection (typed argument conversion including generics, arrays and records), Java test previews, a Java sandbox, Docker image `eclipse-temurin:21-jdk`.
-- **Not playable yet:** there is no Java course in the extension. The harness has not been executed — no JDK was available while it was written. The first module exists as a draft (`content/drafts/java-core`) and ships only after its outputs came from real runs and every test passed with a JDK.
+- **Not playable yet:** there is no Java course in the extension. The harness has not been executed — no JDK was available while it was written. The course *Iron Protocol* exists as a draft (`content/drafts/java-core`, now **6 modules, 10 lessons, 23 missions**: control flow and switch expressions, loops, arrays and collections, maps and sets, classes, records and equality, exceptions, Optional, and the boss *The Iron Colossus*) and ships only after its outputs came from real runs and every test passed with a JDK.
+- The Java harness now formats with `Locale.ROOT`, so `String.format("%.1f", …)` prints `2.5` on every machine (a German system would print `2,5`).
+- `npm run drafts:fill` / `npm run drafts:test` verify a course draft exactly like a shipped pack; the test fails when the draft's language has no toolchain on the machine.
 - NEXUS (the AI assistant, Phase 3) is postponed at the owner's request.
 - The released VSIX packages are now versioned in the repository.
+
+### New content (verified by real runs, not released yet)
+
+**47 lessons (was 41), 113 missions (was 100).**
+
+- **Python — *Data Files*:** JSON & CSV (what changes on the way to text and back, broken input, `csv.DictReader`/`DictWriter`), Files & Paths (`pathlib`, encodings, `glob`); missions *JSON Round Trip*, *Crew CSV*, *Config Loader* (alias, swallowed error, shallow copy) and *Download Sorter*.
+- **JavaScript — *Object Lab*:** Classes & `this` (`#private` fields, getters, `static`, `extends`, lost `this`), JSON (what `stringify` drops or converts, revivers, `SyntaxError`); missions *This Trace*, *Squad Roster*, *Lost This*, *JSON Trace* and *Save File* — the first `complete-code` mission in JavaScript.
+- **TypeScript — *Typed Classes*:** Classes in TypeScript (`implements`, `readonly`, `private` versus `#private` after type erasure, why parameter properties are not erasable), Intersection Types (`A & B` versus `A | B`); missions *Private Trace*, *Dock Registry*, *Access Violation* and *Merge Profiles*.
+- Every new item sits on a new leaf skill node (`py.data-formats`, `py.files`, `js.classes`, `js.json`, `ts.classes`, `ts.intersections`), so existing saves keep their unlocked nodes.
+- [docs/TOOLCHAINS.md](docs/TOOLCHAINS.md): official download pages and `winget` commands for every toolchain (Python, Node.js, a JDK, and the planned .NET, Go, Rust, C/C++).
 
 ## 0.9.0 — "Knowledge Expansion" (2026-11-29)
 

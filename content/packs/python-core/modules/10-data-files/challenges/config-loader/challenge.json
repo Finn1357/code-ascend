@@ -1,0 +1,94 @@
+{
+  "id": "config-loader",
+  "type": "fix-bug",
+  "title": "Config Loader",
+  "difficulty": 3,
+  "minutes": 12,
+  "skills": [
+    "py.data-formats",
+    "py.exceptions"
+  ],
+  "objective": "Fix a dictionary that is changed through an alias, a swallowed JSON error and a shallow copy that shares a list.",
+  "briefing": "- **`load_config(text)`** — `DEFAULTS`, overridden by the settings in the JSON text. Broken JSON raises `ValueError`. `DEFAULTS` itself must **never** change.\n- **`add_plugin(config, name)`** — a **new** config with the plugin added (once); the config you pass in stays as it was.\n\nThree bugs. Each test that fails points at one of them.",
+  "story": "After loading one player's config, every new player started with volume 11 and a plugin nobody installed. And a corrupted file was quietly accepted as \"defaults\".",
+  "hints": [
+    "Which object does `config = DEFAULTS` create? (None — it is a second name for the same dict.)",
+    "`except …: pass` hides broken files. And `dict(config)` copies the dict — but not the list inside it.",
+    "Start from a copy: `{**DEFAULTS, \"plugins\": list(DEFAULTS[\"plugins\"])}`; re-raise as `ValueError` (or let the `JSONDecodeError` through — it is a `ValueError`); in `add_plugin`, give the new config its own list: `new[\"plugins\"] = list(config[\"plugins\"])`."
+  ],
+  "explanation": "Assignment never copies: `config = DEFAULTS` made `update` change the module's defaults for everybody. Swallowing `JSONDecodeError` turned a broken file into a silent success — raising `ValueError` (with `from error` to keep the cause) makes the problem visible where it happens. `dict(config)` is a **shallow** copy: the new dict holds the very same `plugins` list, so appending changed the original config too. Copy every mutable value you intend to change.",
+  "starter": "starter.py",
+  "solution": "solution.py",
+  "bugCount": 3,
+  "tests": [
+    {
+      "id": "load",
+      "name": "overrides the defaults",
+      "kind": "call",
+      "function": "load_config",
+      "args": [
+        "{\"volume\": 8}"
+      ],
+      "expected": {
+        "volume": 8,
+        "theme": "neon",
+        "plugins": []
+      }
+    },
+    {
+      "id": "defaults-kept",
+      "name": "DEFAULTS stay untouched",
+      "kind": "expr",
+      "setup": "load_config('{\"volume\": 11}')",
+      "expr": "DEFAULTS[\"volume\"]",
+      "expected": 5
+    },
+    {
+      "id": "broken",
+      "name": "broken JSON is an error",
+      "kind": "raises",
+      "function": "load_config",
+      "args": [
+        "{volume: 8}"
+      ],
+      "exception": "ValueError"
+    },
+    {
+      "id": "plugin",
+      "name": "add_plugin leaves the given config alone",
+      "kind": "expr",
+      "setup": "base = load_config('{}')\nnew = add_plugin(base, 'radar')",
+      "expr": "[new[\"plugins\"], base[\"plugins\"]]",
+      "expected": [
+        [
+          "radar"
+        ],
+        []
+      ]
+    },
+    {
+      "id": "plugin-once",
+      "name": "a plugin is added once",
+      "kind": "expr",
+      "expr": "add_plugin(add_plugin(load_config('{}'), 'radar'), 'radar')[\"plugins\"]",
+      "expected": [
+        "radar"
+      ],
+      "hidden": true,
+      "hint": "Check before you append."
+    },
+    {
+      "id": "defaults-plugins",
+      "name": "the default plugin list stays empty",
+      "kind": "expr",
+      "setup": "add_plugin(load_config('{}'), 'sonar')",
+      "expr": "DEFAULTS[\"plugins\"]",
+      "expected": [],
+      "hidden": true,
+      "hint": "A copy of DEFAULTS still shares its list unless you copy the list too."
+    }
+  ],
+  "followUp": [
+    "download-sorter"
+  ]
+}

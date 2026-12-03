@@ -1,0 +1,24 @@
+{
+  "id": "json-roundtrip",
+  "type": "predict-output",
+  "title": "JSON Round Trip",
+  "difficulty": 2,
+  "minutes": 6,
+  "skills": [
+    "py.data-formats"
+  ],
+  "objective": "Predict how Python values look as JSON text and what comes back after loading.",
+  "briefing": "Read the program and type **exactly** what it prints. Watch the keys, the tuple and the umlauts.",
+  "story": "The station saved its state to JSON and loaded it again. The diff tool insists nothing is the same.",
+  "hints": [
+    "JSON writes `True` as `true`, `None` as `null` and a tuple as an array. The integer key `1` becomes the string `\"1\"`.",
+    "After loading, `tags` is a list and the key is `\"1\"` — so is `back` still equal to `data`?",
+    "By default `json.dumps` escapes every non-ASCII character as `\\uXXXX`; `ensure_ascii=False` keeps them."
+  ],
+  "explanation": "`json.dumps` writes Python values in JSON spelling: `true`, `null`, arrays for tuples, and string keys only — the key `1` becomes `\"1\"`. Loading cannot undo that: `tags` comes back as a `list` and the key as `\"1\"`, so the round trip is **not** equal to the original. Non-ASCII characters are escaped unless `ensure_ascii=False`. JSON numbers with a decimal point become `float`, and a quoted `\"3\"` stays a string.",
+  "snippet": "snippet.py",
+  "expected": "{\"id\": 7, \"tags\": [\"a\", \"b\"], \"1\": \"one\", \"ok\": true, \"none\": null}\nFalse one list\n\"Gr\\u00fc\\u00dfe\" \"Grüße\"\n[1, 2.0, '3']\n",
+  "followUp": [
+    "crew-csv"
+  ]
+}

@@ -1,0 +1,145 @@
+{
+  "id": "crew-roster",
+  "type": "write-code",
+  "title": "Crew Roster",
+  "difficulty": 3,
+  "minutes": 14,
+  "skills": [
+    "java.maps",
+    "java.collections"
+  ],
+  "objective": "Clean and de-duplicate with a sorted set, and group values with a map of lists.",
+  "briefing": "- **`uniqueSorted(List<String> callsigns)`** — every callsign trimmed and in capitals, each one **once**, sorted alphabetically; entries that are blank after trimming are dropped\n- **`byDeck(List<String> assignments)`** — assignments look like `\"NOVA:2\"`; return a map from the deck **number** to the names on that deck, names in input order",
+  "story": "Three shifts typed the crew list by hand. Now NOVA appears as \"nova \", \" Nova\" and \"NOVA\", and nobody knows who sleeps on which deck.",
+  "examples": [
+    {
+      "call": "uniqueSorted(List.of(\" vega\", \"NOVA\", \"nova \", \"orion\"))",
+      "result": "[NOVA, ORION, VEGA]"
+    },
+    {
+      "call": "byDeck(List.of(\"NOVA:2\", \"VEGA:1\", \"ORION:2\"))",
+      "result": "{1=[VEGA], 2=[NOVA, ORION]}"
+    }
+  ],
+  "hints": [
+    "A `TreeSet` keeps each value once and sorted. `trim()` removes the spaces, `toUpperCase()` makes capitals, `isEmpty()` spots blanks.",
+    "For `byDeck`, split each assignment at `:` and turn the deck into an `int` with `Integer.parseInt`.",
+    "`decks.computeIfAbsent(deck, d -> new ArrayList<>()).add(name)` creates the list for a new deck and adds to it in one line."
+  ],
+  "explanation": "Cleaning first (`trim`, `toUpperCase`) makes the three spellings of NOVA equal, and a `TreeSet` then keeps each once and sorted — `new ArrayList<>(set)` turns it back into a list. Grouping is a map of lists: `computeIfAbsent` returns the existing list for a known deck or creates a new one, so no `if (!map.containsKey(...))` is needed.",
+  "starter": "starter.java",
+  "solution": "solution.java",
+  "tests": [
+    {
+      "id": "unique",
+      "name": "cleans, de-duplicates and sorts",
+      "kind": "call",
+      "function": "uniqueSorted",
+      "args": [
+        [
+          " vega",
+          "NOVA",
+          "nova ",
+          "orion"
+        ]
+      ],
+      "expected": [
+        "NOVA",
+        "ORION",
+        "VEGA"
+      ]
+    },
+    {
+      "id": "unique-empty",
+      "name": "an empty roster",
+      "kind": "call",
+      "function": "uniqueSorted",
+      "args": [
+        []
+      ],
+      "expected": []
+    },
+    {
+      "id": "unique-blank",
+      "name": "blank entries are dropped",
+      "kind": "call",
+      "function": "uniqueSorted",
+      "args": [
+        [
+          "   ",
+          "rigel"
+        ]
+      ],
+      "expected": [
+        "RIGEL"
+      ],
+      "hidden": true,
+      "hint": "An entry that is empty after trimming is not a callsign."
+    },
+    {
+      "id": "decks",
+      "name": "groups by deck",
+      "kind": "call",
+      "function": "byDeck",
+      "args": [
+        [
+          "NOVA:2",
+          "VEGA:1",
+          "ORION:2"
+        ]
+      ],
+      "expected": {
+        "1": [
+          "VEGA"
+        ],
+        "2": [
+          "NOVA",
+          "ORION"
+        ]
+      }
+    },
+    {
+      "id": "decks-empty",
+      "name": "no assignments",
+      "kind": "call",
+      "function": "byDeck",
+      "args": [
+        []
+      ],
+      "expected": {}
+    },
+    {
+      "id": "decks-number",
+      "name": "deck numbers with two digits",
+      "kind": "call",
+      "function": "byDeck",
+      "args": [
+        [
+          "ATLAS:10",
+          "LYRA:10"
+        ]
+      ],
+      "expected": {
+        "10": [
+          "ATLAS",
+          "LYRA"
+        ]
+      },
+      "hidden": true,
+      "hint": "The part after the colon is the whole deck number."
+    }
+  ],
+  "bonus": [
+    {
+      "id": "compute-if-absent",
+      "title": "Group with computeIfAbsent",
+      "rule": {
+        "rule": "require-call",
+        "name": "computeIfAbsent"
+      }
+    }
+  ],
+  "followUp": [
+    "collection-scan"
+  ]
+}

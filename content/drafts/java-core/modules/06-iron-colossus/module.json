@@ -1,0 +1,8 @@
+{
+  "id": "iron-colossus",
+  "title": "The Iron Colossus",
+  "summary": "Boss: the foundry core — fix planted bugs, rebuild a parser with records and exceptions, survive the hidden purge.",
+  "items": [
+    "challenge:iron-colossus"
+  ]
+}

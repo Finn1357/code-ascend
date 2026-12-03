@@ -1,17 +1,18 @@
 # CODE//ASCEND — Content backlog & competence matrix
 
-Last updated: 2026-11-29 · 0.9.0. Every item must follow [CONTENT_SCHEMA.md](CONTENT_SCHEMA.md) and pass `npm run test:content` (solutions pass, starters fail, every output from real execution — fill placeholders with `npm run content:fill`).
+Last updated: 2026-12-03 · 0.9.0 + unreleased modules *Data Files* (Python), *Object Lab* (JavaScript), *Typed Classes* (TypeScript); Java course drafted. Every item must follow [CONTENT_SCHEMA.md](CONTENT_SCHEMA.md) and pass `npm run test:content` (solutions pass, starters fail, every output from real execution — fill placeholders with `npm run content:fill`).
 
 **Rule for every new item:** place it where it belongs didactically, but give it a **new leaf skill node** as its first skill. A node is fulfilled only when all of its items are done — adding an item to an existing node would re-lock its dependents in existing saves.
 
-## Inventory (0.9.0, counted from the packs)
+## Inventory (2026-12-03, counted from the packs)
 
 | Course | Lessons | Missions | Projects | Mission types used |
 |---|---|---|---|---|
-| Python — Genesis Protocol | 22 | 50 | *Neon Market* (guided), *The Blackout Protocol* (semi-guided) | all 14 types |
-| JavaScript — Neon Runtime | 11 | 30 | *Signal Archive* (capstone), *Crew Ledger* (independent) | 12 types — no `complete-code`, no `optimize` yet |
-| TypeScript — Type Grid | 8 | 20 | *Dispatch Board* (capstone) | 10 types — no `complete-code`, `algorithm`, `optimize`, `broken-system` yet |
-| **Total** | **41** | **100** | **5** (guided, semi-guided, independent, 2 capstones) | |
+| Python — Genesis Protocol | 24 | 54 | *Neon Market* (guided), *The Blackout Protocol* (semi-guided) | all 14 types |
+| JavaScript — Neon Runtime | 13 | 35 | *Signal Archive* (capstone), *Crew Ledger* (independent) | 13 types — no `optimize` yet |
+| TypeScript — Type Grid | 10 | 24 | *Dispatch Board* (capstone) | 10 types — no `complete-code`, `algorithm`, `optimize`, `broken-system` yet |
+| **Total** | **47** | **113** | **5** (guided, semi-guided, independent, 2 capstones) | |
+| Java — Iron Protocol (**draft**, not shipped, unverified) | 10 | 23 | — | predict, quiz, write, fix, algorithm, boss |
 
 
 ## Competence matrix (gap analysis, 0.9.0)
@@ -41,8 +42,9 @@ Legend: ✅ taught with a lesson **and** practised in missions · 🟡 touched (
 | Decorators | ✅ | decorators, Decorator Trace, Audit Trail |
 | Testing | 🟡 | test-writing mission Cargo Tests; **no lesson** on `unittest`/assertions |
 | Modules & packages (own modules, `import`, `__name__`) | 🟡 | used in Network Reconstruction / Blackout Protocol; **no lesson** |
-| Files & paths | 🟡 | shown in context-managers (temp files); **no mission** (`pathlib`, CSV/JSON files) |
-| JSON, CSV, standard library tour | ❌ | `json`, `csv`, `collections.Counter`, `datetime` |
+| Files & paths | ✅ | files-and-paths (`pathlib`, encodings, `glob`), Download Sorter |
+| JSON, CSV | ✅ | json-and-csv, JSON Round Trip, Crew CSV, Config Loader |
+| Standard library tour | ❌ | `collections.Counter`, `datetime` |
 | Algorithms & complexity | 🟡 | thinking-in-complexity, System Overload; more algorithm missions |
 | Practical automation | ❌ | renaming files, parsing reports, small CLI tools (`argparse`) |
 
@@ -61,11 +63,11 @@ Legend: ✅ taught with a lesson **and** practised in missions · 🟡 touched (
 | Error handling | ✅ | objects-and-errors, Safe Config, Relay Retry |
 | ES modules | ✅ | modules, Import Fault, Signal Archive |
 | Promises, async/await, event loop | ✅ | async-and-the-event-loop, Queue Order, Relay Retry, Forgotten Await |
-| JSON & data validation | 🟡 | Safe Config, Form Reader; **no lesson** on JSON.parse/stringify pitfalls |
+| JSON & data validation | ✅ | json (lesson), JSON Trace, Save File, Safe Config, Form Reader |
 | Testing | 🟡 | Frequency Tests (test writing); **no lesson** |
-| Classes & `this` | ❌ | classes, `this` binding, getters |
+| Classes & `this` | ✅ | classes-and-this, This Trace, Squad Roster, Lost This |
 | Higher-order functions in depth | 🟡 | callbacks, function factories partly in closures; composition missing |
-| `complete-code` missions | ❌ | the type exists for Python only so far |
+| `complete-code` missions | ✅ | Save File |
 
 ### TypeScript
 
@@ -81,8 +83,8 @@ Legend: ✅ taught with a lesson **and** practised in missions · 🟡 touched (
 | Result pattern, type-safe errors | ✅ | result-types, Result Pipeline, Dispatch Board |
 | Modules, `import type`, Node type stripping | ✅ | modules-and-types, Dispatch Board |
 | Type-safe testing | 🟡 | Shield Grid (test writing); no lesson |
-| Intersection types | 🟡 | mentioned nowhere in depth — add to a lesson |
-| Classes in TypeScript (fields, `private`, `implements`) | ❌ | — |
+| Intersection types | ✅ | intersection-types, Merge Profiles |
+| Classes in TypeScript (fields, `private`, `implements`) | ✅ | classes-in-typescript, Private Trace, Dock Registry, Access Violation |
 | Mapped & conditional types | ❌ | advanced; after classes |
 
 ## P1 — next content (0.10.x)
@@ -91,13 +93,17 @@ Legend: ✅ taught with a lesson **and** practised in missions · 🟡 touched (
 |---|---|---|---|
 | Testing basics (`unittest`, arrange/act/assert) | Python | lesson + write | test-writing missions exist without a lesson |
 | Your own modules & `__name__ == "__main__"` | Python | lesson + broken-system | used by projects, never taught |
-| Files, JSON & CSV with `pathlib` | Python | lesson + 2 missions | practical automation starts here |
-| JSON pitfalls & validation | JavaScript | lesson + write | dates, `undefined`, reviver/replacer |
-| Classes & `this` | JavaScript | lesson + fix (lost `this`) | common runtime bug |
-| A `complete-code` mission | JavaScript | complete | variety |
-| Classes in TypeScript | TypeScript | lesson + write | `private`, `readonly`, `implements` |
-| Intersection types | TypeScript | add to utility-types or a new lesson | — |
+| ~~Files, JSON & CSV with `pathlib`~~ | Python | ✅ 2026-12-03 — module *Data Files* | |
+| ~~JSON pitfalls & validation~~ | JavaScript | ✅ 2026-12-03 — module *Object Lab* | |
+| ~~Classes & `this`~~ | JavaScript | ✅ 2026-12-03 — module *Object Lab* | |
+| ~~A `complete-code` mission~~ | JavaScript | ✅ 2026-12-03 — *Save File* | |
+| ~~Classes in TypeScript~~ | TypeScript | ✅ 2026-12-03 — module *Typed Classes* | |
+| ~~Intersection types~~ | TypeScript | ✅ 2026-12-03 — module *Typed Classes* | |
 | Second operation chain (JS or TS) | JS/TS | chain | Operation Blackout exists for Python only |
+
+## Java (draft `content/drafts/java-core`)
+
+Covered by the draft: syntax, static types, methods, decisions & switch expressions, loops & StringBuilder, arrays & lists, maps & sets, classes & objects, records & equals/hashCode, exceptions, Optional, a boss. **Blocked until a JDK 17+ is installed:** filling outputs, compiling and testing every solution (`npm run drafts:fill`, `npm run drafts:test`). Next Java topics after that: interfaces & inheritance, generics in depth, streams & lambdas, a guided project, Java test-writing (needs the mutation mode in the Java harness).
 
 ## P2
 

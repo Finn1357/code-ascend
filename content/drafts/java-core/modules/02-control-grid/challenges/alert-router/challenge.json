@@ -1,0 +1,132 @@
+{
+  "id": "alert-router",
+  "type": "write-code",
+  "title": "Alert Router",
+  "difficulty": 2,
+  "minutes": 10,
+  "skills": [
+    "java.control",
+    "java.methods"
+  ],
+  "objective": "Map strings to numbers with a switch expression and reuse one method inside another.",
+  "briefing": "- **`priority(String level)`** — `\"critical\"` or `\"fatal\"` → `3`, `\"warning\"` → `2`, `\"info\"` or `\"notice\"` → `1`, anything else → `0`\n- **`route(String level, boolean onCall)`** — priority 3 → `\"page\"`; priority 2 → `\"page\"` when someone is on call, otherwise `\"ticket\"`; priority 1 → `\"log\"`; priority 0 → `\"drop\"`",
+  "story": "Every alert in the station wakes the whole crew. The duty officer wants a router that knows what can wait.",
+  "examples": [
+    {
+      "call": "priority(\"fatal\")",
+      "result": "3"
+    },
+    {
+      "call": "route(\"warning\", false)",
+      "result": "\"ticket\""
+    }
+  ],
+  "hints": [
+    "A switch expression returns a value: `return switch (level) { case \"a\", \"b\" -> 1; default -> 0; };`",
+    "Several labels can share one case: `case \"critical\", \"fatal\" -> 3;`",
+    "In `route`, switch over `priority(level)` and use `onCall ? \"page\" : \"ticket\"` for priority 2."
+  ],
+  "explanation": "A switch expression maps each label to a value and must cover everything, so `default` handles unknown levels. `route` does not repeat the string rules — it switches over the number `priority` returns, so a new alert level only has to be added in one place.",
+  "starter": "starter.java",
+  "solution": "solution.java",
+  "tests": [
+    {
+      "id": "critical",
+      "name": "critical is priority 3",
+      "kind": "call",
+      "function": "priority",
+      "args": [
+        "critical"
+      ],
+      "expected": 3
+    },
+    {
+      "id": "shared",
+      "name": "fatal shares the branch",
+      "kind": "call",
+      "function": "priority",
+      "args": [
+        "fatal"
+      ],
+      "expected": 3
+    },
+    {
+      "id": "notice",
+      "name": "notice is priority 1",
+      "kind": "call",
+      "function": "priority",
+      "args": [
+        "notice"
+      ],
+      "expected": 1
+    },
+    {
+      "id": "unknown",
+      "name": "unknown levels",
+      "kind": "call",
+      "function": "priority",
+      "args": [
+        "debug"
+      ],
+      "expected": 0,
+      "hidden": true,
+      "hint": "Everything that is not listed has priority 0."
+    },
+    {
+      "id": "page-on-call",
+      "name": "a warning pages the on-call engineer",
+      "kind": "call",
+      "function": "route",
+      "args": [
+        "warning",
+        true
+      ],
+      "expected": "page"
+    },
+    {
+      "id": "ticket",
+      "name": "a warning without on-call becomes a ticket",
+      "kind": "call",
+      "function": "route",
+      "args": [
+        "warning",
+        false
+      ],
+      "expected": "ticket"
+    },
+    {
+      "id": "log",
+      "name": "info is logged",
+      "kind": "call",
+      "function": "route",
+      "args": [
+        "info",
+        true
+      ],
+      "expected": "log"
+    },
+    {
+      "id": "drop",
+      "name": "noise is dropped",
+      "kind": "call",
+      "function": "route",
+      "args": [
+        "noise",
+        true
+      ],
+      "expected": "drop",
+      "hidden": true,
+      "hint": "Priority 0 means nobody needs to see it."
+    }
+  ],
+  "quality": [
+    {
+      "rule": "require-call",
+      "name": "priority",
+      "message": "Call priority(...) in route instead of repeating the level names."
+    }
+  ],
+  "followUp": [
+    "access-denied"
+  ]
+}

@@ -4,7 +4,7 @@
  * - challenge.json: "expected": "?fill" (predict-output) and "evidence.stdout": "?fill" (debug-detective)
  * Runs through the same executors as test/content, so nothing is typed in by hand.
  *
- * Usage: npm run content:fill — then review the diff and run npm run test:content, which checks every
+ * Usage: npm run content:fill (shipped packs) or npm run drafts:fill (content/drafts) — then review the diff and run npm run test:content, which checks every
  * output again independently. Not part of `npm test` (see vitest.authoring.config.mts).
  */
 import { promises as fsp } from 'node:fs';
@@ -14,7 +14,7 @@ import { LANGUAGE_INFO, languageForFence, type LanguageId } from '../../src/core
 import type { CodeExecutor } from '../../src/core/execution/harnessExecutor';
 import { findNode, nodeExecutor, typescriptExecutor } from '../helpers/node';
 import { findJava, javaExecutor } from '../helpers/java';
-import { PACKS, executor as pythonExecutor, findPython, tempDir } from '../helpers/python';
+import { CONTENT_ROOT, executor as pythonExecutor, findPython, tempDir } from '../helpers/python';
 
 async function walk(dir: string, out: string[] = []): Promise<string[]> {
   for (const e of await fsp.readdir(dir, { withFileTypes: true })) {
@@ -48,7 +48,7 @@ it('fills placeholders with real output', async () => {
     return { stdout: o.result?.run?.stdout ?? '', error: o.result?.run?.error };
   };
   const report: string[] = [];
-  for (const file of await walk(PACKS)) {
+  for (const file of await walk(CONTENT_ROOT)) {
     const text = await fsp.readFile(file, 'utf8');
     if (!text.includes('?fill')) continue;
     const packLanguage: LanguageId = file.includes('python-core') ? 'python' : file.includes('typescript-core') ? 'typescript' : file.includes('java-core') ? 'java' : 'javascript';

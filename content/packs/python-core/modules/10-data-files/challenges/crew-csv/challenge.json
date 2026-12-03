@@ -1,0 +1,148 @@
+{
+  "id": "crew-csv",
+  "type": "write-code",
+  "title": "Crew CSV",
+  "difficulty": 3,
+  "minutes": 14,
+  "skills": [
+    "py.data-formats",
+    "py.dicts"
+  ],
+  "objective": "Read CSV into typed dictionaries and write dictionaries back to CSV with the csv module.",
+  "briefing": "The roster is CSV text with the header `name,deck,rank`.\n\n- **`parse_roster(text)`** — a list of dicts `{\"name\": str, \"deck\": int, \"rank\": int}`; names without surrounding spaces\n- **`to_csv(rows)`** — the CSV text for such a list: header first, `\\n` line endings; names with commas must survive (the `csv` module quotes them)\n- **`highest_rank(text)`** — the name with the highest rank (the first one wins a tie), or `None` for a roster without rows",
+  "story": "Personnel exports the crew list from a spreadsheet. The import script sorted rank 10 below rank 9 and split LYRA, JR into two people.",
+  "examples": [
+    {
+      "call": "parse_roster(\"name,deck,rank\\nNOVA,2,3\\n\")",
+      "result": "[{'name': 'NOVA', 'deck': 2, 'rank': 3}]"
+    },
+    {
+      "call": "to_csv([{\"name\": \"VEGA\", \"deck\": 3, \"rank\": 1}])",
+      "result": "'name,deck,rank\\nVEGA,3,1\\n'"
+    }
+  ],
+  "hints": [
+    "`csv.DictReader(io.StringIO(text))` gives one dict per row, every value a string — convert `deck` and `rank` with `int()` and `strip()` the name.",
+    "For writing: `csv.DictWriter(out, fieldnames=[\"name\", \"deck\", \"rank\"], lineterminator=\"\\n\")` with `out = io.StringIO()`, then `writeheader()`, `writerows(rows)` and `out.getvalue()`.",
+    "`highest_rank` reuses `parse_roster` and keeps the best row so far — replace it only when a rank is strictly higher."
+  ],
+  "explanation": "The `csv` module knows the format's rules — quoting values with commas, header rows, line endings — so the code only converts types. Everything read from CSV is text; converting right after reading means the rest of the program works with real numbers (and rank 10 sorts after 9). `io.StringIO` makes a string behave like a file, so the same code works with `open(path, newline=\"\", encoding=\"utf-8\")` later.",
+  "starter": "starter.py",
+  "solution": "solution.py",
+  "tests": [
+    {
+      "id": "parse",
+      "name": "parses rows with numbers",
+      "kind": "call",
+      "function": "parse_roster",
+      "args": [
+        "name,deck,rank\nNOVA,2,3\nORION,1,10\n"
+      ],
+      "expected": [
+        {
+          "name": "NOVA",
+          "deck": 2,
+          "rank": 3
+        },
+        {
+          "name": "ORION",
+          "deck": 1,
+          "rank": 10
+        }
+      ]
+    },
+    {
+      "id": "parse-empty",
+      "name": "a header without rows",
+      "kind": "call",
+      "function": "parse_roster",
+      "args": [
+        "name,deck,rank\n"
+      ],
+      "expected": []
+    },
+    {
+      "id": "write",
+      "name": "writes CSV text",
+      "kind": "call",
+      "function": "to_csv",
+      "args": [
+        [
+          {
+            "name": "VEGA",
+            "deck": 3,
+            "rank": 1
+          }
+        ]
+      ],
+      "expected": "name,deck,rank\nVEGA,3,1\n"
+    },
+    {
+      "id": "write-comma",
+      "name": "a name with a comma is quoted",
+      "kind": "call",
+      "function": "to_csv",
+      "args": [
+        [
+          {
+            "name": "LYRA, JR",
+            "deck": 1,
+            "rank": 2
+          }
+        ]
+      ],
+      "expected": "name,deck,rank\n\"LYRA, JR\",1,2\n"
+    },
+    {
+      "id": "highest",
+      "name": "the highest rank, as a number",
+      "kind": "call",
+      "function": "highest_rank",
+      "args": [
+        "name,deck,rank\nNOVA,2,9\nORION,1,10\n"
+      ],
+      "expected": "ORION"
+    },
+    {
+      "id": "highest-none",
+      "name": "no rows, no name",
+      "kind": "call",
+      "function": "highest_rank",
+      "args": [
+        "name,deck,rank\n"
+      ],
+      "expected": null
+    },
+    {
+      "id": "spaces",
+      "name": "names lose their spaces",
+      "kind": "call",
+      "function": "parse_roster",
+      "args": [
+        "name,deck,rank\n NOVA ,2,3\n"
+      ],
+      "expected": [
+        {
+          "name": "NOVA",
+          "deck": 2,
+          "rank": 3
+        }
+      ],
+      "hidden": true,
+      "hint": "strip() the name."
+    },
+    {
+      "id": "round-trip",
+      "name": "to_csv and parse_roster fit together",
+      "kind": "expr",
+      "setup": "rows = [{\"name\": \"LYRA, JR\", \"deck\": 1, \"rank\": 2}, {\"name\": \"ATLAS\", \"deck\": 4, \"rank\": 7}]",
+      "expr": "parse_roster(to_csv(rows)) == rows",
+      "expected": true,
+      "hidden": true,
+      "hint": "Whatever to_csv writes, parse_roster must read back unchanged."
+    }
+  ],
+  "followUp": [
+    "config-loader"
+  ]
+}

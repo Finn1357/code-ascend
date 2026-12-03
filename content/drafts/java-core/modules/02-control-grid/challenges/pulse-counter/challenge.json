@@ -1,0 +1,174 @@
+{
+  "id": "pulse-counter",
+  "type": "algorithm",
+  "title": "Pulse Counter",
+  "difficulty": 3,
+  "minutes": 14,
+  "skills": [
+    "java.loops",
+    "java.control"
+  ],
+  "objective": "Walk an array once per question: count, track a running streak, compare neighbours.",
+  "briefing": "Three questions about an `int[]` of sensor readings:\n\n- **`countAbove(readings, threshold)`** — how many readings are strictly above `threshold`\n- **`longestRun(readings, threshold)`** — the longest run of **consecutive** readings above `threshold` (`0` if there is none)\n- **`firstSpike(readings, jump)`** — the index of the first reading that is at least `jump` higher than the reading before it, or `-1`\n\nEach method should walk the array once — the hidden test sends 300 000 readings.",
+  "story": "The reactor pulses. Engineering wants three numbers from every pulse log, and the logs are long.",
+  "examples": [
+    {
+      "call": "countAbove(new int[] {3, 8, 9, 2, 7}, 5)",
+      "result": "3"
+    },
+    {
+      "call": "longestRun(new int[] {3, 8, 9, 2, 7}, 5)",
+      "result": "2"
+    },
+    {
+      "call": "firstSpike(new int[] {1, 2, 10, 11}, 5)",
+      "result": "2"
+    }
+  ],
+  "hints": [
+    "`countAbove` is a for-each loop with a counter. `firstSpike` needs the index, so it uses a counting loop that starts at 1.",
+    "For `longestRun`, keep two counters: the current streak and the best streak so far. A reading at or below the threshold resets the current streak.",
+    "`current++; best = Math.max(best, current);` above the threshold, `current = 0;` otherwise. In `firstSpike` compare `readings[i] - readings[i - 1]` with `jump`."
+  ],
+  "explanation": "All three answers come from one pass over the array. `longestRun` is the classic streak pattern: a running counter that resets, and a maximum that remembers the best value seen. `firstSpike` starts at index 1 because it compares each reading with its predecessor — starting at 0 would read `readings[-1]`.",
+  "starter": "starter.java",
+  "solution": "solution.java",
+  "tests": [
+    {
+      "id": "count",
+      "name": "counts readings above the threshold",
+      "kind": "call",
+      "function": "countAbove",
+      "args": [
+        [
+          3,
+          8,
+          9,
+          2,
+          7
+        ],
+        5
+      ],
+      "expected": 3
+    },
+    {
+      "id": "count-strict",
+      "name": "equal to the threshold is not above",
+      "kind": "call",
+      "function": "countAbove",
+      "args": [
+        [
+          5,
+          5,
+          6
+        ],
+        5
+      ],
+      "expected": 1
+    },
+    {
+      "id": "run",
+      "name": "the longest run",
+      "kind": "call",
+      "function": "longestRun",
+      "args": [
+        [
+          3,
+          8,
+          9,
+          2,
+          7
+        ],
+        5
+      ],
+      "expected": 2
+    },
+    {
+      "id": "run-empty",
+      "name": "no readings, no run",
+      "kind": "call",
+      "function": "longestRun",
+      "args": [
+        [],
+        5
+      ],
+      "expected": 0
+    },
+    {
+      "id": "run-all",
+      "name": "a run to the very end",
+      "kind": "call",
+      "function": "longestRun",
+      "args": [
+        [
+          1,
+          9,
+          9,
+          9
+        ],
+        5
+      ],
+      "expected": 3,
+      "hidden": true,
+      "hint": "Is the best streak updated when the array ends during a streak?"
+    },
+    {
+      "id": "spike",
+      "name": "the first spike",
+      "kind": "call",
+      "function": "firstSpike",
+      "args": [
+        [
+          1,
+          2,
+          10,
+          11
+        ],
+        5
+      ],
+      "expected": 2
+    },
+    {
+      "id": "no-spike",
+      "name": "no spike at all",
+      "kind": "call",
+      "function": "firstSpike",
+      "args": [
+        [
+          5,
+          5,
+          5
+        ],
+        1
+      ],
+      "expected": -1
+    },
+    {
+      "id": "single",
+      "name": "a single reading has no predecessor",
+      "kind": "call",
+      "function": "firstSpike",
+      "args": [
+        [
+          7
+        ],
+        1
+      ],
+      "expected": -1,
+      "hidden": true,
+      "hint": "Start comparing at the second reading."
+    },
+    {
+      "id": "long-log",
+      "name": "300 000 readings",
+      "kind": "expr",
+      "setup": "int[] log = new int[300000]; java.util.Arrays.fill(log, 7);",
+      "expr": "longestRun(log, 5)",
+      "expected": 300000,
+      "maxMs": 1500,
+      "hidden": true,
+      "hint": "One pass over the array is enough."
+    }
+  ],
+  "followUp": []
+}

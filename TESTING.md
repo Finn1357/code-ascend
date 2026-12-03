@@ -30,6 +30,8 @@ npm run lint:tokens       # design tokens: defined, themes complete, no raw colo
 npm run lint:format       # LF, final newline, no trailing whitespace / tabs (--fix via node scripts/check-format.mjs --fix)
 npm run check             # typecheck + all linters + npm test — what CI runs before the build
 npm run content:fill      # authoring: replace ?fill placeholders with the output of a real run
+npm run drafts:fill       # the same for course drafts in content/drafts (e.g. Java)
+npm run drafts:test       # content execution tests against content/drafts; fails without the draft's toolchain
 ```
 
 **CI:** `.github/workflows/ci.yml` runs `npm run check`, the build and (optionally) the integration tests on Windows, Linux and macOS — **on manual start only** (Actions → CI → *Run workflow*). Automatic triggers would use the owner's Actions minutes and are the owner's decision ([NEXT_STEPS.md](NEXT_STEPS.md)). Until it has run, macOS/Linux remain unverified.

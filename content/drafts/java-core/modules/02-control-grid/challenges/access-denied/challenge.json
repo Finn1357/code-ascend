@@ -1,0 +1,96 @@
+{
+  "id": "access-denied",
+  "type": "fix-bug",
+  "title": "Access Denied",
+  "difficulty": 2,
+  "minutes": 8,
+  "skills": [
+    "java.control",
+    "java.types"
+  ],
+  "objective": "Fix string comparison with == and a condition that uses the wrong logical operator.",
+  "briefing": "`canEnter(role)` should let in `\"admin\"` and `\"engineer\"`. `door(code, expected, failedAttempts)` should open only when the code is right **and** fewer than 3 attempts failed. Both are broken — one locks out the crew, the other lets in anyone.",
+  "story": "The chief engineer typed her role correctly and was refused. A minute later a stranger with the wrong code walked straight in.",
+  "hints": [
+    "The role arrives from a badge scanner — it is not the same `String` object as the literal in your code.",
+    "`==` compares objects, `equals` compares text. And should the door open when *either* condition holds?",
+    "Use `role.equals(\"admin\")`, and `&&` instead of `||` in `door`."
+  ],
+  "explanation": "`role == \"admin\"` asks whether both are the same object. A role read from a scanner (or passed in by a test) is a different object with the same text, so `==` is `false` — `equals` compares the characters. In `door`, `||` opens as soon as one condition holds, so any wrong code still opened during the first three attempts; both conditions must hold, which is `&&`.",
+  "starter": "starter.java",
+  "solution": "solution.java",
+  "bugCount": 2,
+  "tests": [
+    {
+      "id": "admin",
+      "name": "admin may enter",
+      "kind": "call",
+      "function": "canEnter",
+      "args": [
+        "admin"
+      ],
+      "expected": true
+    },
+    {
+      "id": "engineer",
+      "name": "engineer may enter",
+      "kind": "call",
+      "function": "canEnter",
+      "args": [
+        "engineer"
+      ],
+      "expected": true
+    },
+    {
+      "id": "guest",
+      "name": "guest may not",
+      "kind": "call",
+      "function": "canEnter",
+      "args": [
+        "guest"
+      ],
+      "expected": false
+    },
+    {
+      "id": "right-code",
+      "name": "the right code opens",
+      "kind": "call",
+      "function": "door",
+      "args": [
+        "7741",
+        "7741",
+        0
+      ],
+      "expected": "OPEN"
+    },
+    {
+      "id": "wrong-code",
+      "name": "a wrong code stays locked",
+      "kind": "call",
+      "function": "door",
+      "args": [
+        "0000",
+        "7741",
+        0
+      ],
+      "expected": "LOCKED"
+    },
+    {
+      "id": "too-many",
+      "name": "three failed attempts lock even the right code",
+      "kind": "call",
+      "function": "door",
+      "args": [
+        "7741",
+        "7741",
+        3
+      ],
+      "expected": "LOCKED",
+      "hidden": true,
+      "hint": "Fewer than 3 — not 3 or more."
+    }
+  ],
+  "followUp": [
+    "loop-trace"
+  ]
+}

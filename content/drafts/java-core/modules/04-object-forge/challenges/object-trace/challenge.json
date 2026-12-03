@@ -1,0 +1,24 @@
+{
+  "id": "object-trace",
+  "type": "predict-output",
+  "title": "Object Trace",
+  "difficulty": 3,
+  "minutes": 7,
+  "skills": [
+    "java.classes"
+  ],
+  "objective": "Predict what happens to objects and primitives passed to methods, and how records print and compare.",
+  "briefing": "Read the program and type **exactly** what it prints. Java passes everything **by value** — but for an object, the value is a reference.",
+  "story": "The probe was sent down twice. The log says its depth is 999. The probe says otherwise.",
+  "hints": [
+    "`b = a` copies the reference: `b.depth = 7` changes the one probe both names point to.",
+    "Inside `dive`, `p.depth += 10` changes the caller's probe. `p = new Probe(0)` only changes the local variable `p`.",
+    "`bump` gets a copy of the `int`. Records compare their components; `==` on two `new` objects is always `false`."
+  ],
+  "explanation": "A method receives a copy of each argument. For an `int` that copy is the number, so `bump` cannot change `d`. For an object it is a copy of the reference: `dive` can change the object it points to (+10 → 17), but assigning a new object to `p` only redirects the local copy — the 999 goes to a probe nobody else can see. `Point` is a record: `equals` compares x and y, and `toString` prints `Point[x=3, y=4]`.",
+  "snippet": "ObjectTrace.java",
+  "expected": "?fill",
+  "followUp": [
+    "fuel-cell"
+  ]
+}

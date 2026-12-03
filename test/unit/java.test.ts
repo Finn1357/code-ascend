@@ -133,8 +133,47 @@ describe('the Java course draft (content/drafts/java-core)', () => {
     const result = await loadPack(nodeFs(path.join(ROOT, 'content', 'drafts', 'java-core')), 'builtin');
     expect(result.issues.map((i) => `${i.path}: ${i.message}`)).toEqual([]);
     expect(result.pack?.manifest.language).toBe('java');
-    expect(result.pack?.lessons.map((l) => l.localId)).toEqual(['hello-java', 'types-and-methods']);
-    expect(result.pack?.challenges.map((c) => c.localId)).toEqual(['echo-protocol', 'type-scan', 'signal-label', 'average-drift']);
+    expect(result.pack?.lessons.map((l) => l.localId)).toEqual([
+      'hello-java',
+      'types-and-methods',
+      'decisions-and-switch',
+      'loops',
+      'arrays-and-lists',
+      'maps-and-sets',
+      'classes-and-objects',
+      'records-and-equality',
+      'exceptions',
+      'optional',
+    ]);
+    expect(result.pack?.challenges.map((c) => c.localId)).toEqual([
+      'echo-protocol',
+      'type-scan',
+      'signal-label',
+      'average-drift',
+      'switch-trace',
+      'alert-router',
+      'access-denied',
+      'loop-trace',
+      'pulse-counter',
+      'list-trace',
+      'cargo-crash',
+      'crew-roster',
+      'collection-scan',
+      'object-trace',
+      'fuel-cell',
+      'cargo-manifest',
+      'duplicate-ghosts',
+      'finally-trace',
+      'power-parse',
+      'silent-failure',
+      'exception-scan',
+      'crew-lookup',
+      'iron-colossus',
+    ]);
+    // every skill node owns at least one item, and the boss node owns the boss
+    const nodes = result.pack?.skillTree.nodes.map((n) => n.id) ?? [];
+    const owners = new Set([...(result.pack?.lessons ?? []), ...(result.pack?.challenges ?? [])].map((item) => item.skills[0]));
+    expect(nodes.filter((n) => !owners.has(n))).toEqual([]);
   });
 
   it('is not shipped and not loaded until its outputs come from a real JDK run', async () => {

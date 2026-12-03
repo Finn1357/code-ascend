@@ -1,0 +1,138 @@
+{
+  "id": "crew-lookup",
+  "type": "write-code",
+  "title": "Crew Lookup",
+  "difficulty": 3,
+  "minutes": 12,
+  "skills": [
+    "java.optional",
+    "java.collections"
+  ],
+  "objective": "Return Optional from a search and use map and orElse instead of null checks.",
+  "briefing": "- **`findByPrefix(roster, prefix)`** — the first name that starts with `prefix` as an `Optional<String>`; an **empty** `Optional` when there is none (never `null`)\n- **`describe(roster, prefix)`** — `\"found NOVA\"` for the first match, `\"no match for X\"` otherwise\n- **`matchLength(roster, prefix)`** — the length of the first matching name, `0` when there is none\n\nBuild `describe` and `matchLength` on `findByPrefix` — without `null` checks and without `get()`.",
+  "story": "Comms keeps paging crew members who left the station months ago. The lookup returned null, and somebody printed it as a name.",
+  "examples": [
+    {
+      "call": "findByPrefix(List.of(\"NOVA\", \"ORION\"), \"OR\")",
+      "result": "Optional[ORION]"
+    },
+    {
+      "call": "describe(List.of(\"NOVA\"), \"Z\")",
+      "result": "\"no match for Z\""
+    }
+  ],
+  "hints": [
+    "Loop over the roster and `return Optional.of(name)` on the first `name.startsWith(prefix)`; after the loop `return Optional.empty();`.",
+    "`map` transforms the value if there is one, `orElse` supplies the fallback.",
+    "`findByPrefix(roster, prefix).map(name -> \"found \" + name).orElse(\"no match for \" + prefix)` — and `.map(String::length).orElse(0)` for the length."
+  ],
+  "explanation": "`Optional<String>` in the signature tells every caller that \"nothing found\" is a normal outcome. `map` and `orElse` handle both cases in one expression, so there is no branch that could forget the empty case. Returning `Optional.empty()` instead of `null` keeps that promise — the hidden test calls `isPresent()` on the result.",
+  "starter": "starter.java",
+  "solution": "solution.java",
+  "tests": [
+    {
+      "id": "found",
+      "name": "finds the first match",
+      "kind": "call",
+      "function": "findByPrefix",
+      "args": [
+        [
+          "NOVA",
+          "ORION",
+          "OREN"
+        ],
+        "OR"
+      ],
+      "expected": "ORION"
+    },
+    {
+      "id": "describe-found",
+      "name": "describes a match",
+      "kind": "call",
+      "function": "describe",
+      "args": [
+        [
+          "NOVA",
+          "ORION"
+        ],
+        "NO"
+      ],
+      "expected": "found NOVA"
+    },
+    {
+      "id": "describe-none",
+      "name": "describes a miss",
+      "kind": "call",
+      "function": "describe",
+      "args": [
+        [
+          "NOVA"
+        ],
+        "Z"
+      ],
+      "expected": "no match for Z"
+    },
+    {
+      "id": "length",
+      "name": "length of the match",
+      "kind": "call",
+      "function": "matchLength",
+      "args": [
+        [
+          "NOVA",
+          "ORION"
+        ],
+        "OR"
+      ],
+      "expected": 5
+    },
+    {
+      "id": "length-none",
+      "name": "no match has length 0",
+      "kind": "call",
+      "function": "matchLength",
+      "args": [
+        [
+          "NOVA"
+        ],
+        "Q"
+      ],
+      "expected": 0
+    },
+    {
+      "id": "empty-not-null",
+      "name": "a miss is an empty Optional, not null",
+      "kind": "expr",
+      "expr": "findByPrefix(java.util.List.of(\"NOVA\"), \"X\").isPresent()",
+      "expected": false,
+      "hidden": true,
+      "hint": "Return Optional.empty(), never null."
+    },
+    {
+      "id": "empty-roster",
+      "name": "an empty roster",
+      "kind": "call",
+      "function": "describe",
+      "args": [
+        [],
+        "A"
+      ],
+      "expected": "no match for A",
+      "hidden": true,
+      "hint": "No names means no match."
+    }
+  ],
+  "quality": [
+    {
+      "rule": "require-call",
+      "name": "findByPrefix",
+      "message": "Build describe and matchLength on findByPrefix(...)."
+    },
+    {
+      "rule": "require-call",
+      "name": "orElse",
+      "message": "Unpack the Optional with orElse(...) instead of a null check."
+    }
+  ],
+  "followUp": []
+}

@@ -1,0 +1,14 @@
+{
+  "id": "control-grid",
+  "title": "Control Grid",
+  "summary": "if/else, switch expressions, string equality, loops and StringBuilder — the program decides and repeats.",
+  "items": [
+    "lesson:decisions-and-switch",
+    "challenge:switch-trace",
+    "challenge:alert-router",
+    "challenge:access-denied",
+    "lesson:loops",
+    "challenge:loop-trace",
+    "challenge:pulse-counter"
+  ]
+}

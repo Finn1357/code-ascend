@@ -1,0 +1,24 @@
+{
+  "id": "list-trace",
+  "type": "predict-output",
+  "title": "List Trace",
+  "difficulty": 2,
+  "minutes": 6,
+  "skills": [
+    "java.collections"
+  ],
+  "objective": "Predict remove by index versus remove by value, insertion at an index, and shared versus copied arrays and lists.",
+  "briefing": "Read the program and type **exactly** what it prints. Two `remove` calls look alike — they are not.",
+  "story": "The loading crane follows a list of bay numbers. Someone edited the list twice, and now the crane is heading somewhere odd.",
+  "hints": [
+    "`remove(1)` with a plain int removes the element at **index** 1.",
+    "`remove(Integer.valueOf(1))` removes the first element **equal** to 1. `add(1, 9)` inserts at index 1 and shifts the rest.",
+    "`int[] b = a;` copies the reference, not the array. `new ArrayList<>(names)` copies the list."
+  ],
+  "explanation": "`[5, 1, 4, 1]` minus index 1 is `[5, 4, 1]`; removing the value 1 leaves `[5, 4]`; inserting 9 at index 1 gives `[5, 9, 4]`. `b = a` makes both names point at one array, so `a[0]` is 99. `new ArrayList<>(names)` is a real copy — adding to it leaves `names` at 2 elements.",
+  "snippet": "ListTrace.java",
+  "expected": "?fill",
+  "followUp": [
+    "cargo-crash"
+  ]
+}

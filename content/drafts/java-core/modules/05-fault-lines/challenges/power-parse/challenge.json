@@ -1,0 +1,139 @@
+{
+  "id": "power-parse",
+  "type": "write-code",
+  "title": "Power Parse",
+  "difficulty": 3,
+  "minutes": 12,
+  "skills": [
+    "java.exceptions",
+    "java.methods"
+  ],
+  "objective": "Throw exceptions for invalid input, and catch them where a fallback is the right answer.",
+  "briefing": "Power levels arrive as text from the console.\n\n- **`parseLevel(raw)`** — the level as an `int`; spaces around it are ignored. Text that is not a whole number throws `NumberFormatException`; a number outside `0..100` throws `IllegalArgumentException`\n- **`parseOr(raw, fallback)`** — like `parseLevel`, but returns `fallback` for any invalid input\n- **`parseAll(raws)`** — every valid level, in input order; invalid entries are skipped",
+  "story": "The power console accepts anything — including \"abc\" and 250 — and passes it straight to the reactor. Time to put a gate in front of it.",
+  "examples": [
+    {
+      "call": "parseLevel(\" 42 \")",
+      "result": "42"
+    },
+    {
+      "call": "parseOr(\"x\", 5)",
+      "result": "5"
+    }
+  ],
+  "hints": [
+    "`Integer.parseInt(raw.trim())` already throws `NumberFormatException` for text — let it travel on.",
+    "`NumberFormatException` is a subclass of `IllegalArgumentException`, so one `catch (IllegalArgumentException e)` handles both kinds of invalid input.",
+    "`parseOr` and `parseAll` call `parseLevel` inside `try` and catch `IllegalArgumentException` — return the fallback, or simply do not add the value."
+  ],
+  "explanation": "`parseLevel` is strict: it reports every problem with an exception and never guesses. The callers decide what an invalid value means — `parseOr` turns it into a fallback, `parseAll` skips it. Because `NumberFormatException` extends `IllegalArgumentException`, catching the parent covers both. Reusing `parseLevel` keeps the rules in one place.",
+  "starter": "starter.java",
+  "solution": "solution.java",
+  "tests": [
+    {
+      "id": "parse",
+      "name": "parses a level with spaces",
+      "kind": "call",
+      "function": "parseLevel",
+      "args": [
+        " 42 "
+      ],
+      "expected": 42
+    },
+    {
+      "id": "not-a-number",
+      "name": "text is not a level",
+      "kind": "raises",
+      "function": "parseLevel",
+      "args": [
+        "abc"
+      ],
+      "exception": "NumberFormatException"
+    },
+    {
+      "id": "range",
+      "name": "101 is out of range",
+      "kind": "raises",
+      "function": "parseLevel",
+      "args": [
+        "101"
+      ],
+      "exception": "IllegalArgumentException"
+    },
+    {
+      "id": "or-valid",
+      "name": "parseOr with a valid level",
+      "kind": "call",
+      "function": "parseOr",
+      "args": [
+        "77",
+        0
+      ],
+      "expected": 77
+    },
+    {
+      "id": "or-fallback",
+      "name": "parseOr falls back",
+      "kind": "call",
+      "function": "parseOr",
+      "args": [
+        "x",
+        5
+      ],
+      "expected": 5
+    },
+    {
+      "id": "all",
+      "name": "parseAll skips invalid entries",
+      "kind": "call",
+      "function": "parseAll",
+      "args": [
+        [
+          "10",
+          "x",
+          "200",
+          " 30"
+        ]
+      ],
+      "expected": [
+        10,
+        30
+      ]
+    },
+    {
+      "id": "or-negative",
+      "name": "a negative level falls back too",
+      "kind": "call",
+      "function": "parseOr",
+      "args": [
+        "-3",
+        0
+      ],
+      "expected": 0,
+      "hidden": true,
+      "hint": "-3 is a number, but not a valid level."
+    },
+    {
+      "id": "empty",
+      "name": "an empty input",
+      "kind": "raises",
+      "function": "parseLevel",
+      "args": [
+        ""
+      ],
+      "exception": "NumberFormatException",
+      "hidden": true,
+      "hint": "What does parseInt do with an empty string?"
+    }
+  ],
+  "quality": [
+    {
+      "rule": "require-call",
+      "name": "parseLevel",
+      "message": "Reuse parseLevel(...) in parseOr and parseAll instead of repeating the rules."
+    }
+  ],
+  "followUp": [
+    "silent-failure"
+  ]
+}

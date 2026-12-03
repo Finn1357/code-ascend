@@ -31,6 +31,7 @@ No account. No server. No telemetry. No mandatory AI. Everything runs and stays 
 - VS Code **1.100** or newer
 - **Python 3.9+** for running Python code (lessons and quizzes work without it). Detection order: setting `codeAscend.execution.pythonPath` → `py -3` (Windows) → `python3` → `python`.
 - **JavaScript and TypeScript** need nothing extra (the TypeScript compiler ships with the extension). Detection order: setting `codeAscend.execution.nodePath` → `node` on the PATH (≥ 18) → VS Code's built-in Node runtime.
+- Official download links for every toolchain (Python, Node.js, a JDK for the upcoming Java course, and the planned languages): [docs/TOOLCHAINS.md](docs/TOOLCHAINS.md).
 
 ## Getting started
 

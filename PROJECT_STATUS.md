@@ -4,7 +4,7 @@
 >
 > **Regel:** Nach jeder Änderung am Projekt wird diese Datei aktualisiert (Kurzstatus, offene Punkte abhaken/ergänzen, Eintrag im Änderungsprotokoll). Der öffentliche Phasenplan steht in [ROADMAP.md](ROADMAP.md) — beide müssen zueinander passen.
 
-**Stand:** 2026-12-01 · Version 0.9.0 „Knowledge Expansion“ (veröffentlicht) · **Phase 4 „Multiverse“ begonnen: Java** — Engine implementiert, aber **noch nie ausgeführt** (kein JDK auf diesem Rechner), Kurs als Entwurf in `content/drafts/java-core` · NEXUS (Phase 3) auf Wunsch des Inhabers zurückgestellt · nächster Schritt: Java mit einem JDK 17+ verifizieren (siehe [NEXT_STEPS.md](NEXT_STEPS.md), [ADR 0014](docs/adr/0014-java-as-a-fourth-language.md))
+**Stand:** 2026-12-03 · Version 0.9.0 „Knowledge Expansion“ (veröffentlicht) · **auf `main`, unveröffentlicht:** drei neue, echt verifizierte Module (Python *Data Files*, JavaScript *Object Lab*, TypeScript *Typed Classes*) → 47 Lektionen / 113 Missionen · **Phase 4 „Multiverse“: Java** — Engine implementiert, aber **noch nie ausgeführt** (kein JDK auf diesem Rechner), Kurs-Entwurf jetzt 6 Module / 10 Lektionen / 23 Missionen inkl. Boss in `content/drafts/java-core` · NEXUS (KI-Assistent mit API) vom Inhaber erneut zurückgestellt (2026-12-03) · nächster Schritt: Inhaber installiert ein JDK (Links: [docs/TOOLCHAINS.md](docs/TOOLCHAINS.md)), dann `npm run drafts:fill` + `npm run drafts:test` (siehe [NEXT_STEPS.md](NEXT_STEPS.md), [ADR 0014](docs/adr/0014-java-as-a-fourth-language.md))
 
 ---
 
@@ -14,9 +14,9 @@
 |---|---|
 | Build | ✅ `npm run build` (esbuild + Vite 8) |
 | Typecheck | ✅ `npm run typecheck` sauber (Host/Core/Tests + Webview) |
-| Statische Prüfungen | ✅ `npm run lint` (ESLint 10 + typescript-eslint, 0 Befunde), `npm run lint:tokens` (54 Tokens, 8 Themes), `npm run lint:format` (564 Dateien: LF, Endzeilenumbruch, keine Tabs/Leerzeichen am Zeilenende); alles zusammen: `npm run check` |
+| Statische Prüfungen | ✅ `npm run lint` (ESLint 10 + typescript-eslint, 0 Befunde), `npm run lint:tokens` (54 Tokens, 8 Themes), `npm run lint:format` (2026-12-03: 659 Dateien; 0.9.0: 564 Dateien — LF, Endzeilenumbruch, keine Tabs/Leerzeichen am Zeilenende); alles zusammen: `npm run check` |
 | CI | 🟡 `.github/workflows/ci.yml` (Windows/Linux/macOS + Python 3.9, Timeouts, JUnit-Ergebnisse als Artefakt) — **nur manueller Start**, automatische Trigger = Entscheidung des Nutzers (Actions-Minuten); noch nie gelaufen |
-| Tests | ✅ **2026-12-01 (Java-Arbeitsstand): 614 Vitest-Tests bestanden, 11 übersprungen** (32 Dateien; übersprungen: 10 Java-Harness-Tests ohne JDK + Symlink-Test), `npm run check` grün · 0.9.0: **605 Vitest-Tests bestanden, 1 übersprungen** (30 Dateien; übersprungen: Symlink-Regressionstest, braucht unter Windows den Entwicklermodus — läuft auf Linux/macOS), davon 347 Inhaltsprüfungen mit echter Ausführung · ✅ **11 VS-Code-Integrationstests** (neu: bearbeiteter Lektionsblock läuft echt über den Host) — beides grün am 2026-11-29 (0.9.0). Stand 0.8.0: 436 Vitest + 10 Integrationstests
+| Tests | ✅ **2026-12-03: `npm run check` grün — 651 Vitest-Tests bestanden, 13 übersprungen** (32 Dateien; übersprungen: 11 Java-Harness-Tests ohne JDK, Symlink-Test, Entwurfs-Check `drafts:test`), davon 372 Inhaltsprüfungen mit echter Ausführung; Integrationstests nicht erneut gelaufen (keine Host-Änderung) · 2026-12-01: 614 bestanden, 11 übersprungen · 0.9.0: **605 Vitest-Tests bestanden, 1 übersprungen** (30 Dateien; übersprungen: Symlink-Regressionstest, braucht unter Windows den Entwicklermodus — läuft auf Linux/macOS), davon 347 Inhaltsprüfungen mit echter Ausführung · ✅ **11 VS-Code-Integrationstests** (neu: bearbeiteter Lektionsblock läuft echt über den Host) — beides grün am 2026-11-29 (0.9.0). Stand 0.8.0: 436 Vitest + 10 Integrationstests
 | Paket | ✅ `code-ascend-0.9.0.vsix` (siehe Änderungsprotokoll). Vorher: `code-ascend-0.8.0.vsix` (1,86 MB). Release-Wächter `scripts/check-release.mjs`: Version = oberster CHANGELOG-Eintrag, vorhandene VSIX werden nie überschrieben |
 | Git | ✅ Eigenes Repo, Branch `main`, Remote `origin` = **privates** GitHub-Repo `code-ascend`. Commits je Meilenstein, Tags `v0.3.0` (6a0e63e), `v0.4.0` (0cd259c), `v0.5.0` (32b9df1), `v0.6.0` (cac322b), `v0.7.0` (535fc93), `v0.8.0` (40071af), `v0.9.0` — alle gepusht. Bestehende Tags werden nie verschoben. Nutzerwunsch: nach jedem Arbeitsblock committen + pushen. `.gitattributes` erzwingt LF. Build-Artefakte (`dist/`, `node_modules/`, `.vscode-test/`) sind per `.gitignore` ausgeschlossen; **die veröffentlichten VSIX-Pakete (0.1.0, 0.3.0–0.9.0) sind seit 2026-12-01 auf Wunsch des Inhabers im Repo** (`6b428ca`) |
 | Lizenz | ⚠️ `UNLICENSED` — Entscheidung des Nutzers offen; Optionen vorbereitet in [docs/LICENSE_DECISION.md](docs/LICENSE_DECISION.md) |
@@ -77,7 +77,8 @@ Boot-Intro · Onboarding (Sprachwahl Python/JavaScript/TypeScript, Modul-Skip) �
 | VS-Code-Anbindung | `src/extension/*` | `appController.ts` (Router), `challengeWorkspace.ts` (Missionsdateien `.py`/`.js`, `jsconfig.json` pro JS-Mission), `runtimeService.ts` (Erkennung pro Sprache), `webviewHost.ts`, `extension.ts` |
 | Oberfläche | `src/webview/*` | `views/common.tsx` (`activePack`, `activeTree`, `CourseSwitch`), `views/Modes.tsx` (Modi-Seite), `views/Trial.tsx` (Stoppuhr, Banner, Prüfungs-Karte), `views/ReviewPanel.tsx` (Zeilen markieren, Evidence, Befunde), `views/*`, `design/*`, `strings.ts` (EN/DE), `store.ts` |
 | Browser-Vorschau | `src/webview/preview/previewHost.ts` | lädt alle drei Packs, echte Core-Engines, keine Codeausführung; `&solved=N` markiert N Missionen als gelöst (nur Vorschau-Fixture, um Prüfungen anzusehen) |
-| Inhalte | `content/packs/{python,javascript,typescript}-core/`; Entwürfe (nicht geladen, nicht im VSIX): `content/drafts/java-core/` | siehe §4 |
+| Inhalte | `content/packs/{python,javascript,typescript}-core/`; Entwürfe (nicht geladen, nicht im VSIX): `content/drafts/java-core/` | siehe §4; Entwürfe prüfen: `npm run drafts:fill` / `npm run drafts:test` (`scripts/drafts.mjs`, setzt `ASCEND_CONTENT_ROOT=content/drafts`) |
+| Toolchains | [docs/TOOLCHAINS.md](docs/TOOLCHAINS.md) | offizielle Download-Seiten + `winget`-Befehle (Python, Node, JDK, geplant: .NET, Go, Rust, C/C++) |
 | Tests | `test/unit/*` (inkl. `jsAnalysis.test.ts`, `trials.test.ts`, `review.test.ts`), `test/unit/execution/*` (inkl. `nodeHarness.test.ts`, `mutation.test.ts`), `test/content/*`, `test/integration/*`, `test/helpers/{python,node,fixture}.ts` | |
 | Build & Werkzeuge | `scripts/*.mjs`, `vite.config.mts`, `vitest.config.mts`, `.vscode-test.mjs` (räumt Testprofil auf) | |
 
@@ -96,8 +97,9 @@ Boot-Intro · Onboarding (Sprachwahl Python/JavaScript/TypeScript, Modul-Skip) �
 | 07 Field Ops | — | pull-request-7741 (review), scan-count (detective), cargo-tests (test-writing), relay-station (broken-system) |
 | 08 Operation Blackout — Operation BLACKOUT | — | lost-transmission (write), signal-decoder (write), relay-repair (fix), system-recovery (complete), network-reconstruction (write), blackout-protocol (project · semi-guided) |
 | 09 Deep Core | regular-expressions, context-managers, decorators | regex-trace (predict), callsign-scanner (write), airlock (write), leaky-session (fix), decorator-trace (predict), audit-trail (write) |
+| 10 Data Files (*unveröffentlicht*) | json-and-csv, files-and-paths | json-roundtrip (predict), crew-csv (write), config-loader (fix), download-sorter (write) |
 
-Summe: 22 Lektionen, 50 Missionen.
+Summe: 24 Lektionen, 54 Missionen (0.9.0: 22 / 50).
 
 ### JavaScript: Neon Runtime (`javascript-core`)
 
@@ -111,8 +113,9 @@ Summe: 22 Lektionen, 50 Missionen.
 | 06 Modules & Capstone: Signal Archive | modules | import-fault (broken-system), signal-archive (project · capstone) |
 | 07 Independent: Crew Ledger | — | crew-ledger (project · independent) |
 | 08 Async Ops | async-and-the-event-loop | queue-order (predict), relay-retry (write), forgotten-await (fix) |
+| 09 Object Lab (*unveröffentlicht*) | classes-and-this, json | this-trace (predict), squad-roster (write), lost-this (fix), json-trace (predict), save-file (complete — erste JS-`complete-code`-Mission) |
 
-Summe: 11 Lektionen, 30 Missionen.
+Summe: 13 Lektionen, 35 Missionen (0.9.0: 11 / 30).
 
 ### TypeScript: Type Grid (`typescript-core`)
 
@@ -124,18 +127,24 @@ Summe: 11 Lektionen, 30 Missionen.
 | 04 Field Ops | — | unsafe-cast (review), shield-grid (test-writing), silent-fallback (detective) |
 | 05 Typed Modules & Capstone: Dispatch Board | modules-and-types | dispatch-board (project · capstone) |
 | 06 Type Toolkit | utility-types, discriminated-unions, result-types | patch-profile (write), readonly-leak (fix), type-toolkit (quiz), event-router (write), missing-case (fix), result-pipeline (write) |
+| 07 Typed Classes (*unveröffentlicht*) | classes-in-typescript, intersection-types | private-trace (predict), dock-registry (write), access-violation (fix, Typfehler), merge-profiles (write) |
 
-Summe: 8 Lektionen, 20 Missionen.
+Summe: 10 Lektionen, 24 Missionen (0.9.0: 8 / 20).
 
 ### Java: Iron Protocol (`java-core`) — **Entwurf**, nicht spielbar
 
 | Modul | Lektionen | Missionen |
 |---|---|---|
 | 01 Iron Boot | hello-java, types-and-methods | echo-protocol (predict), type-scan (quiz), signal-label (write), average-drift (fix) |
+| 02 Control Grid | decisions-and-switch, loops | switch-trace (predict), alert-router (write), access-denied (fix: `==` auf Strings), loop-trace (predict), pulse-counter (algorithm, 300 000 Werte) |
+| 03 Cargo Bay | arrays-and-lists, maps-and-sets | list-trace (predict), cargo-crash (fix: `List.of`, null-Unboxing, Schleife), crew-roster (write), collection-scan (quiz) |
+| 04 Object Forge | classes-and-objects, records-and-equality | object-trace (predict), fuel-cell (write), cargo-manifest (write, Records), duplicate-ghosts (fix: equals ohne hashCode) |
+| 05 Fault Lines | exceptions, optional | finally-trace (predict), power-parse (write), silent-failure (fix), exception-scan (quiz), crew-lookup (write, Optional) |
+| 06 The Iron Colossus | — | iron-colossus (boss: Stabilize/Rebuild/Purge) |
 
-Liegt in `content/drafts/java-core`; Ausgaben stehen noch als `?fill` (dürfen nur aus echten JDK-Läufen kommen). Wird erst nach `npm run content:fill` + grünem `npm run test:content` mit JDK nach `content/packs/` verschoben.
+Summe: 10 Lektionen, 23 Missionen, 12 Skill-Knoten, 2 Spezialisierungen (Data Smith, Fault Hunter). Liegt in `content/drafts/java-core`; Schema-geprüft (`test/unit/java.test.ts`), aber **keine Zeile Java davon wurde je kompiliert**; Ausgaben stehen als `?fill` (dürfen nur aus echten JDK-Läufen kommen). Freigabe: JDK installieren → `npm run drafts:fill` → Diff prüfen → `npm run drafts:test` grün → nach `content/packs/` verschieben.
 
-**Gesamt: 41 Lektionen, 100 Missionen, 5 Projekte** (aus den Packs gezählt, 0.9.0; ohne Java-Entwurf). Kompetenzmatrix und Lücken: [CONTENT_BACKLOG.md](CONTENT_BACKLOG.md). Neue Inhalte didaktisch einordnen, aber immer auf **neue Blatt-Knoten** setzen — sonst würden bereits freigeschaltete Knoten bei bestehenden Spielständen wieder gesperrt (ein Knoten gilt erst als erfüllt, wenn *alle* seine Items erledigt sind). Ausgaben nie von Hand schreiben: `?fill` + `npm run content:fill`, danach `npm run test:content`.
+**Gesamt: 47 Lektionen, 113 Missionen, 5 Projekte** (aus den Packs gezählt, 2026-12-03; ohne Java-Entwurf; 0.9.0: 41 / 100). Kompetenzmatrix und Lücken: [CONTENT_BACKLOG.md](CONTENT_BACKLOG.md). Neue Inhalte didaktisch einordnen, aber immer auf **neue Blatt-Knoten** setzen — sonst würden bereits freigeschaltete Knoten bei bestehenden Spielständen wieder gesperrt (ein Knoten gilt erst als erfüllt, wenn *alle* seine Items erledigt sind). Ausgaben nie von Hand schreiben: `?fill` + `npm run content:fill`, danach `npm run test:content`.
 
 ## 5. Offene Punkte (priorisiert)
 
@@ -176,19 +185,25 @@ Liegt in `content/drafts/java-core`; Ausgaben stehen noch als `?fill` (dürfen n
 - [x] **0.9.0 „Knowledge Expansion“** — 41 Lektionen / 100 Missionen, Lektionsbausteine, Operation Chains, Quick Session, Live Bindings, Sicherheitsregressionen (ADR 0012)
 - [ ] CI-Workflow einmal manuell auf allen drei Betriebssystemen starten (Nutzer) und Ergebnis eintragen
 - [ ] **v0.10.0** Developer Codex + deutsche Kursinhalte nach ADR 0013 (Schritte in NEXT_STEPS.md)
-- [ ] Weitere Inhalte laut CONTENT_BACKLOG P1 (Python Testing/Module/Dateien, JS JSON & Klassen, TS Klassen & Intersections, zweite Operation Chain)
+- [x] ~~Inhalte laut CONTENT_BACKLOG P1: Python Dateien/JSON/CSV, JS JSON & Klassen & `complete-code`, TS Klassen & Intersections~~ → 2026-12-03 (Module *Data Files*, *Object Lab*, *Typed Classes*; unveröffentlicht)
+- [ ] Rest aus CONTENT_BACKLOG P1: Python Testing-Grundlagen, eigene Module & `__main__`, zweite Operation Chain (JS/TS)
+- [ ] **Release-Entscheidung (Inhaber):** neue Python/JS/TS-Module schon veröffentlichen oder zusammen mit Java
 
 ### P0 — Phase 4 „Multiverse“: Java (Priorität des Inhabers seit 2026-12-01)
 - [x] Java-Engine: Erkennung JDK 17+, Harness, Executor, Sandbox, Testvorschau, Docker-Image, Einstellungen `javaPath`/`javaDockerImage` (ADR 0014)
 - [x] Kursentwurf Modul 01 „Iron Boot“ (2 Lektionen, 4 Missionen) in `content/drafts/java-core`, Schema-geprüft
-- [ ] **Blocker:** JDK 17+ zum Verifizieren — Inhaber installiert eines (z. B. `winget install EclipseAdoptium.Temurin.21.JDK`) oder erlaubt das bereits geladene, prüfsummen-verifizierte portable Temurin 21, oder startet den CI-Workflow manuell
-- [ ] Harness-Tests (`test/unit/execution/javaHarness.test.ts`, 10 Tests) mit JDK grün bekommen, Fehler beheben
-- [ ] `npm run content:fill` für den Entwurf, Pack nach `content/packs/java-core`, `npm run test:content`, Integrationstest mit echtem Java-Lauf, Sichtprüfung
-- [ ] Weitere Java-Module (Kontrollfluss, Arrays & Collections, Klassen & Records, Exceptions), danach Mutationsmodus + Export für Java
-- [ ] Danach weitere Sprachen (C#, Go, Rust, C++ …) nach demselben Muster — jede braucht ihre Toolchain zum Verifizieren
+- [x] Weitere Java-Module als Entwurf (2026-12-03): Control Grid, Cargo Bay, Object Forge, Fault Lines, Boss *The Iron Colossus* — jetzt 10 Lektionen / 23 Missionen, Schema-geprüft, **unkompiliert**
+- [x] Harness: `Locale.ROOT` (gleiche Ausgabe auf jedem Rechner; der bestehende Harness-Test mit `87.5%` wäre auf diesem deutschen Rechner sonst gescheitert) + Test
+- [x] `npm run drafts:fill` / `drafts:test` — Entwurf in einem Schritt verifizieren
+- [x] Download-Links für alle Toolchains: [docs/TOOLCHAINS.md](docs/TOOLCHAINS.md) (2026-12-03 geprüft)
+- [ ] **Blocker:** JDK 17+ zum Verifizieren — Inhaber installiert eines (z. B. `winget install EclipseAdoptium.Temurin.25.JDK`) oder startet den CI-Workflow manuell
+- [ ] Harness-Tests (`test/unit/execution/javaHarness.test.ts`, 11 Tests) mit JDK grün bekommen, Fehler beheben
+- [ ] `npm run drafts:fill`, Diff prüfen, `npm run drafts:test` grün, Pack nach `content/packs/java-core`, Integrationstest mit echtem Java-Lauf, Sichtprüfung, Onboarding bietet Java an
+- [ ] Danach: Interfaces & Generics, Streams, geführtes Java-Projekt, Mutationsmodus + Export für Java
+- [ ] Danach weitere Sprachen (C#, Go, Rust, C++ …) nach demselben Muster — jede braucht ihre Toolchain zum Verifizieren (Links in [docs/TOOLCHAINS.md](docs/TOOLCHAINS.md); auf diesem Rechner ist nur eine .NET-3.1-**Laufzeit** ohne SDK vorhanden)
 
 ### Später (Phase 3–5, Details in ROADMAP.md)
-KI-Tutor NEXUS (Provider-Interface, SecretStorage; **zurückgestellt**) · weitere Sprachen nach Java & Content Creator SDK · Audits, Prestige, Marketplace-Release.
+KI-Tutor NEXUS (Provider-Interface, SecretStorage; **zurückgestellt**, vom Inhaber am 2026-12-03 bestätigt: „brauchen wir erstmal nicht“) · weitere Sprachen nach Java & Content Creator SDK · Audits, Prestige, Marketplace-Release.
 
 ## 6. Bekannte Fallstricke (Umgebung)
 
@@ -203,7 +218,8 @@ KI-Tutor NEXUS (Provider-Interface, SecretStorage; **zurückgestellt**) · weite
 - **Vorschau-Fixtures:** `?fixture=progress` (+ `&solved=N`, `&due=1`, `&path=…`, `&lang=de`); Review-Schaltflächen heißen „Begin“/„Check“/„Next question“.
 - **Integrationstest + TypeScript-Narrowing:** nach `assert.strictEqual(x.feld, undefined)` gilt das Feld für TS dauerhaft als `undefined` → danach über einen neu typisierten Zugriff lesen. `npm run package` startet vorher den Typcheck und bricht dann ab.
 - **Docker**: CLI vorhanden, Daemon lief nicht → Docker-Runner nur auf Argument-Ebene getestet.
-- **Kein JDK** auf diesem Rechner (2026-12-01). Ein portables Temurin 21 wurde heruntergeladen und per SHA-256 geprüft (Scratchpad `jdk-download/`), das **Entpacken/Ausführen wurde in der Session vom Berechtigungssystem blockiert** — nicht umgehen, Inhaber fragen. Java-Harness-Tests überspringen sich ohne JDK; `ASCEND_JAVA=<pfad zu java>` erzwingt ein bestimmtes JDK.
+- **Kein JDK** auf diesem Rechner (Stand 2026-12-03; auch kein Go, Rust, GCC/Clang, kein .NET-SDK — nur eine .NET-3.1-Laufzeit). Das Ausführen eines heruntergeladenen portablen JDK wurde am 2026-12-01 vom Berechtigungssystem blockiert — nicht umgehen; der Inhaber installiert selbst (Links: [docs/TOOLCHAINS.md](docs/TOOLCHAINS.md)). Java-Harness-Tests überspringen sich ohne JDK; `ASCEND_JAVA=<pfad zu java>` erzwingt ein bestimmtes JDK; `npm run drafts:test` scheitert ohne JDK absichtlich.
+- **Java und Systemsprache:** `String.format`/`toUpperCase` folgen ohne Gegenmaßnahme der Locale des Betriebssystems (deutsch: `2,5`). Der Harness setzt deshalb `Locale.ROOT`; Lektionsbeispiele, die `main` direkt starten, laufen ebenfalls über den Harness.
 - **npm 12** blockiert Install-Skripte (`@vscode/vsce-sign`, `esbuild`); Bauen/Paketieren funktioniert trotzdem.
 - **Root-tsconfig hat kein DOM** → Tests dürfen nur DOM-freie Webview-Module importieren (z. B. `strings.ts`, nicht `i18n.ts`).
 - **Integrationstests** nutzen ein dauerhaftes Profil unter `.vscode-test/user-data`; `.vscode-test.mjs` löscht vor jedem Lauf den CODE//ASCEND-Speicher darin (sonst schlagen Tests wegen alter Fortschritte fehl).
@@ -237,3 +253,4 @@ Missionen im echten Editor (ADR 0001) · deklarative Tests + vertrauenswürdiger
 | 2026-11-29 | **0.9.0 „Knowledge Expansion“ (ADR 0012, ADR 0013 vorgeschlagen):** Inhalte von 24/62 auf **41 Lektionen / 100 Missionen / 5 Projekte** (Python: Format-Minisprache, Sets & Tuples, Parameter & Scope, Generatoren, Dataclasses, Deep Core mit Regex, Context Managern, Decorators; JavaScript: Coercion, Destructuring, Closures, Module, Async Ops; TypeScript: Module & import type, Type Toolkit mit Utility Types, Discriminated Unions, Result Types, Detective „The Silent Fallback“); erstes halbgeführtes Projekt (The Blackout Protocol) und erstes selbstständiges Projekt (Crew Ledger); Operation Chains (Operation Blackout, „Lights On“); Lektionsbausteine (Syntax Breakdown, Mistake/Try-Callouts, Experimente, Tabellen); Quick Session + „Was du jetzt kannst“; Live Bindings, Zyklen und Node-Fehler für fehlende Exporte in ES-Modulen; Sicherheit: realpath-Prüfung im Modul-Lader, Export-Namensprüfung, Node-Versionswarnung beim TS-Export, Regressionstests; CI-Review (Python 3.9, Artefakte); `npm run content:fill`; Audit analysiert (Dev-only, Lockfile-Neuaufbau als eigener Schritt); Visuelle Prüfung per headless Edge; 605 Vitest (1 übersprungen) + 11 Integrationstests grün |
 | 2026-12-01 | VSIX-Pakete auf Wunsch des Inhabers ins Repo aufgenommen (`*.vsix` aus `.gitignore` entfernt; 8 Pakete, Namen = interne Version geprüft), Commit `6b428ca`, gepusht |
 | 2026-12-01 | **Phase 4 „Multiverse“ begonnen — Java (ADR 0014)**, NEXUS auf Wunsch des Inhabers zurückgestellt: Sprache `java` in Registry, Schema (Qualitätsregeln `require-function`/`forbid-call`/`require-call`), Testvorschau in Java-Schreibweise, Laufzeiterkennung (JDK ≥ 17 mit Compiler; Einstellung, PATH, `JAVA_HOME`; klare Meldungen), Executor (Quellcode-Modus, begrenzte JVM-Flags, ≥ 20 s), Harness `runtime/java/AscendHarness.java` (In-Memory-Kompilierung aller Missionsdateien, Reflection-Aufrufe mit Typumwandlung, Ausdruckstests als eingefügte Methoden, Zeitlimits pro Test, Ausgabegrenze, Qualitätsregeln), Java-Sandbox, Docker-Image `eclipse-temurin:21-jdk`, Einstellungen `javaPath`/`javaDockerImage` (machine, restricted), Export-Sperre für Java; Kursentwurf „Iron Protocol“ Modul 01 in `content/drafts/` (aus dem VSIX ausgeschlossen); 9 Java-Unit-Tests grün, 10 Harness-Tests **übersprungen (kein JDK)**; `npm run check` grün (614 bestanden, 11 übersprungen). Ausführen eines heruntergeladenen JDK wurde vom Berechtigungssystem blockiert → Inhaber entscheidet. Keine Versionsnummer, kein Tag |
+| 2026-12-03 | **Java-Kurs weiter (Entwurf) + drei neue Module für Python/JS/TS:** Java-Entwurf *Iron Protocol* auf 6 Module / 10 Lektionen / 23 Missionen / 12 Skill-Knoten erweitert (Control Grid, Cargo Bay, Object Forge, Fault Lines, Boss *The Iron Colossus*; Schema-geprüft, unkompiliert, Ausgaben `?fill`); Java-Harness mit `Locale.ROOT` + Test; `npm run drafts:fill` / `drafts:test` (`scripts/drafts.mjs`, `ASCEND_CONTENT_ROOT`). Neu und echt verifiziert: Python *Data Files* (JSON & CSV, Files & Paths; 4 Missionen), JavaScript *Object Lab* (Classes & this, JSON; 5 Missionen inkl. erster JS-`complete-code`-Mission), TypeScript *Typed Classes* (Klassen, Intersection Types; 4 Missionen) — alle auf neuen Blatt-Knoten; jetzt 47 Lektionen / 113 Missionen. [docs/TOOLCHAINS.md](docs/TOOLCHAINS.md) mit geprüften Download-Links (JDK, .NET, Go, Rust, MSYS2/GCC, Docker) + README-Verweis. NEXUS bleibt zurückgestellt (Inhaber). `npm run check` grün: 651 bestanden, 13 übersprungen. Kein Release, keine Versionsnummer |

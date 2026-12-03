@@ -1,0 +1,24 @@
+{
+  "id": "json-trace",
+  "type": "predict-output",
+  "title": "JSON Trace",
+  "difficulty": 2,
+  "minutes": 6,
+  "skills": [
+    "js.json"
+  ],
+  "objective": "Predict what JSON.stringify drops or converts, and what JSON.parse gives back.",
+  "briefing": "Read the program and type **exactly** what it prints. JSON knows objects, arrays, strings, numbers, booleans and `null` — everything else is converted or dropped.",
+  "story": "The settings file was saved and loaded again. Some settings came back changed, one never came back at all.",
+  "hints": [
+    "In an object, `undefined` properties disappear; in an array, `undefined` becomes `null`. `0 / 0` is `NaN`, which JSON writes as `null`.",
+    "`JSON.stringify('7')` is the JSON **text** of a string — with quotes.",
+    "A `Date` becomes its ISO text (`new Date(0)` is the very start of 1970, UTC); a `Set` becomes `{}`."
+  ],
+  "explanation": "`muted: undefined` is dropped from the object, while the `undefined` inside `limits` becomes `null` to keep the positions — so the copy has no `muted` property but still three limits. `NaN` is not valid JSON and is written as `null`. `JSON.stringify('7')` produces the three-character text `\"7\"` including the quotes, which is not the one-character string `'7'`; `JSON.parse('7')` reads the number 7. Dates are written via `toISOString`, and a `Set` has no JSON form at all — it becomes an empty object.",
+  "snippet": "snippet.js",
+  "expected": "{\"volume\":7,\"theme\":\"neon\",\"limits\":[1,null,3],\"ratio\":null}\nfalse 3 null\nfalse true\n{\"when\":\"1970-01-01T00:00:00.000Z\",\"tags\":{}}\n",
+  "followUp": [
+    "save-file"
+  ]
+}

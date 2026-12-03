@@ -16,7 +16,9 @@
     { "id": "ts.debugging", "title": "Debugging", "description": "Trace wrong results through types that promise more than the data delivers.", "icon": "bug", "position": { "x": 4, "y": 2 }, "requires": ["ts.narrowing"] },
     { "id": "ts.utility-types", "title": "Utility Types", "description": "Partial, Pick, Omit, Record, Readonly, keyof — derive types instead of copying them.", "icon": "cube", "position": { "x": 0, "y": 3 }, "requires": ["ts.generics"] },
     { "id": "ts.discriminated", "title": "Discriminated Unions", "description": "Tagged unions, narrowing switches and never for exhaustive handling.", "icon": "decision", "position": { "x": 3, "y": 2 }, "requires": ["ts.narrowing"] },
-    { "id": "ts.result", "title": "Result Types", "description": "Type-safe error handling: failures as values the caller cannot ignore.", "icon": "shield", "position": { "x": 4, "y": 3 }, "requires": ["ts.discriminated", "ts.generics"] }
+    { "id": "ts.result", "title": "Result Types", "description": "Type-safe error handling: failures as values the caller cannot ignore.", "icon": "shield", "position": { "x": 4, "y": 3 }, "requires": ["ts.discriminated", "ts.generics"] },
+    { "id": "ts.classes", "title": "Typed Classes", "description": "implements, readonly, private versus #private — what the checker enforces and what really exists at run time.", "icon": "cube", "position": { "x": 0.6, "y": 5.2 }, "requires": ["ts.objects", "ts.utility-types"] },
+    { "id": "ts.intersections", "title": "Intersection Types", "description": "A & B: values that are both — combining types and generic merges.", "icon": "branch", "position": { "x": 4, "y": 5.2 }, "requires": ["ts.unions", "ts.generics"] }
   ],
   "specializations": [
     {"id": "type-guardian", "title": "Type Guardian", "description": "Narrow, guard and null-check — make invalid states impossible.", "icon": "shield", "nodes": ["ts.narrowing", "ts.null-safety", "ts.code-reading"]},

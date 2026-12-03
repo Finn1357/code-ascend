@@ -1,0 +1,24 @@
+{
+  "id": "finally-trace",
+  "type": "predict-output",
+  "title": "Finally Trace",
+  "difficulty": 3,
+  "minutes": 6,
+  "skills": [
+    "java.exceptions"
+  ],
+  "objective": "Predict the order of try, catch and finally — also when the method returns from inside try or catch.",
+  "briefing": "Read the program and type **exactly** what it prints. The tricky part is **when** `finally` runs relative to the value being printed.",
+  "story": "The black box recorded every step of two failed launches. The order of the entries tells you what really happened.",
+  "hints": [
+    "`System.out.println(attempt(\"21\"))` can only print after `attempt` has completely finished — including its `finally`.",
+    "`\"x\"` is not a number: the `catch` block runs, returns -1, and `finally` still runs before the method ends.",
+    "`slots[2]` is past the end of a two-element array — the line after it never runs."
+  ],
+  "explanation": "`finally` runs after `try` (or `catch`) has decided the return value but before the method actually returns, so `finally` is printed before the number. For `\"x\"`, `parseInt` throws, the `catch` prints and returns -1, then `finally` runs. Writing to `slots[2]` throws `ArrayIndexOutOfBoundsException`, so `stored` is skipped and the `catch` prints instead; the program then continues normally with `done`.",
+  "snippet": "FinallyTrace.java",
+  "expected": "?fill",
+  "followUp": [
+    "power-parse"
+  ]
+}

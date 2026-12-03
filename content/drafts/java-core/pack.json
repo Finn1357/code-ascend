@@ -10,7 +10,12 @@
     "java": ">=17"
   },
   "modules": [
-    "01-iron-boot"
+    "01-iron-boot",
+    "02-control-grid",
+    "03-cargo-bay",
+    "04-object-forge",
+    "05-fault-lines",
+    "06-iron-colossus"
   ],
   "skillTree": "skilltree.json"
 }

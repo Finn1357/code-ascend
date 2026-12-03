@@ -1,0 +1,24 @@
+{
+  "id": "private-trace",
+  "type": "predict-output",
+  "title": "Private Trace",
+  "difficulty": 3,
+  "minutes": 6,
+  "skills": [
+    "ts.classes"
+  ],
+  "objective": "Predict which class members survive type erasure: private and readonly fields versus a #private field.",
+  "briefing": "The program type-checks cleanly. Read it and type **exactly** what it prints once the types are erased.",
+  "story": "The vault's code is `private`. The security officer is sure that means nobody can read it. The log file says otherwise.",
+  "hints": [
+    "`open` counts every attempt in `#attempts`; the getter `attempts` reads it.",
+    "After erasure, `private code` and `readonly owner` are ordinary properties, in the order they were declared. `#attempts` is not a property at all.",
+    "`vault['code']` is the checker's escape hatch for `private` members — and at run time it is just a property read."
+  ],
+  "explanation": "`private` and `readonly` are checker rules; erasing the types leaves `code` and `owner` as normal properties, so `Object.keys` and `JSON.stringify` show both — including the secret code. `#attempts` is a real JavaScript private field and never appears outside the class. TypeScript even allows `vault['code']` on purpose, as an escape hatch for tests. If a value must stay secret, make it a `#private` field.",
+  "snippet": "snippet.ts",
+  "expected": "false true 2\ncode,owner\n{\"code\":\"7741\",\"owner\":\"NOVA\"}\n7741\n",
+  "followUp": [
+    "dock-registry"
+  ]
+}
